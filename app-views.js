@@ -407,10 +407,10 @@ function freeStudyPrompt(){
  const t=today();
  if(S.activeTimer){TSCREEN=true;return render()}
  if(!S.courses.length){V='courses';render();return toast('برای ثبت مطالعهٔ آزاد، ابتدا یک درس اضافه کن.')}
- M={date:t,t:'شروع مطالعه خارج از برنامه',b:'<p class="muted sm">این جلسه به‌صورت پارت مستقل ثبت می‌شود. مشخص کن وارد شاخص بازدهی شود یا فقط در مجموع ساعات مطالعه باقی بماند.</p><label>درس</label><select id="freeCourse">'+S.courses.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select><label style="margin-top:10px">مدت هدف (دقیقه)</label><input id="freeTarget" type=number min=5 max=600 value=60><label class=chk style="margin-top:12px"><input id="freeInclude" type=checkbox checked> در محاسبهٔ بازدهی روزانه اثر مثبت داشته باشد</label>',s(){
+ M={date:t,t:'شروع مطالعه خارج از برنامه',b:'<p class="muted sm">این جلسه به‌صورت پارت مستقل ثبت می‌شود. مشخص کن وارد شاخص بازدهی شود یا فقط در مجموع ساعات مطالعه باقی بماند.</p><label>درس</label><select id="freeCourse" data-a="cchg" data-t="freeTopic">'+S.courses.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select><label>مبحث (اختیاری)</label><select id="freeTopic">'+topicOpts(S.courses[0]?.id||'','')+'</select><label style="margin-top:10px">مدت هدف (دقیقه)</label><input id="freeTarget" type=number min=5 max=600 value=60><label class=chk style="margin-top:12px"><input id="freeInclude" type=checkbox checked> در محاسبهٔ بازدهی روزانه اثر مثبت داشته باشد</label>',s(){
  const include=$('#freeInclude')?.checked,course=$('#freeCourse')?.value||'',target=Math.max(5,Math.min(600,+$('#freeTarget')?.value||60)),id=uid();
  if(include&&!course)return err('برای ورود به شاخص، درس را انتخاب کن.');
  if(include){S.analytics=S.analytics||{schemaVersion:1,formulaVersion:1,plans:{},audit:[],emergencies:[]};S.analytics.plans[t]=Array.isArray(S.analytics.plans[t])?S.analytics.plans[t]:[];S.analytics.plans[t].push({id,name:'مطالعه خارج از برنامه',subjectId:course,plannedMinutes:target,plannedStart:null,actualStart:null,included:true,kind:'unscheduled',status:''})}
- TIMER_DRAFT={date:t,part:id,elapsedSec:0,startedAt:null,running:false};TSCREEN=true;return true
+ TIMER_DRAFT={date:t,part:id,elapsedSec:0,startedAt:null,running:false,courseId:course,topicId:$('#freeTopic')?.value||'',kind:'free'};TSCREEN=true;return true
  }};render()
 }
