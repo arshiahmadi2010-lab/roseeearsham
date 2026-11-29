@@ -27,19 +27,23 @@ function day(input){
 function streak(input){
  const today=input?.today,plansByDate=input?.plansByDate||{};
  if(!validDate(today))return{current:0,longest:0,days:[]};
- const days=[];for(let i=0;i<400;i++){const date=addDays(today,-i);days.push(day({...input,date}));}
- let current=0,started=false;
- for(const d of days){
+ const dates=Object.keys(plansByDate).filter(d=>validDate(d)&&d<=today);
+ if(!dates.includes(today))dates.push(today);
+ dates.sort();
+ const days=dates.map(date=>day({...input,date}));
+ let current=0;
+ for(let i=days.length-1;i>=0;i--){
+  const d=days[i];
   if(d.status==='neutral'||d.status==='unknown'||d.status==='pending')continue;
-  if(d.status==='success'){current++;started=true;continue}
+  if(d.status==='success'){current++;continue}
   if(d.status==='missed')break;
  }
  let longest=0,run=0;
- for(const d of [...days].reverse()){
+ for(const d of days){
   if(d.status==='neutral'||d.status==='unknown'||d.status==='pending')continue;
   if(d.status==='success'){run++;longest=Math.max(longest,run)}else run=0;
  }
- return{current,longest,days};
+ return{current,longest,days:days.slice().reverse()};
 }
 function calendar(input,count=28){
  const n=Math.max(1,Math.min(84,Math.floor(+count||28))),today=input?.today;
