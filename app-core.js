@@ -65,7 +65,7 @@ function analyticsEnsureActivityDays(){
  S.analytics.audit=(S.analytics.audit||[]).slice(-500);
 }
 let STORAGE_ERR=false;
-function save(initial=false){if(typeof analyticsEnsureDay==='function'){analyticsEnsureDay(today());analyticsEnsureActivityDays()}if(!initial)S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));STORAGE_ERR=false}catch(e){STORAGE_ERR=true;console.warn('Local planner save failed:',e)}try{const o=JSON.parse(localStorage.getItem('planner-v1-autobk')||'null');if(S.courses.length&&(!o||Date.now()-o.ts>3*864e5))localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}))}catch(e){console.warn('Local auto-backup failed:',e)}if(!initial){clearTimeout(pt);pt=setTimeout(push,1500)}}
+function save(initial=false){if(typeof analyticsEnsureDay==='function'){analyticsEnsureDay(today());analyticsEnsureActivityDays()}if(!initial)S.ts=Date.now();let serialized='';try{serialized=JSON.stringify(S);localStorage.setItem(KEY,serialized);STORAGE_ERR=false}catch(e){STORAGE_ERR=true;console.warn('Local planner save failed:',e)}try{const o=JSON.parse(localStorage.getItem('planner-v1-autobk')||'null');if(S.courses.length&&(!o||Date.now()-o.ts>3*864e5)&&serialized)localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:serialized}))}catch(e){console.warn('Local auto-backup failed:',e)}if(!initial){clearTimeout(pt);pt=setTimeout(push,1500)}}
 let TIMER_BG_URL='',TIMER_BG_DB=null,TIMER_DRAFT=null;
 function bgDB(){return new Promise((resolve,reject)=>{if(TIMER_BG_DB)return resolve(TIMER_BG_DB);if(!('indexedDB'in window))return reject(Error('IndexedDB در این مرورگر در دسترس نیست.'));const q=indexedDB.open('study-planner-assets',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('images'))q.result.createObjectStore('images')};q.onsuccess=()=>{TIMER_BG_DB=q.result;resolve(TIMER_BG_DB)};q.onerror=()=>reject(q.error||Error('خطا در باز کردن فضای تصویر'))})}
 async function blobDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
@@ -100,9 +100,13 @@ const asg=(d,p)=>{const k=d+'|'+p.id;return k in S.ov?(S.ov[k]||null):(S.tpl[p.i
 const planOn=d=>dayParts(d).reduce((a,p)=>a+(asg(d,p)?p.e-p.s:0),0);
 function analyticsEnsureDay(date){
  const A0=S.analytics||(S.analytics={schemaVersion:1,formulaVersion:1,plans:{},audit:[]}),old=Array.isArray(A0.plans[date])?A0.plans[date]:[];
+ const timeParts=new Set(S.timeEntries.filter(x=>x.date===date).map(x=>x.part));
+ const logParts=new Set(S.logs.filter(x=>x.date===date&&x.part).map(x=>x.part));
+ const doneParts=new Set(S.logs.filter(x=>x.date===date&&x.src==='part').map(x=>x.part));
+ const hasStudy=pid=>timeParts.has(pid)||logParts.has(pid);
  const next=dayParts(date).map(p=>{
-  const a=asg(date,p),prior=old.find(x=>x.id===p.id),has=S.timeEntries.some(x=>x.date===date&&x.part===p.id)||S.logs.some(x=>x.date===date&&x.part===p.id);
-  const proposed={id:p.id,name:p.name,subjectId:a?.c||'',plannedMinutes:p.e-p.s,plannedStart:p.s,actualStart:prior?.actualStart??null,included:prior?.emergencyId?false:!!a,emergencyId:prior?.emergencyId||'',kind:'scheduled',status:doneLog(date,p.id)?'completed':'',createdAt:prior?.createdAt||Date.now()};
+  const a=asg(date,p),prior=old.find(x=>x.id===p.id),has=hasStudy(p.id);
+  const proposed={id:p.id,name:p.name,subjectId:a?.c||'',plannedMinutes:p.e-p.s,plannedStart:p.s,actualStart:prior?.actualStart??null,included:prior?.emergencyId?false:!!a,emergencyId:prior?.emergencyId||'',kind:'scheduled',status:doneParts.has(p.id)?'completed':'',createdAt:prior?.createdAt||Date.now()};
   if(prior&&!prior.subjectId&&a?.c&&!has){
    const baseline=date===today()?Math.max(p.s,nowMin()):p.s;
    proposed.plannedStart=baseline;proposed.plannedMinutes=Math.max(0,p.e-baseline);proposed.included=proposed.plannedMinutes>0;
@@ -120,7 +124,7 @@ function analyticsEnsureDay(date){
  });
  old.forEach(p=>{
   if(next.some(x=>x.id===p.id))return;
-  const has=S.timeEntries.some(x=>x.date===date&&x.part===p.id)||S.logs.some(x=>x.date===date&&x.part===p.id);
+  const has=hasStudy(p.id);
   if(p.kind==='unscheduled'||p.deleted){next.push(p);return}
   if(has){A0.audit.push({type:'part-deleted-after-study',date,partId:p.id,at:Date.now(),previous:{name:p.name,plannedMinutes:p.plannedMinutes}});next.push({...p,included:false,deleted:true})}
  });
