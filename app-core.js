@@ -194,11 +194,13 @@ function topicLearningIndex(courseId){
 }
 function topicHistoryMarkup(c,t,x){
  x=x||{minutes:0,lastStudy:'',attempts:[],mistakes:[],reviews:[]};
- const scored=x.attempts.filter(a=>a.kind==='scored').map(a=>LearningEngine.score(a)).filter(a=>a.available);
+ const raw=x.attempts.filter(a=>a.kind==='scored').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt),scored=raw.map(a=>LearningEngine.score(a)).filter(a=>a.available);
  const avg=scored.length?Math.round(scored.reduce((n,a)=>n+a.percent,0)/scored.length):null;
+ const buckets=new Map();raw.forEach(a=>{if(!LearningEngine.score(a).available)return;const k=a.difficulty||'unspecified';if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(LearningEngine.score(a))});
+ const comparable=([...buckets.values()].sort((a,b)=>b.length-a.length)[0]||[]);
  const open=x.mistakes.filter(m=>!m.resolved).length,done=x.reviews.filter(r=>r.status==='done').length,pending=x.reviews.filter(r=>r.status==='pending').length;
- let trend='برای تشخیص روند، حداقل چهار آزمون کامل لازم است';
- if(scored.length>=4){const mid=Math.floor(scored.length/2),first=scored.slice(0,mid),last=scored.slice(mid),a=first.reduce((n,x)=>n+x.percent,0)/first.length,b=last.reduce((n,x)=>n+x.percent,0)/last.length;trend=b-a>=5?'روند آزمون‌ها رو به بهبود است':a-b>=5?'میانگین آزمون‌های اخیر پایین‌تر است':'روند آزمون‌ها تقریباً ثابت است'}
+ let trend='برای تشخیص روند، حداقل چهار آزمون هم‌سطح و کامل لازم است';
+ if(comparable.length>=4){const mid=Math.floor(comparable.length/2),first=comparable.slice(0,mid),last=comparable.slice(mid),a=first.reduce((n,x)=>n+x.percent,0)/first.length,b=last.reduce((n,x)=>n+x.percent,0)/last.length;trend=b-a>=5?'روند آزمون‌های هم‌سطح رو به بهبود است':a-b>=5?'میانگین آزمون‌های هم‌سطح اخیر پایین‌تر است':'روند آزمون‌های هم‌سطح تقریباً ثابت است'}else if(scored.length>=4)trend='سطح دشواری آزمون‌ها یکسان نیست؛ روند مقایسه نمی‌شود'
  return '<div class="topic-history"><div class="topic-history-stats"><span>مطالعه: <b>'+fmin(x.minutes)+'</b></span><span>آزمون: <b>'+fa(x.attempts.length)+'</b></span><span>میانگین نمونه‌های کامل: <b>'+(avg===null?'—':fa(avg)+'٪')+'</b></span><span>اشتباه باز: <b>'+fa(open)+'</b></span><span>مرور انجام‌شده: <b>'+fa(done)+'</b></span><span>مرور در انتظار: <b>'+fa(pending)+'</b></span></div><small>'+(x.lastStudy?'آخرین مطالعه: '+fj(x.lastStudy,1):'هنوز زمان مطالعه‌ای برای این مبحث ثبت نشده')+' · '+trend+'</small><div class="topic-history-actions"><button class="btn" data-a=reviewTopic data-c="'+c.id+'" data-p="'+t.id+'">برنامه مرور</button><button class="btn" data-a=mistakeTopic data-c="'+c.id+'" data-p="'+t.id+'">ثبت اشتباه</button></div></div>';
 }
 function topicGroupsMarkup(c,history){
