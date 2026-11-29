@@ -96,7 +96,7 @@ assert.match(app,/S\.activeTimer\.elapsedSec=timerSeconds\(\);S\.activeTimer\.ru
 const css=await readFile(new URL('../analytics.css',import.meta.url),'utf8');
 assert.match(css,/\.an-wrap/,'Glass dashboard styles exist');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
-assert.match(sw,/const CACHE='planner-pwa-v51'/,'Service worker cache is bumped for the learning workspace');
+assert.match(sw,/const CACHE='planner-pwa-v52'/,'Service worker cache is bumped for the learning workspace');
 assert.match(sw,/learning-engine\.js/,'Service worker caches the learning engine');
 assert.match(sw,/learning\.css/,'Service worker caches learning styles');
 assert.match(html,/src="\/goal-streak\.js"/,'Daily goal streak engine is loaded as a separate module');
@@ -128,6 +128,7 @@ assert.match(app,/topicHistoryMarkup/,'Topic history exposes study, test, mistak
 assert.match(app,/سطح دشواری آزمون‌ها یکسان نیست/,'Topic trends avoid comparing different test difficulty levels');
 assert.match(app,/LearningEngine\.recommendations/,'Study workspace displays evidence-based topic recommendations');
 assert.match(views,/const learningPanel=/,'Analytics includes a separate test and topic performance panel');
+assert.match(views,/advisorSummary/,'Home surfaces overdue reviews and evidence-based study advice');
 assert.match(views,/عملکرد به تفکیک مبحث/,'Analytics breaks valid scored-test results down by topic');
 assert.match(app,/data-a=reviewTopic/,'Topic-level review action is wired');
 assert.match(app,/data-a=mistakeTopic/,'Topic-level mistake action is wired');
