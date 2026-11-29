@@ -95,6 +95,10 @@ assert.match(app,/typeof x\.wasIncluded==='boolean'\?x\.wasIncluded/,'Emergency 
 assert.match(app,/S\.activeTimer\.elapsedSec=timerSeconds\(\);S\.activeTimer\.running=false/,'Emergency confirmation safely pauses the timer');
 const css=await readFile(new URL('../analytics.css',import.meta.url),'utf8');
 assert.match(css,/\.an-wrap/,'Glass dashboard styles exist');
+const wrangler=await readFile(new URL('../wrangler.toml',import.meta.url),'utf8');
+assert.match(wrangler,/^id = "e9474d619d2c4fda9ebf15fd7cc180ee"/m,'Production backup namespace remains the original one');
+assert.match(wrangler,/\[\[env\.preview\.kv_namespaces\]\][\s\S]*?id = "265903f0142c4921a9862192987edf9a"/,'Preview binds to its isolated backup namespace');
+assert.match(wrangler,/\[env\.preview\.vars\][\s\S]*?PREVIEW_MODE = "true"/,'Preview explicitly disables the backup API');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
 assert.match(sw,/const CACHE='planner-pwa-v53'/,'Service worker cache is bumped for the learning workspace');
 assert.match(sw,/learning-engine\.js/,'Service worker caches the learning engine');
