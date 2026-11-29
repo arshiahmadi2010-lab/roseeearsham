@@ -33,7 +33,7 @@ function summary(data,today){
 function recommendations(data,courses){
  const d=normalize(data),out=[];
  for(const c of arr(courses))for(const t of arr(c.topics)){
-  const attempts=d.attempts.filter(a=>a.courseId===c.id&&a.topicId===t.id&&a.kind==='scored').map(a=>score(a)).filter(x=>x.available);
+  const attempts=d.attempts.filter(a=>a.courseId===c.id&&a.topicId===t.id&&a.kind==='scored').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt).map(a=>score(a)).filter(x=>x.available);
   const mistakes=d.mistakes.filter(m=>m.courseId===c.id&&m.topicId===t.id&&!m.resolved).length;
   const avg=attempts.length>=2?attempts.reduce((n,x)=>n+x.percent,0)/attempts.length:null;
   if(!mistakes&&!(avg!==null&&avg<65))continue;
