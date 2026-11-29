@@ -119,6 +119,8 @@ assert.match(app,/learningReviewForm/,'Review scheduling form is wired');
 assert.match(app,/function topicLearningIndex/,'Course topics show their linked study history');
 assert.match(app,/topicHistoryMarkup/,'Topic history exposes study, test, mistake and review summaries');
 assert.match(app,/LearningEngine\.recommendations/,'Study workspace displays evidence-based topic recommendations');
+assert.match(views,/const learningPanel=/,'Analytics includes a separate test and topic performance panel');
+assert.match(views,/عملکرد به تفکیک مبحث/,'Analytics breaks valid scored-test results down by topic');
 assert.match(app,/data-a=reviewTopic/,'Topic-level review action is wired');
 assert.match(app,/data-a=mistakeTopic/,'Topic-level mistake action is wired');
 assert.match(appFiles[3],/if\(S\.activeTimer\?\.running\|\|TIMER_DRAFT\?\.running\)timerUpdate\(\)/,'Timer polling is skipped when no timer is running');
