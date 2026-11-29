@@ -72,7 +72,7 @@ function goalStreakCard(){
   const level=d.percent==null?0:Math.max(0,Math.min(100,d.percent));
   const cls=d.status==='success'?'goal-success':d.status==='missed'?'goal-missed':d.status==='pending'?'goal-pending':'goal-neutral';
   const label=d.status==='success'?'هدف تکمیل شده':d.status==='missed'?'هدف تکمیل نشده':d.status==='pending'?'در حال انجام':d.status==='neutral'?'بدون برنامه':'داده نامشخص';
-  return '<span class="goal-day '+cls+'" title="'+d.date+' · '+label+(d.percent==null?'':' · '+fa(Math.floor(d.percent))+'٪')+'" style="--goal-fill:'+level+'%"><i></i></span>';
+  return '<span class="goal-day '+cls+'" title="'+d.date+' · '+label+(d.percent==null?'':' · '+fa(Math.floor(d.percent))+'٪')+'" style="--goal-fill:'+level/100+'"><i></i></span>';
  }).join('');
  return '<section class="goal-streak-card" aria-label="استمرار تکمیل هدف روزانه"><div class="goal-streak-head"><div><span class="goal-eyebrow">استمرار هدف روزانه</span><div class="goal-streak-number">'+fa(result.current)+' <small>روز متوالی</small></div></div><div class="goal-record"><span>رکورد</span><b>'+fa(result.longest)+' روز</b></div></div><div class="goal-days" aria-label="وضعیت تکمیل هدف در ۱۴ روز اخیر">'+cells+'</div>'+todayProgress+'<div class="goal-streak-foot">هر روز با تکمیل حداقل ۹۰٪ هدف برنامه، یک روز به زنجیره اضافه می‌شود.</div></section>';
 }
