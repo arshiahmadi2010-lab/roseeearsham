@@ -95,7 +95,7 @@ assert.match(app,/S\.activeTimer\.elapsedSec=timerSeconds\(\);S\.activeTimer\.ru
 const css=await readFile(new URL('../analytics.css',import.meta.url),'utf8');
 assert.match(css,/\.an-wrap/,'Glass dashboard styles exist');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
-assert.match(sw,/const CACHE='planner-pwa-v48'/,'Service worker cache is bumped for the learning workspace');
+assert.match(sw,/const CACHE='planner-pwa-v49'/,'Service worker cache is bumped for the learning workspace');
 assert.match(sw,/learning-engine\.js/,'Service worker caches the learning engine');
 assert.match(sw,/learning\.css/,'Service worker caches learning styles');
 assert.match(html,/src="\/goal-streak\.js"/,'Daily goal streak engine is loaded as a separate module');
