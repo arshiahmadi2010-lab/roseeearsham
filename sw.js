@@ -1,5 +1,5 @@
-// Update release: 2026-11-29-planner-v2-learning-workspace
-const CACHE='planner-pwa-v48';
+// Update release: 2026-11-29-planner-v2-learning-analytics
+const CACHE='planner-pwa-v49';
 const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg','/analytics-engine.js','/goal-streak.js','/learning-engine.js','/learning.css','/analytics.css','/app.css','/app-core.js','/app-views.js','/app-actions.js','/app-events.js','/pwa-update.js','/ui-polish.css','/tehran-animated.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();});
