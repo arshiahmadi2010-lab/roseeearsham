@@ -227,7 +227,7 @@ body{padding-bottom:108px}
 .bc{position:relative;background:var(--surface2);border-radius:9px;cursor:pointer}.bc.on{outline:2px solid var(--accent)}.bc i{position:absolute;inset-inline:2px;background:var(--c);border-radius:5px}
 nav{border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(20,40,40,.1)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0}nav button.on{background:none;color:var(--accent)}
-nav button svg{box-sizing:content-box;padding:4px 16px;border-radius:99px}nav button.on svg{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+nav button svg{box-sizing:content-box;padding:4px 9px;border-radius:99px}nav button.on svg{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .wkb{display:flex;gap:8px;align-items:center;margin:12px 0 0}.wkb .btn{width:44px;padding:0;display:grid;place-items:center}
 .tlv{display:flex;flex-direction:column;gap:14px}
 .tr{--c:var(--muted);position:relative;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start}
@@ -363,7 +363,7 @@ html.fx .card{background:linear-gradient(145deg,color-mix(in srgb,var(--surface)
 h1{font-weight:800}
 .pt{font-size:19px}
 nav{inset:auto 10px calc(10px + env(safe-area-inset-bottom,0px)) 10px;max-width:700px;margin:0 auto;padding:6px 8px;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent);border-radius:28px;background:color-mix(in srgb,var(--surface) 76%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 14px 40px rgba(0,0,0,.28)}
-nav div{grid-template-columns:1fr 1fr 70px 1fr 1fr 1fr}
+nav div{grid-template-columns:1fr 1fr 70px 1fr 1fr 1fr 1fr}
 .navgo{position:relative;top:-20px;width:60px;height:60px;margin:0 auto;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent-fg);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--accent2,var(--accent))));box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 45%,transparent),0 0 0 6px color-mix(in srgb,var(--bg) 85%,transparent)}
 .navgo:active{transform:scale(.93)}
 .mini{position:fixed;inset-inline:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:680px;margin:0 auto;z-index:19;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;border-radius:22px;color:var(--fg);background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 12px 34px color-mix(in srgb,var(--c) 30%,transparent)}

@@ -1,0 +1,26 @@
+name: Planner regression tests
+on:
+  push:
+    branches:
+      - main
+      - upgrade-v2-foundation
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test analytics engine
+        run: node tests/analytics-engine.test.mjs
+      - name: Test daily goal streak
+        run: node tests/goal-streak.test.mjs
+      - name: Test learning records and scoring
+        run: node tests/learning-engine.test.mjs
