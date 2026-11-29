@@ -65,14 +65,16 @@ function selectTehranQuote(){
 function tehranPoster(){return `<section class="tehran-poster" aria-label="تهران؛ هدف من"><img class="tehran-poster-bg" src="/tehran-animated.svg" alt="نمای متحرک تهران و برج میلاد در غروب و شب" loading="eager" decoding="async"><div class="tehran-poster-haze"></div><div class="tehran-poster-light"></div><div class="tehran-poster-copy"><div class="tehran-poster-kicker" dir="ltr">TEHRAN IS THE GOAL</div><div class="tehran-poster-quote">${esc(TEHRAN_ACTIVE_QUOTE)}</div><div class="tehran-poster-footer">دندان‌پزشکی • تهران</div></div></section>`;}
 function goalStreakCard(){
  const input={today:today(),plansByDate:S.analytics?.plans||{},timeEntries:S.timeEntries||[],activeTimer:S.activeTimer};
- const result=GoalStreak.streak(input),days=GoalStreak.calendar(input,14);
+ const result=GoalStreak.streak(input),days=GoalStreak.calendar(input,14),current=GoalStreak.day({...input,date:input.today});
+ const pct=current.percent==null?0:Math.max(0,Math.min(100,current.percent));
+ const todayProgress=current.targetMinutes?'<div class="goal-today"><div class="goal-today-meta"><span>تکمیل هدف امروز</span><b>'+fa(Math.floor(current.percent))+'٪</b></div><div class="goal-progress"><i style="width:'+pct+'%"></i></div><div class="goal-today-time">'+fmin(current.actualMinutes)+' از '+fmin(current.targetMinutes)+'</div></div>':'<div class="goal-today-empty">امروز هدف برنامه‌ریزی‌شده‌ای نداری.</div>';
  const cells=days.map(d=>{
   const level=d.percent==null?0:Math.max(0,Math.min(100,d.percent));
   const cls=d.status==='success'?'goal-success':d.status==='missed'?'goal-missed':d.status==='pending'?'goal-pending':'goal-neutral';
   const label=d.status==='success'?'هدف تکمیل شده':d.status==='missed'?'هدف تکمیل نشده':d.status==='pending'?'در حال انجام':d.status==='neutral'?'بدون برنامه':'داده نامشخص';
   return '<span class="goal-day '+cls+'" title="'+d.date+' · '+label+(d.percent==null?'':' · '+fa(Math.floor(d.percent))+'٪')+'" style="--goal-fill:'+level+'%"><i></i></span>';
  }).join('');
- return '<section class="goal-streak-card" aria-label="استمرار تکمیل هدف روزانه"><div class="goal-streak-head"><div><span class="goal-eyebrow">استمرار هدف روزانه</span><div class="goal-streak-number">'+fa(result.current)+' <small>روز متوالی</small></div></div><div class="goal-record"><span>رکورد</span><b>'+fa(result.longest)+' روز</b></div></div><div class="goal-days" aria-label="وضعیت تکمیل هدف در ۱۴ روز اخیر">'+cells+'</div><div class="goal-streak-foot">هر روز با تکمیل حداقل ۹۰٪ هدف برنامه، یک روز به زنجیره اضافه می‌شود.</div></section>';
+ return '<section class="goal-streak-card" aria-label="استمرار تکمیل هدف روزانه"><div class="goal-streak-head"><div><span class="goal-eyebrow">استمرار هدف روزانه</span><div class="goal-streak-number">'+fa(result.current)+' <small>روز متوالی</small></div></div><div class="goal-record"><span>رکورد</span><b>'+fa(result.longest)+' روز</b></div></div><div class="goal-days" aria-label="وضعیت تکمیل هدف در ۱۴ روز اخیر">'+cells+'</div>'+todayProgress+'<div class="goal-streak-foot">هر روز با تکمیل حداقل ۹۰٪ هدف برنامه، یک روز به زنجیره اضافه می‌شود.</div></section>';
 }
 function homeV(){const t=today(),dw=wd(t),m=minOn(t),score=analyticsDay(t),sp=score.status==='scored'?score.score:null,[jy,jm,jd]=J(t),w=weakest();
 let h=`<div class=hero><div class=grow><div class=hs>${DAYS[dw]}</div><div class=hd>${fa(jd)} ${MONTHS[jm-1]}</div><div class=hs>${fa(jy)}</div></div><div class=hrg>${ring(sp==null?0:sp/100,sp==null?'—':fa(Math.round(sp))+'٪')}<div class=hs>بازدهی روزانه</div><div class=hs>${fh(m)} مطالعهٔ ثبت‌شده</div></div></div>${tehranPoster()}`;
