@@ -139,3 +139,23 @@ nav button.on svg{background:color-mix(in srgb,var(--accent) 13%,transparent)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Compact daily-goal streak widget; independent from study continuity. */
+.goal-streak-card{margin:12px 0 14px;padding:16px;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface));box-shadow:0 7px 20px rgba(0,0,0,.045)}
+.goal-streak-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.goal-eyebrow{font-size:11px;font-weight:750;color:var(--muted,var(--fg));opacity:.78}
+.goal-streak-number{font-size:29px;line-height:1.45;font-weight:850;letter-spacing:-.6px;color:var(--accent)}
+.goal-streak-number small{font-size:12px;font-weight:650;letter-spacing:0;color:var(--fg)}
+.goal-record{display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding:8px 11px;border-radius:13px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));font-size:10px;color:var(--fg)}
+.goal-record b{font-size:13px}
+.goal-days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:12px}
+.goal-day{height:25px;overflow:hidden;border-radius:7px;background:var(--surface2);border:1px solid var(--line)}
+.goal-day i{display:block;width:100%;height:100%;background:var(--accent);transform-origin:bottom;transform:scaleY(var(--goal-fill,0%));opacity:.9}
+.goal-day.goal-success{background:color-mix(in srgb,#20a464 17%,var(--surface));border-color:color-mix(in srgb,#20a464 36%,var(--line))}
+.goal-day.goal-success i{background:#20a464;transform:scaleY(1)}
+.goal-day.goal-missed{background:color-mix(in srgb,#d46a70 15%,var(--surface));border-color:color-mix(in srgb,#d46a70 30%,var(--line))}
+.goal-day.goal-missed i{background:#d46a70;transform:scaleY(1)}
+.goal-day.goal-pending{border-style:dashed;border-color:var(--accent)}
+.goal-day.goal-neutral i{display:none}
+.goal-streak-foot{margin-top:9px;font-size:10px;line-height:1.8;color:var(--muted,var(--fg));opacity:.82}
+@media(max-width:380px){.goal-days{gap:3px}.goal-day{height:21px;border-radius:5px}.goal-streak-card{padding:13px}}
