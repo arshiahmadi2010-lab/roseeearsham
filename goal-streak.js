@@ -24,13 +24,22 @@ function day(input){
  const isToday=date===input.today;
  return{date,status:percent>=THRESHOLD?'success':isToday?'pending':'missed',targetMinutes:target,actualMinutes:actual,percent,eligibleParts:eligible.length,threshold:THRESHOLD};
 }
-function streak(input){
+function groupEntries(input,from,to){
+ const grouped=Object.create(null);
+ for(const x of Array.isArray(input?.timeEntries)?input.timeEntries:[]){
+  if(!x||!validDate(x.date)||(from&&x.date<from)||(to&&x.date>to))continue;
+  (grouped[x.date]||(grouped[x.date]=[])).push(x);
+ }
+ return grouped;
+}
+function dayFrom(input,date,grouped){return day({...input,date,timeEntries:grouped[date]||[]})}
+function streakFrom(input,grouped){
  const today=input?.today,plansByDate=input?.plansByDate||{};
  if(!validDate(today))return{current:0,longest:0,days:[]};
  const dates=Object.keys(plansByDate).filter(d=>validDate(d)&&d<=today);
  if(!dates.includes(today))dates.push(today);
  dates.sort();
- const days=dates.map(date=>day({...input,date}));
+ const days=dates.map(date=>dayFrom(input,date,grouped));
  let current=0;
  for(let i=days.length-1;i>=0;i--){
   const d=days[i];
@@ -45,10 +54,17 @@ function streak(input){
  }
  return{current,longest,days:days.slice().reverse()};
 }
-function calendar(input,count=28){
+function calendarFrom(input,count,grouped){
  const n=Math.max(1,Math.min(84,Math.floor(+count||28))),today=input?.today;
  if(!validDate(today))return[];
- return Array.from({length:n},(_,i)=>day({...input,date:addDays(today,i-(n-1))}));
+ return Array.from({length:n},(_,i)=>dayFrom(input,addDays(today,i-(n-1)),grouped));
 }
-root.GoalStreak={VERSION,THRESHOLD,day,streak,calendar};
+function streak(input){return streakFrom(input,groupEntries(input,null,input?.today))}
+function calendar(input,count=28){return calendarFrom(input,count,groupEntries(input,addDays(input?.today,-Math.max(1,Math.min(84,Math.floor(+count||28)))+1),input?.today))}
+function summary(input,count=14){
+ const grouped=groupEntries(input,addDays(input?.today,-Math.max(1,Math.min(84,Math.floor(+count||14)))+1),input?.today);
+ const s=streakFrom(input,grouped),days=calendarFrom(input,count,grouped);
+ return{current:s.current,longest:s.longest,history:s.days,days,currentDay:days[days.length-1]||dayFrom(input,input?.today,grouped)};
+}
+root.GoalStreak={VERSION,THRESHOLD,day,streak,calendar,summary};
 })(typeof globalThis!=='undefined'?globalThis:this);
