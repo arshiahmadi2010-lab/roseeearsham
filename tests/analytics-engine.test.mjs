@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 const root=new URL('../',import.meta.url);
 const source=await readFile(new URL('../analytics-engine.js',import.meta.url),'utf8');
+const learningSource=await readFile(new URL('../learning-engine.js',import.meta.url),'utf8');
+const learningContext={};vm.runInNewContext(learningSource,learningContext);
 const context={};vm.runInNewContext(source,context);
 const result=context.StudyAnalytics.diagnostics();
 assert.equal(context.StudyAnalytics.isISODate('2026-11-26'),true,'Valid ISO dates are accepted');
@@ -22,6 +24,7 @@ const coreContext={
  localStorage:{getItem(){return null},setItem(){},removeItem(){}},
  window:{addEventListener(){}},
  StudyAnalytics:context.StudyAnalytics,
+ LearningEngine:learningContext.LearningEngine,
  TextEncoder,
  setTimeout(){return 0;},
  clearTimeout(){},
@@ -38,6 +41,8 @@ assert.equal(normalized.logs.length,1,'Negative study log durations are rejected
 assert.equal(normalized.logs[0].id,'good-log','Valid study log remains intact');
 assert.equal(normalized.blocks,undefined,'Legacy migration payload is removed after processing');
 assert.equal(normalized.timerBg,'','Non-image timer data URLs are rejected');
+assert.equal(normalized.learning.schemaVersion,1,'Learning data schema is initialized for old backups');
+assert.equal(normalized.learning.attempts.length,0,'Old backups gain empty learning collections without altering existing records');
 for(const file of ['app-core.js','app-views.js','app-actions.js','app-events.js'])assert.ok(html.includes('src="/'+file+'"'),'Planner layer '+file+' is linked');
 assert.match(html,/src="\/pwa-update\.js"/,'PWA updater is loaded as a separate file');
 assert.match(html,/href="\/app\.css"/,'Main styles are loaded as a separate file');
@@ -85,12 +90,23 @@ assert.match(app,/S\.activeTimer\.elapsedSec=timerSeconds\(\);S\.activeTimer\.ru
 const css=await readFile(new URL('../analytics.css',import.meta.url),'utf8');
 assert.match(css,/\.an-wrap/,'Glass dashboard styles exist');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
-assert.match(sw,/const CACHE='planner-pwa-v47'/,'Service worker cache is bumped for the current UI and scoring fixes');
+assert.match(sw,/const CACHE='planner-pwa-v48'/,'Service worker cache is bumped for the learning workspace');
+assert.match(sw,/learning-engine\.js/,'Service worker caches the learning engine');
+assert.match(sw,/learning\.css/,'Service worker caches learning styles');
 assert.match(html,/src="\/goal-streak\.js"/,'Daily goal streak engine is loaded as a separate module');
+assert.match(html,/src="\/learning-engine\.js"/,'Learning engine is loaded as a separate module');
+assert.ok(html.indexOf('src="/learning-engine.js"')<html.indexOf('src="/app-core.js"'),'Learning engine loads before planner storage normalization');
+assert.match(html,/href="\/learning\.css"/,'Learning workspace stylesheet is linked');
 assert.ok(html.indexOf('src="/goal-streak.js"')<html.indexOf('src="/app-core.js"'),'Goal streak engine loads before planner UI');
 assert.match(app,/function goalStreakCard\(\)/,'Home includes the compact daily goal streak widget');
 assert.match(app,/GoalStreak\.summary\(input,14\)/,'Daily goal streak uses its isolated engine');
 assert.match(app,/استمرار مطالعه/,'Existing study-continuity indicator remains distinct');
+assert.match(views,/function studyV\(\)/,'Study workspace is present');
+assert.match(views,/LearningEngine\.score\(a\)/,'Study workspace uses verified score calculations');
+assert.match(app,/newScored\(\)/,'Scored test entry action is wired');
+assert.match(app,/newInstructional\(\)/,'Instructional test entry action is wired');
+assert.match(app,/learningMistakeForm/,'Mistake log entry form is wired');
+assert.match(app,/learningReviewForm/,'Review scheduling form is wired');
 assert.match(appFiles[3],/if\(S\.activeTimer\?\.running\|\|TIMER_DRAFT\?\.running\)timerUpdate\(\)/,'Timer polling is skipped when no timer is running');
 assert.match(appFiles[3],/if\(DESK\)deskTick\(\)/,'Desk updates are skipped outside desk mode');
 assert.match(appFiles[3],/\},1000\)/,'Idle update loop is reduced to one-second precision');
