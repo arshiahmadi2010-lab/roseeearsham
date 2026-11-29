@@ -31,7 +31,7 @@ let SW=null;
 document.addEventListener('touchstart',e=>{const r=e.target.closest('.tr[data-has]');SW=r&&!e.target.closest('.gr,button,select,input')?{r,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!SW||M)return;const s=SW;SW=null;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)>90&&Math.abs(dy)<40){D={date:s.r.dataset.date,pid:s.r.dataset.pid};dx>0?A.ptick():A.editp()}},{passive:true});
 setInterval(()=>{if(V=='home'&&!M&&!TSCREEN&&!document.hidden)render()},60000);
-setInterval(()=>{if(!document.hidden){timerUpdate();deskTick()}},250);
+setInterval(()=>{if(document.hidden)return;if(S.activeTimer?.running||TIMER_DRAFT?.running)timerUpdate();if(DESK)deskTick()},1000);
 let DT=null;
 document.addEventListener('touchstart',e=>{DT=DESK&&!e.target.closest('button')?e.touches[0].clientX:null},{passive:true});
 document.addEventListener('touchend',e=>{if(DT==null)return;const dx=e.changedTouches[0].clientX-DT;DT=null;if(Math.abs(dx)>60){S.deskFace=((S.deskFace||0)+(dx<0?1:2))%3;save();render()}},{passive:true});
