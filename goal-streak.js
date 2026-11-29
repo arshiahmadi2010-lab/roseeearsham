@@ -7,7 +7,7 @@ const addDays=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate
 function day(input){
  const date=input?.date,plansByDate=input?.plansByDate||{},plans=Array.isArray(plansByDate[date])?plansByDate[date]:null;
  if(!validDate(date)||!plans)return{date,status:'unknown',targetMinutes:0,actualMinutes:0,percent:null,eligibleParts:0};
- const eligible=plans.filter(p=>p&&typeof p.id==='string'&&p.id&&p.included!==false&&p.kind!=='unscheduled'&&p.subjectId&&Number.isFinite(+p.plannedMinutes)&&+p.plannedMinutes>0);
+ const eligible=plans.filter(p=>p&&typeof p.id==='string'&&p.id&&p.included!==false&&!p.deleted&&!p.emergencyId&&p.kind!=='unscheduled'&&p.subjectId&&Number.isFinite(+p.plannedMinutes)&&+p.plannedMinutes>0);
  const target=eligible.reduce((n,p)=>n+Number(p.plannedMinutes),0);
  if(!target)return{date,status:'neutral',targetMinutes:0,actualMinutes:0,percent:null,eligibleParts:0};
  const ids=new Set(eligible.map(p=>p.id)),seen=new Set();let seconds=0;
