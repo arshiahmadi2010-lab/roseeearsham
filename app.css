@@ -227,7 +227,7 @@ body{padding-bottom:108px}
 .bc{position:relative;background:var(--surface2);border-radius:9px;cursor:pointer}.bc.on{outline:2px solid var(--accent)}.bc i{position:absolute;inset-inline:2px;background:var(--c);border-radius:5px}
 nav{border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(20,40,40,.1)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0}nav button.on{background:none;color:var(--accent)}
-nav button svg{box-sizing:content-box;padding:4px 16px;border-radius:99px}nav button.on svg{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+nav button svg{box-sizing:content-box;padding:4px 9px;border-radius:99px}nav button.on svg{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .wkb{display:flex;gap:8px;align-items:center;margin:12px 0 0}.wkb .btn{width:44px;padding:0;display:grid;place-items:center}
 .tlv{display:flex;flex-direction:column;gap:14px}
 .tr{--c:var(--muted);position:relative;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start}
