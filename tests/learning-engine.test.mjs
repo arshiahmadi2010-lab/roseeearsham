@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFile } from 'node:fs/promises';
+const source=await readFile(new URL('../learning-engine.js',import.meta.url),'utf8');
+const ctx={};vm.runInNewContext(source,ctx);
+const E=ctx.LearningEngine;
+const d=E.diagnostics();
+assert.equal(d.failed.length,0,JSON.stringify(d.failed));
+assert.equal(E.score({kind:'instructional',totalQuestions:40}).available,false);
+assert.equal(E.score({kind:'scored',totalQuestions:40,correct:30,wrong:5,unanswered:5}).percent,75);
+const normalized=E.normalize({attempts:[{id:'a1',date:'2026-11-29',kind:'instructional',courseId:'bio',totalQuestions:35},{id:'a2',date:'2026-11-29',kind:'scored',courseId:'bio',totalQuestions:20,correct:10,wrong:5,unanswered:5}],mistakes:[{id:'m1',date:'2026-11-29',reason:'concept'}],reviews:[{id:'r1',dueDate:'2026-11-29'}]});
+assert.equal(normalized.attempts.length,2);
+assert.equal(normalized.attempts[0].correct,null);
+assert.equal(E.summary(normalized,'2026-11-29').dueReviews,1);
+assert.equal(E.summary(normalized,'2026-11-29').scoredAverage,50);
+console.log('Learning engine:',d.passed+'/'+d.total,'diagnostics passed; normalization and score scenarios passed');
