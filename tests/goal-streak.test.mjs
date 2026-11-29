@@ -28,7 +28,7 @@ assert.equal(G.day({date:'2026-11-23',today,plansByDate,timeEntries}).status,'un
 assert.equal(G.day({date:'2026-11-26',today,plansByDate,timeEntries:[...timeEntries,{...timeEntries[1]}]}).actualMinutes,100,'Duplicate session IDs are counted once');
 assert.equal(G.day({date:'2026-11-27',today,plansByDate,timeEntries,activeTimer:{date:'2026-11-27',part:'c',elapsedSec:0,running:false}}).status,'success');
 const s=G.streak({today,plansByDate,timeEntries});
-assert.equal(s.current,3,'Current streak counts consecutive successful planned days before a still-open today');
+assert.equal(s.current,0,'A failed completed day breaks the current goal streak');
 assert.equal(s.longest,3);
 assert.equal(G.calendar({today,plansByDate,timeEntries},7).length,7);
 assert.equal(G.THRESHOLD,90);
