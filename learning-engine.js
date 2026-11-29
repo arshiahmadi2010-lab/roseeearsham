@@ -4,8 +4,8 @@ const VERSION='1.0.0', SCHEMA_VERSION=1;
 const REASONS=['knowledge','concept','calculation','carelessness','time','method','uncertain','other'];
 const arr=v=>Array.isArray(v)?v:[];
 const text=(v,n)=>String(v??'').trim().slice(0,n);
-const id=v=>typeof v==='string'&&/^[\\w-]{1,40}$/.test(v)&&!['__proto__','prototype','constructor'].includes(v)?v:'';
-const date=v=>{if(typeof v!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return '';const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v?v:''};
+const id=v=>typeof v==='string'&&/^[\w-]{1,40}$/.test(v)&&!['__proto__','prototype','constructor'].includes(v)?v:'';
+const date=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return '';const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v?v:''};
 const integer=(v,min=0,max=100000)=>v===''||v==null?null:(Number.isInteger(+v)&&+v>=min&&+v<=max?+v:null);
 function normalize(raw){
  const x=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
