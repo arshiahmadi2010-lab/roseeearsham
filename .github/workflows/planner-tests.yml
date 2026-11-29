@@ -22,3 +22,5 @@ jobs:
         run: node tests/analytics-engine.test.mjs
       - name: Test daily goal streak
         run: node tests/goal-streak.test.mjs
+      - name: Test learning records and scoring
+        run: node tests/learning-engine.test.mjs
