@@ -32,6 +32,13 @@ assert.equal(s.current,0,'A failed completed day breaks the current goal streak'
 assert.equal(s.longest,3);
 assert.equal(G.calendar({today,plansByDate,timeEntries},7).length,7);
 assert.equal(G.THRESHOLD,90);
+const longPlans={},longEntries=[];
+for(let i=0;i<450;i++){
+ const date=new Date('2025-09-06T00:00:00Z');date.setUTCDate(date.getUTCDate()+i);
+ const iso=date.toISOString().slice(0,10),id='long-'+i;
+ if(iso<=today){longPlans[iso]=[{id,subjectId:'bio',plannedMinutes:1}];longEntries.push({id:'entry-'+i,date:iso,part:id,seconds:60})}
+}
+assert.equal(G.streak({today,plansByDate:longPlans,timeEntries:longEntries}).longest,450,'Longest streak includes history older than 400 days');
 const neutralGap={...plansByDate,'2026-11-28':[]};
 assert.equal(G.streak({today,plansByDate:neutralGap,timeEntries}).current,3,'A day without a scheduled goal is neutral and does not break the chain');
 const exact90=[{id:'90',date:'2026-11-25',part:'a',seconds:5400}];
