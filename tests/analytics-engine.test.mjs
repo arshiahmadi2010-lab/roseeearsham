@@ -116,6 +116,9 @@ assert.match(app,/kind:t\.kind==='free'\?'free':'scheduled'/,'Completed free stu
 assert.match(views,/data-a="cchg" data-t="freeTopic"/,'Free study sessions can be linked to a topic');
 assert.match(app,/attemptId,courseId/,'Mistakes can link to a test attempt');
 assert.match(app,/learningReviewForm/,'Review scheduling form is wired');
+assert.match(app,/function learningExamForm/,'Comprehensive exam entry form is wired');
+assert.match(app,/\$\$\('\.learn-exam-course'\)/,'Comprehensive exam reads all course result rows');
+assert.match(app,/rankTotal/,'Comprehensive exam stores optional rank context');
 assert.match(app,/function topicLearningIndex/,'Course topics show their linked study history');
 assert.match(app,/topicHistoryMarkup/,'Topic history exposes study, test, mistake and review summaries');
 assert.match(app,/LearningEngine\.recommendations/,'Study workspace displays evidence-based topic recommendations');
