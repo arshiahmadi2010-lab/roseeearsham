@@ -38,7 +38,11 @@ for(let i=0;i<450;i++){
  const iso=date.toISOString().slice(0,10),id='long-'+i;
  if(iso<=today){longPlans[iso]=[{id,subjectId:'bio',plannedMinutes:1}];longEntries.push({id:'entry-'+i,date:iso,part:id,seconds:60})}
 }
-assert.equal(G.streak({today,plansByDate:longPlans,timeEntries:longEntries}).longest,450,'Longest streak includes history older than 400 days');
+const longSummary=G.summary({today,plansByDate:longPlans,timeEntries:longEntries},14);
+assert.equal(longSummary.longest,450,'Longest streak includes history older than 400 days');
+assert.equal(longSummary.current,450,'Current streak uses the full saved history');
+assert.equal(longSummary.days.length,14,'Summary only renders the requested recent calendar window');
+assert.equal(longSummary.currentDay.date,today,'Summary includes the live current day');
 const neutralGap={...plansByDate,'2026-11-28':[]};
 assert.equal(G.streak({today,plansByDate:neutralGap,timeEntries}).current,3,'A day without a scheduled goal is neutral and does not break the chain');
 const exact90=[{id:'90',date:'2026-11-25',part:'a',seconds:5400}];
