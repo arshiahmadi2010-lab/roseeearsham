@@ -41,6 +41,7 @@ assert.equal(normalized.logs.length,1,'Negative study log durations are rejected
 assert.equal(normalized.logs[0].id,'good-log','Valid study log remains intact');
 assert.equal(normalized.blocks,undefined,'Legacy migration payload is removed after processing');
 assert.equal(normalized.timerBg,'','Non-image timer data URLs are rejected');
+assert.equal(normalized.courses[0].topics[0].chapter,'بدون فصل','Legacy topics receive a neutral chapter group');
 assert.equal(normalized.learning.schemaVersion,1,'Learning data schema is initialized for old backups');
 assert.equal(normalized.learning.attempts.length,0,'Old backups gain empty learning collections without altering existing records');
 const sessionState=coreContext.__normForTest({courses:[{id:'course-1',name:'Biology'}],parts:[[],[],[],[],[],[],[]],timeEntries:[{id:'entry-1',date:'2026-11-26',part:'free-1',seconds:900,method:'timer',courseId:'course-1',topicId:'topic-1',kind:'free'}],activeTimer:{date:'2026-11-26',part:'free-1',elapsedSec:30,startedAt:Date.now(),running:true,courseId:'course-1',topicId:'topic-1',kind:'free'}});
@@ -95,7 +96,7 @@ assert.match(app,/S\.activeTimer\.elapsedSec=timerSeconds\(\);S\.activeTimer\.ru
 const css=await readFile(new URL('../analytics.css',import.meta.url),'utf8');
 assert.match(css,/\.an-wrap/,'Glass dashboard styles exist');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
-assert.match(sw,/const CACHE='planner-pwa-v49'/,'Service worker cache is bumped for the learning workspace');
+assert.match(sw,/const CACHE='planner-pwa-v50'/,'Service worker cache is bumped for the learning workspace');
 assert.match(sw,/learning-engine\.js/,'Service worker caches the learning engine');
 assert.match(sw,/learning\.css/,'Service worker caches learning styles');
 assert.match(html,/src="\/goal-streak\.js"/,'Daily goal streak engine is loaded as a separate module');
@@ -120,6 +121,9 @@ assert.match(app,/function learningExamForm/,'Comprehensive exam entry form is w
 assert.match(app,/\$\$\('\.learn-exam-course'\)/,'Comprehensive exam reads all course result rows');
 assert.match(app,/rankTotal/,'Comprehensive exam stores optional rank context');
 assert.match(app,/function topicLearningIndex/,'Course topics show their linked study history');
+assert.match(app,/function topicGroupsMarkup/,'Course topics are grouped by chapter');
+assert.match(app,/id=topicChapter/,'New topics can be assigned to a chapter');
+assert.match(app,/chapter=\$\('#topicChapter'\)/,'New topic records preserve their chapter');
 assert.match(app,/topicHistoryMarkup/,'Topic history exposes study, test, mistake and review summaries');
 assert.match(app,/LearningEngine\.recommendations/,'Study workspace displays evidence-based topic recommendations');
 assert.match(views,/const learningPanel=/,'Analytics includes a separate test and topic performance panel');
