@@ -85,7 +85,15 @@ assert.match(app,/S\.activeTimer\.elapsedSec=timerSeconds\(\);S\.activeTimer\.ru
 const css=await readFile(new URL('../analytics.css',import.meta.url),'utf8');
 assert.match(css,/\.an-wrap/,'Glass dashboard styles exist');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
-assert.match(sw,/const CACHE='planner-pwa-v45'/,'Service worker cache is bumped for the current UI and scoring fixes');
+assert.match(sw,/const CACHE='planner-pwa-v47'/,'Service worker cache is bumped for the current UI and scoring fixes');
+assert.match(html,/src="\/goal-streak\.js"/,'Daily goal streak engine is loaded as a separate module');
+assert.ok(html.indexOf('src="/goal-streak.js"')<html.indexOf('src="/app-core.js"'),'Goal streak engine loads before planner UI');
+assert.match(app,/function goalStreakCard\(\)/,'Home includes the compact daily goal streak widget');
+assert.match(app,/GoalStreak\.streak\(input\)/,'Daily goal streak uses its isolated engine');
+assert.match(app,/استمرار مطالعه/,'Existing study-continuity indicator remains distinct');
+assert.match(appFiles[3],/if\(S\.activeTimer\?\.running\|\|TIMER_DRAFT\?\.running\)timerUpdate\(\)/,'Timer polling is skipped when no timer is running');
+assert.match(appFiles[3],/if\(DESK\)deskTick\(\)/,'Desk updates are skipped outside desk mode');
+assert.match(appFiles[3],/\},1000\)/,'Idle update loop is reduced to one-second precision');
 assert.match(sw,/tehran-animated\.svg/,'Service worker caches the animated Tehran poster asset');
 assert.match(views,/function tehranPoster\(\)/,'Home includes the Tehran goal poster');
 const quoteList=views.match(/const TEHRAN_QUOTES=\[([\s\S]*?)\];/);
