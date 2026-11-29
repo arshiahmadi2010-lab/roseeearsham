@@ -159,3 +159,10 @@ nav button.on svg{background:color-mix(in srgb,var(--accent) 13%,transparent)}
 .goal-day.goal-neutral i{display:none}
 .goal-streak-foot{margin-top:9px;font-size:10px;line-height:1.8;color:var(--muted,var(--fg));opacity:.82}
 @media(max-width:380px){.goal-days{gap:3px}.goal-day{height:21px;border-radius:5px}.goal-streak-card{padding:13px}}
+
+.goal-today{margin-top:11px;padding:10px 11px;border-radius:13px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.goal-today-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700}
+.goal-today-meta b{font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums}
+.goal-progress{height:6px;margin-top:7px;overflow:hidden;border-radius:99px;background:var(--surface2)}
+.goal-progress i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .25s ease}
+.goal-today-time,.goal-today-empty{margin-top:5px;font-size:10px;color:var(--muted,var(--fg));opacity:.8}
