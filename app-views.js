@@ -63,15 +63,26 @@ function selectTehranQuote(){
  try{localStorage.setItem(key,JSON.stringify({remaining,last:selected}))}catch(e){}
 }
 function tehranPoster(){return `<section class="tehran-poster" aria-label="تهران؛ هدف من"><img class="tehran-poster-bg" src="/tehran-animated.svg" alt="نمای متحرک تهران و برج میلاد در غروب و شب" loading="eager" decoding="async"><div class="tehran-poster-haze"></div><div class="tehran-poster-light"></div><div class="tehran-poster-copy"><div class="tehran-poster-kicker" dir="ltr">TEHRAN IS THE GOAL</div><div class="tehran-poster-quote">${esc(TEHRAN_ACTIVE_QUOTE)}</div><div class="tehran-poster-footer">دندان‌پزشکی • تهران</div></div></section>`;}
+function goalStreakCard(){
+ const input={today:today(),plansByDate:S.analytics?.plans||{},timeEntries:S.timeEntries||[],activeTimer:S.activeTimer};
+ const result=GoalStreak.streak(input),days=GoalStreak.calendar(input,14);
+ const cells=days.map(d=>{
+  const level=d.percent==null?0:Math.max(0,Math.min(100,d.percent));
+  const cls=d.status==='success'?'goal-success':d.status==='missed'?'goal-missed':d.status==='pending'?'goal-pending':'goal-neutral';
+  const label=d.status==='success'?'هدف تکمیل شده':d.status==='missed'?'هدف تکمیل نشده':d.status==='pending'?'در حال انجام':d.status==='neutral'?'بدون برنامه':'داده نامشخص';
+  return '<span class="goal-day '+cls+'" title="'+d.date+' · '+label+(d.percent==null?'':' · '+fa(Math.floor(d.percent))+'٪')+'" style="--goal-fill:'+level+'%"><i></i></span>';
+ }).join('');
+ return '<section class="goal-streak-card" aria-label="استمرار تکمیل هدف روزانه"><div class="goal-streak-head"><div><span class="goal-eyebrow">استمرار هدف روزانه</span><div class="goal-streak-number">'+fa(result.current)+' <small>روز متوالی</small></div></div><div class="goal-record"><span>رکورد</span><b>'+fa(result.longest)+' روز</b></div></div><div class="goal-days" aria-label="وضعیت تکمیل هدف در ۱۴ روز اخیر">'+cells+'</div><div class="goal-streak-foot">هر روز با تکمیل حداقل ۹۰٪ هدف برنامه، یک روز به زنجیره اضافه می‌شود.</div></section>';
+}
 function homeV(){const t=today(),dw=wd(t),m=minOn(t),score=analyticsDay(t),sp=score.status==='scored'?score.score:null,[jy,jm,jd]=J(t),w=weakest();
 let h=`<div class=hero><div class=grow><div class=hs>${DAYS[dw]}</div><div class=hd>${fa(jd)} ${MONTHS[jm-1]}</div><div class=hs>${fa(jy)}</div></div><div class=hrg>${ring(sp==null?0:sp/100,sp==null?'—':fa(Math.round(sp))+'٪')}<div class=hs>بازدهی روزانه</div><div class=hs>${fh(m)} مطالعهٔ ثبت‌شده</div></div></div>${tehranPoster()}`;
 const yd=addD(t,-1),ovr=dayParts(yd).filter(p=>asg(yd,p)&&!doneLog(yd,p.id)),fr=dayParts(t).filter(p=>!asg(t,p)).length;
 if(ovr.length&&fr)h+=`<div class="card row"><div class=grow><b>${fa(ovr.length)} پارت دیروز انجام نشده</b><div class="muted sm">به پارت‌های خالی امروز منتقل شوند؟</div></div><button class="btn p" data-a=moveOver>انتقال به امروز</button></div>`;
-h+=startCard();h+=dayRing(t);h+='<div class="home-actions"><button class="btn p" data-a=quickStart>▶ شروع مطالعه</button><button class=btn data-a=emergencyOpen>شرایط اضطراری</button><button class=btn data-a=freeStudyOpen>مطالعهٔ آزاد</button><button class=btn data-a=go data-v=plan>برنامه‌ریزی</button><button class=btn data-a=deskOpen>حالت رومیزی</button></div>';
+h+=startCard();h+=dayRing(t);h+=goalStreakCard();h+='<div class="home-actions"><button class="btn p" data-a=quickStart>▶ شروع مطالعه</button><button class=btn data-a=emergencyOpen>شرایط اضطراری</button><button class=btn data-a=freeStudyOpen>مطالعهٔ آزاد</button><button class=btn data-a=go data-v=plan>برنامه‌ریزی</button><button class=btn data-a=deskOpen>حالت رومیزی</button></div>';
 if(!S.courses.length)h+=`<div class=card><h2>درس‌هایت را اضافه کن</h2><p class=muted>در بخش «درس‌ها» درس و مبحث‌هایت را بساز، بعد در «برنامه» داخل پارت‌ها بچین.</p><div class=row><button class="btn p" data-a=preset data-k="پایه یازدهم تجربی">افزودن درس‌های یازدهم تجربی</button><button class=btn data-a=go data-v=courses>افزودن دستی</button><button class=btn data-a=demo>بارگذاری داده‌ی نمونه</button></div></div>`;
 h+=`<div class=card><div class=row><h2 class=grow>برنامه‌ی امروز</h2><button class=btn data-a=go data-v=plan>برنامه‌ی هفته</button></div><div style="margin-top:14px">${dayList(t)}</div></div>`;
 h+=`<div class="card row"><button class="btn grow" data-a=deskOpen>🖥️ حالت میز</button></div>`;
-h+=`<div class=grid2><div class=card><div class="muted sm">روزهای پیاپی</div><div class=big>${fa(streak())}</div></div><div class=card><div class="muted sm">بازدهی امروز</div><div class=big>${sp==null?'—':fa(Math.round(sp))+'٪'}</div></div></div>`;
+h+=`<div class=grid2><div class=card><div class="muted sm">استمرار مطالعه</div><div class=big>${fa(streak())}</div></div><div class=card><div class="muted sm">بازدهی امروز</div><div class=big>${sp==null?'—':fa(Math.round(sp))+'٪'}</div></div></div>`;
 if(w)h+=`<div class=card><div class="muted sm">پیشنهاد امروز</div><p>در ۷ روز اخیر کمتر از همه به <b>${esc(w.c.name)}</b> رسیده‌ای (${fmin(w.m)}). امروز برایش وقت بگذار.</p></div>`;
 return h}
 function yearV(){const t=today(),cy=J(t)[0];if(PYr==null)PYr=cy;const y=PYr,mt=[];let rows='',tot=0,act=0,run=0,ls=0;
