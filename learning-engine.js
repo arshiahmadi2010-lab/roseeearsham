@@ -33,7 +33,9 @@ function summary(data,today){
 function recommendations(data,courses){
  const d=normalize(data),out=[];
  for(const c of arr(courses))for(const t of arr(c.topics)){
-  const attempts=d.attempts.filter(a=>a.courseId===c.id&&a.topicId===t.id&&a.kind==='scored').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt).map(a=>score(a)).filter(x=>x.available);
+  const rawAttempts=d.attempts.filter(a=>a.courseId===c.id&&a.topicId===t.id&&a.kind==='scored').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt);
+  const groups=new Map();rawAttempts.forEach(a=>{const r=score(a);if(!r.available)return;const key=a.difficulty||'unspecified';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)});
+  const comparable=[...groups.entries()].sort((a,b)=>b[1].length-a[1].length)[0]||['',[]],attempts=comparable[1];
   const mistakes=d.mistakes.filter(m=>m.courseId===c.id&&m.topicId===t.id&&!m.resolved).length;
   const avg=attempts.length>=2?attempts.reduce((n,x)=>n+x.percent,0)/attempts.length:null;
   if(!mistakes&&!(avg!==null&&avg<65))continue;
@@ -55,6 +57,7 @@ function diagnostics(){
  check('حذف دادهٔ ناشناخته موجب حدس نمره نمی‌شود',()=>score({kind:'scored',totalQuestions:10,correct:8,wrong:null,unanswered:null}).available===false);
  check('یک آزمون به‌تنهایی پیشنهاد ضعف نمی‌سازد',()=>recommendations({attempts:[{id:'a1',date:'2026-11-29',kind:'scored',courseId:'c1',topicId:'t1',totalQuestions:10,correct:2,wrong:8,unanswered:0}]},[{id:'c1',name:'زیست',topics:[{id:'t1',name:'فصل اول'}]}]).length===0);
  check('دو آزمون کامل ضعیف پیشنهاد مرور می‌سازند',()=>recommendations({attempts:[{id:'a1',date:'2026-11-28',kind:'scored',courseId:'c1',topicId:'t1',totalQuestions:10,correct:4,wrong:6,unanswered:0},{id:'a2',date:'2026-11-29',kind:'scored',courseId:'c1',topicId:'t1',totalQuestions:10,correct:5,wrong:5,unanswered:0}]},[{id:'c1',name:'زیست',topics:[{id:'t1',name:'فصل اول'}]}])[0].sampleCount===2);
+ check('آزمون‌های با دشواری متفاوت با هم مقایسه نمی‌شوند',()=>recommendations({attempts:[{id:'a1',date:'2026-11-28',kind:'scored',courseId:'c1',topicId:'t1',difficulty:'easy',totalQuestions:10,correct:2,wrong:8,unanswered:0},{id:'a2',date:'2026-11-29',kind:'scored',courseId:'c1',topicId:'t1',difficulty:'hard',totalQuestions:10,correct:2,wrong:8,unanswered:0}]},[{id:'c1',name:'زیست',topics:[{id:'t1',name:'فصل اول'}]}]).length===0);
  return {version:VERSION,total:checks.length,passed:checks.filter(x=>x.ok).length,failed:checks.filter(x=>!x.ok),checks};
 }
 root.LearningEngine={VERSION,SCHEMA_VERSION,REASONS,normalize,score,summary,recommendations,diagnostics};
