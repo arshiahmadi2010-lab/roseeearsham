@@ -65,7 +65,7 @@ function selectTehranQuote(){
 function tehranPoster(){return `<section class="tehran-poster" aria-label="تهران؛ هدف من"><img class="tehran-poster-bg" src="/tehran-animated.svg" alt="نمای متحرک تهران و برج میلاد در غروب و شب" loading="eager" decoding="async"><div class="tehran-poster-haze"></div><div class="tehran-poster-light"></div><div class="tehran-poster-copy"><div class="tehran-poster-kicker" dir="ltr">TEHRAN IS THE GOAL</div><div class="tehran-poster-quote">${esc(TEHRAN_ACTIVE_QUOTE)}</div><div class="tehran-poster-footer">دندان‌پزشکی • تهران</div></div></section>`;}
 function goalStreakCard(){
  const input={today:today(),plansByDate:S.analytics?.plans||{},timeEntries:S.timeEntries||[],activeTimer:S.activeTimer};
- const result=GoalStreak.streak(input),days=GoalStreak.calendar(input,14),current=GoalStreak.day({...input,date:input.today});
+ const result=GoalStreak.summary(input,14),days=result.days,current=result.currentDay;
  const pct=current.percent==null?0:Math.max(0,Math.min(100,current.percent));
  const todayProgress=current.targetMinutes?'<div class="goal-today"><div class="goal-today-meta"><span>تکمیل هدف امروز</span><b>'+fa(Math.floor(current.percent))+'٪</b></div><div class="goal-progress"><i style="width:'+pct+'%"></i></div><div class="goal-today-time">'+fmin(current.actualMinutes)+' از '+fmin(current.targetMinutes)+'</div></div>':'<div class="goal-today-empty">امروز هدف برنامه‌ریزی‌شده‌ای نداری.</div>';
  const cells=days.map(d=>{
