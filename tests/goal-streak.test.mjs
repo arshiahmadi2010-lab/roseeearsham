@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile(new URL('../goal-streak.js',import.meta.url),'utf8');
+const ctx={};vm.runInNewContext(source,ctx);
+const G=ctx.GoalStreak;
+const today='2026-11-29';
+const plansByDate={
+ '2026-11-25':[{id:'a',subjectId:'bio',plannedMinutes:100}],
+ '2026-11-26':[{id:'b',subjectId:'bio',plannedMinutes:100}],
+ '2026-11-27':[{id:'c',subjectId:'bio',plannedMinutes:100}],
+ '2026-11-28':[{id:'d',subjectId:'bio',plannedMinutes:100}],
+ '2026-11-29':[{id:'e',subjectId:'bio',plannedMinutes:100}],
+ '2026-11-24':[]
+};
+const timeEntries=[
+ {id:'1',date:'2026-11-25',part:'a',seconds:5400},
+ {id:'2',date:'2026-11-26',part:'b',seconds:6000},
+ {id:'3',date:'2026-11-27',part:'c',seconds:7200},
+ {id:'4',date:'2026-11-28',part:'d',seconds:8999},
+ {id:'5',date:'2026-11-29',part:'e',seconds:0}
+];
+assert.equal(G.day({date:'2026-11-25',today,plansByDate,timeEntries}).status,'success');
+assert.equal(G.day({date:'2026-11-28',today,plansByDate,timeEntries}).status,'missed');
+assert.equal(G.day({date:'2026-11-29',today,plansByDate,timeEntries}).status,'pending');
+assert.equal(G.day({date:'2026-11-24',today,plansByDate,timeEntries}).status,'neutral');
+assert.equal(G.day({date:'2026-11-23',today,plansByDate,timeEntries}).status,'unknown');
+assert.equal(G.day({date:'2026-11-26',today,plansByDate,timeEntries:[...timeEntries,{...timeEntries[1]}]}).actualMinutes,100,'Duplicate session IDs are counted once');
+assert.equal(G.day({date:'2026-11-27',today,plansByDate,timeEntries,activeTimer:{date:'2026-11-27',part:'c',elapsedSec:0,running:false}}).status,'success');
+const s=G.streak({today,plansByDate,timeEntries});
+assert.equal(s.current,3,'Current streak counts consecutive successful planned days before a still-open today');
+assert.equal(s.longest,3);
+assert.equal(G.calendar({today,plansByDate,timeEntries},7).length,7);
+assert.equal(G.THRESHOLD,90);
+console.log('goal-streak tests passed');
