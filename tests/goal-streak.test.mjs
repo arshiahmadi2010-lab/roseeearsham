@@ -17,7 +17,7 @@ const timeEntries=[
  {id:'1',date:'2026-11-25',part:'a',seconds:5400},
  {id:'2',date:'2026-11-26',part:'b',seconds:6000},
  {id:'3',date:'2026-11-27',part:'c',seconds:7200},
- {id:'4',date:'2026-11-28',part:'d',seconds:8999},
+ {id:'4',date:'2026-11-28',part:'d',seconds:5399},
  {id:'5',date:'2026-11-29',part:'e',seconds:0}
 ];
 assert.equal(G.day({date:'2026-11-25',today,plansByDate,timeEntries}).status,'success');
