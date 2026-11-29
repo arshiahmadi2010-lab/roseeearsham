@@ -106,6 +106,8 @@ assert.match(views,/LearningEngine\.score\(a\)/,'Study workspace uses verified s
 assert.match(app,/newScored\(\)/,'Scored test entry action is wired');
 assert.match(app,/newInstructional\(\)/,'Instructional test entry action is wired');
 assert.match(app,/learningMistakeForm/,'Mistake log entry form is wired');
+assert.match(app,/learningCombinedForm/,'Combined test entry form is wired');
+assert.match(app,/attemptId,courseId/,'Mistakes can link to a test attempt');
 assert.match(app,/learningReviewForm/,'Review scheduling form is wired');
 assert.match(app,/function topicLearningIndex/,'Course topics show their linked study history');
 assert.match(app,/topicHistoryMarkup/,'Topic history exposes study, test, mistake and review summaries');
