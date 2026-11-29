@@ -48,4 +48,8 @@ const timerOnly=G.day({date:'2026-11-29',today,plansByDate,timeEntries:[],active
 assert.equal(timerOnly.status,'success','An active timer session contributes to today\'s live goal');
 const excluded=G.day({date:'2026-11-25',today,plansByDate:{...plansByDate,'2026-11-25':[{id:'a',subjectId:'bio',plannedMinutes:100,included:false}]},timeEntries});
 assert.equal(excluded.status,'neutral','Excluded plan parts do not enter the goal denominator');
+const unscheduled=G.day({date:'2026-11-25',today,plansByDate:{'2026-11-25':[{id:'free',subjectId:'bio',plannedMinutes:500,kind:'unscheduled'}]},timeEntries:[{id:'free-time',date:'2026-11-25',part:'free',seconds:30000}]});
+assert.equal(unscheduled.status,'neutral','Free study does not inflate the scheduled daily goal');
+const deleted=G.day({date:'2026-11-25',today,plansByDate:{'2026-11-25':[{id:'old',subjectId:'bio',plannedMinutes:100,deleted:true}]},timeEntries:[]});
+assert.equal(deleted.status,'neutral','Deleted plan items do not remain in the goal denominator');
 console.log('goal-streak tests passed');
