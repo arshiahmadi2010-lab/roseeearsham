@@ -5,3 +5,11 @@ pages_build_output_dir = "."
 [[kv_namespaces]]
 binding = "BACKUPS"
 id = "e9474d619d2c4fda9ebf15fd7cc180ee"
+
+# Preview uses isolated storage and disables backup API access.
+[[env.preview.kv_namespaces]]
+binding = "BACKUPS"
+id = "265903f0142c4921a9862192987edf9a"
+
+[env.preview.vars]
+PREVIEW_MODE = "true"
