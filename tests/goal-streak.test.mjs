@@ -32,4 +32,13 @@ assert.equal(s.current,0,'A failed completed day breaks the current goal streak'
 assert.equal(s.longest,3);
 assert.equal(G.calendar({today,plansByDate,timeEntries},7).length,7);
 assert.equal(G.THRESHOLD,90);
+const neutralGap={...plansByDate,'2026-11-28':[]};
+assert.equal(G.streak({today,plansByDate:neutralGap,timeEntries}).current,3,'A day without a scheduled goal is neutral and does not break the chain');
+const exact90=[{id:'90',date:'2026-11-25',part:'a',seconds:5400}];
+assert.equal(G.day({date:'2026-11-25',today,plansByDate,timeEntries:exact90}).percent,90);
+assert.equal(G.day({date:'2026-11-25',today,plansByDate,timeEntries:exact90}).status,'success','Exactly 90 percent earns the daily point');
+const timerOnly=G.day({date:'2026-11-29',today,plansByDate,timeEntries:[],activeTimer:{date:'2026-11-29',part:'e',elapsedSec:5400,running:false}});
+assert.equal(timerOnly.status,'success','An active timer session contributes to today\'s live goal');
+const excluded=G.day({date:'2026-11-25',today,plansByDate:{...plansByDate,'2026-11-25':[{id:'a',subjectId:'bio',plannedMinutes:100,included:false}]},timeEntries});
+assert.equal(excluded.status,'neutral','Excluded plan parts do not enter the goal denominator');
 console.log('goal-streak tests passed');
