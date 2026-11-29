@@ -1,0 +1,47 @@
+(function(root){
+'use strict';
+const VERSION='1.0.0', SCHEMA_VERSION=1;
+const REASONS=['knowledge','concept','calculation','carelessness','time','method','uncertain','other'];
+const arr=v=>Array.isArray(v)?v:[];
+const text=(v,n)=>String(v??'').trim().slice(0,n);
+const id=v=>typeof v==='string'&&/^[\\w-]{1,40}$/.test(v)&&!['__proto__','prototype','constructor'].includes(v)?v:'';
+const date=v=>{if(typeof v!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return '';const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v?v:''};
+const integer=(v,min=0,max=100000)=>v===''||v==null?null:(Number.isInteger(+v)&&+v>=min&&+v<=max?+v:null);
+function normalize(raw){
+ const x=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+ const attempts=arr(x.attempts).slice(-2000).filter(a=>a&&id(a.id)&&date(a.date)&&['instructional','scored'].includes(a.kind)).map(a=>{
+  const kind=a.kind,total=integer(a.totalQuestions,0,100000),correct=integer(a.correct,0,100000),wrong=integer(a.wrong,0,100000),unanswered=integer(a.unanswered,0,100000);
+  return {id:id(a.id),date:date(a.date),kind,courseId:id(a.courseId),topicId:id(a.topicId),source:text(a.source,100),difficulty:['easy','medium','hard'].includes(a.difficulty)?a.difficulty:'',totalQuestions:total,correct:kind==='scored'?correct:null,wrong:kind==='scored'?wrong:null,unanswered:kind==='scored'?unanswered:null,durationSeconds:integer(a.durationSeconds,0,604800),notes:text(a.notes,1000),createdAt:integer(a.createdAt,0,Number.MAX_SAFE_INTEGER)||0};
+ });
+ const mistakes=arr(x.mistakes).slice(-5000).filter(m=>m&&id(m.id)&&date(m.date)).map(m=>({id:id(m.id),date:date(m.date),attemptId:id(m.attemptId),courseId:id(m.courseId),topicId:id(m.topicId),reason:REASONS.includes(m.reason)?m.reason:'other',note:text(m.note,1000),resolved:!!m.resolved,createdAt:integer(m.createdAt,0,Number.MAX_SAFE_INTEGER)||0}));
+ const reviews=arr(x.reviews).slice(-5000).filter(r=>r&&id(r.id)&&date(r.dueDate)).map(r=>({id:id(r.id),courseId:id(r.courseId),topicId:id(r.topicId),title:text(r.title,160),dueDate:date(r.dueDate),status:['done','skipped'].includes(r.status)?r.status:'pending',createdAt:integer(r.createdAt,0,Number.MAX_SAFE_INTEGER)||0,completedAt:integer(r.completedAt,0,Number.MAX_SAFE_INTEGER)||0,source:text(r.source,40)}));
+ const exams=arr(x.exams).slice(-500).filter(e=>e&&id(e.id)&&date(e.date)).map(e=>({id:id(e.id),date:date(e.date),title:text(e.title,160),source:text(e.source,100),totalScore:typeof e.totalScore==='number'&&Number.isFinite(e.totalScore)?e.totalScore:null,obtainedScore:typeof e.obtainedScore==='number'&&Number.isFinite(e.obtainedScore)?e.obtainedScore:null,negativeMarking:!!e.negativeMarking,courseResults:arr(e.courseResults).slice(0,100).map(c=>({courseId:id(c.courseId),totalQuestions:integer(c.totalQuestions,0,100000),correct:integer(c.correct,0,100000),wrong:integer(c.wrong,0,100000),unanswered:integer(c.unanswered,0,100000),score:typeof c.score==='number'&&Number.isFinite(c.score)?c.score:null}))}));
+ return {schemaVersion:SCHEMA_VERSION,attempts,mistakes,reviews,exams};
+}
+function score(a){
+ if(!a||a.kind!=='scored')return {available:false,percent:null,answered:null,complete:false};
+ const {totalQuestions:t,correct:c,wrong:w,unanswered:u}=a;
+ if(t==null||c==null||w==null||u==null||t<=0||c+w+u!==t)return {available:false,percent:null,answered:c==null||w==null?null:c+w,complete:false};
+ return {available:true,percent:c/t*100,answered:c+w,complete:true};
+}
+function summary(data,today){
+ const s=normalize(data),valid=s.attempts.filter(a=>a.kind==='scored').map(a=>({a,r:score(a)})).filter(x=>x.r.available);
+ const due=s.reviews.filter(r=>r.status==='pending'&&r.dueDate<=today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+ const openMistakes=s.mistakes.filter(m=>!m.resolved);
+ return {attemptCount:s.attempts.length,scoredCount:s.attempts.filter(a=>a.kind==='scored').length,instructionalCount:s.attempts.filter(a=>a.kind==='instructional').length,scoredAverage:valid.length?valid.reduce((n,x)=>n+x.r.percent,0)/valid.length:null,scoredSamples:valid.length,dueReviews:due.length,openMistakes:openMistakes.length,due};
+}
+function diagnostics(){
+ const checks=[];
+ const check=(name,fn)=>{let ok=false;try{ok=!!fn()}catch{}checks.push({name,ok})};
+ check('آزمون آموزشی امتیاز ساختگی ندارد',()=>score({kind:'instructional'}).percent===null);
+ check('درصد فقط با داده کامل محاسبه می‌شود',()=>score({kind:'scored',totalQuestions:20,correct:12,wrong:null,unanswered:2}).available===false);
+ check('درصد آزمون نمره‌دار درست محاسبه می‌شود',()=>score({kind:'scored',totalQuestions:20,correct:12,wrong:6,unanswered:2}).percent===60);
+ check('داده ناقص نرمال‌سازی را متوقف نمی‌کند',()=>normalize({attempts:[{id:'x',date:'2026-02-30',kind:'scored'}]}).attempts.length===0);
+ check('شناسه‌های خطرناک رد می‌شوند',()=>normalize({mistakes:[{id:'__proto__',date:'2026-11-29'}]}).mistakes.length===0);
+ check('وضعیت مرور حفظ می‌شود',()=>normalize({reviews:[{id:'r1',dueDate:'2026-11-29',status:'done'}]}).reviews[0].status==='done');
+ check('دلیل اشتباه به فهرست مجاز محدود است',()=>normalize({mistakes:[{id:'m1',date:'2026-11-29',reason:'<script>'}]}).mistakes[0].reason==='other');
+ check('حذف دادهٔ ناشناخته موجب حدس نمره نمی‌شود',()=>score({kind:'scored',totalQuestions:10,correct:8,wrong:null,unanswered:null}).available===false);
+ return {version:VERSION,total:checks.length,passed:checks.filter(x=>x.ok).length,failed:checks.filter(x=>!x.ok),checks};
+}
+root.LearningEngine={VERSION,SCHEMA_VERSION,REASONS,normalize,score,summary,diagnostics};
+})(typeof globalThis!=='undefined'?globalThis:this);
