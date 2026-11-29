@@ -60,11 +60,11 @@ function calendarFrom(input,count,grouped){
  return Array.from({length:n},(_,i)=>dayFrom(input,addDays(today,i-(n-1)),grouped));
 }
 function streak(input){return streakFrom(input,groupEntries(input,null,input?.today))}
-function calendar(input,count=28){return calendarFrom(input,count,groupEntries(input,addDays(input?.today,-Math.max(1,Math.min(84,Math.floor(+count||28)))+1),input?.today))}
+function calendar(input,count=28){const today=input?.today;if(!validDate(today))return[];const n=Math.max(1,Math.min(84,Math.floor(+count||28)));return calendarFrom(input,n,groupEntries(input,addDays(today,1-n),today))}
 function summary(input,count=14){
- const grouped=groupEntries(input,addDays(input?.today,-Math.max(1,Math.min(84,Math.floor(+count||14)))+1),input?.today);
- const s=streakFrom(input,grouped),days=calendarFrom(input,count,grouped);
- return{current:s.current,longest:s.longest,history:s.days,days,currentDay:days[days.length-1]||dayFrom(input,input?.today,grouped)};
+ const today=input?.today;if(!validDate(today))return{current:0,longest:0,history:[],days:[],currentDay:{status:'unknown',targetMinutes:0,actualMinutes:0,percent:null}};
+ const grouped=groupEntries(input,null,today),s=streakFrom(input,grouped),days=calendarFrom(input,count,grouped);
+ return{current:s.current,longest:s.longest,history:s.days,days,currentDay:days[days.length-1]||dayFrom(input,today,grouped)};
 }
 root.GoalStreak={VERSION,THRESHOLD,day,streak,calendar,summary};
 })(typeof globalThis!=='undefined'?globalThis:this);
