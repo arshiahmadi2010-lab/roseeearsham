@@ -25,7 +25,7 @@ function learningCombinedForm(){
  for(const n of [correct,wrong,unanswered])if(n!==null&&(!Number.isInteger(n)||n<0||n>total))return err('تعداد درست، غلط یا نزده معتبر نیست.');
  if([correct,wrong,unanswered].filter(x=>x!==null).reduce((a,b)=>a+b,0)>total)return err('مجموع پاسخ‌ها از تعداد کل بیشتر است.');
  const groupId=uid(),common={date:today(),courseId:course,topicId:topic,groupId,source:$('#lcSource')?.value||'',difficulty:$('#lcDifficulty')?.value||'',durationSeconds:val('lcDuration')==null?null:val('lcDuration')*60,notes:$('#lcNotes')?.value||'',createdAt:Date.now()};
- const first={...common,id:uid(),kind:'instructional',totalQuestions:instructional,correct:null,wrong:null,unanswered:null};
+ const first={...common,durationSeconds:null,id:uid(),kind:'instructional',totalQuestions:instructional,correct:null,wrong:null,unanswered:null};
  const second={...common,id:uid(),kind:'scored',totalQuestions:total,correct,wrong,unanswered};
  S.learning=LearningEngine.normalize({...S.learning,attempts:[...S.learning.attempts,first,second]});return true
  }};render()
