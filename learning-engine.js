@@ -30,6 +30,18 @@ function summary(data,today){
  const openMistakes=s.mistakes.filter(m=>!m.resolved);
  return {attemptCount:s.attempts.length,scoredCount:s.attempts.filter(a=>a.kind==='scored').length,instructionalCount:s.attempts.filter(a=>a.kind==='instructional').length,scoredAverage:valid.length?valid.reduce((n,x)=>n+x.r.percent,0)/valid.length:null,scoredSamples:valid.length,dueReviews:due.length,openMistakes:openMistakes.length,due};
 }
+function recommendations(data,courses){
+ const d=normalize(data),out=[];
+ for(const c of arr(courses))for(const t of arr(c.topics)){
+  const attempts=d.attempts.filter(a=>a.courseId===c.id&&a.topicId===t.id&&a.kind==='scored').map(a=>score(a)).filter(x=>x.available);
+  const mistakes=d.mistakes.filter(m=>m.courseId===c.id&&m.topicId===t.id&&!m.resolved).length;
+  const avg=attempts.length>=2?attempts.reduce((n,x)=>n+x.percent,0)/attempts.length:null;
+  if(!mistakes&&!(avg!==null&&avg<65))continue;
+  const priority=mistakes*20+(avg===null?0:Math.max(0,65-avg));
+  out.push({courseId:c.id,topicId:t.id,courseName:text(c.name,100),topicName:text(t.name,200),openMistakes:mistakes,average:avg,sampleCount:attempts.length,priority,reason:mistakes?mistakes+' اشتباه ثبت‌شدهٔ رفع‌نشده':('میانگین '+Math.round(avg)+'٪ در '+attempts.length+' آزمون کامل'),confidence:avg===null?'مبتنی بر اشتباه‌های ثبت‌شده':'مبتنی بر حداقل دو آزمون کامل'});
+ }
+ return out.sort((a,b)=>b.priority-a.priority).slice(0,5);
+}
 function diagnostics(){
  const checks=[];
  const check=(name,fn)=>{let ok=false;try{ok=!!fn()}catch{}checks.push({name,ok})};
@@ -40,8 +52,8 @@ function diagnostics(){
  check('شناسه‌های خطرناک رد می‌شوند',()=>normalize({mistakes:[{id:'__proto__',date:'2026-11-29'}]}).mistakes.length===0);
  check('وضعیت مرور حفظ می‌شود',()=>normalize({reviews:[{id:'r1',dueDate:'2026-11-29',status:'done'}]}).reviews[0].status==='done');
  check('دلیل اشتباه به فهرست مجاز محدود است',()=>normalize({mistakes:[{id:'m1',date:'2026-11-29',reason:'<script>'}]}).mistakes[0].reason==='other');
- check('حذف دادهٔ ناشناخته موجب حدس نمره نمی‌شود',()=>score({kind:'scored',totalQuestions:10,correct:8,wrong:null,unanswered:null}).available===false);
+ check('حذف دادهٔ ناشناخته موجب حدس نمره نمی‌شود',()=>score({kind:'scored',totalQuestions:10,correct:8,wrong:null,unanswered:null}).available===false);\n check('یک آزمون به‌تنهایی پیشنهاد ضعف نمی‌سازد',()=>recommendations({attempts:[{id:'a1',date:'2026-11-29',kind:'scored',courseId:'c1',topicId:'t1',totalQuestions:10,correct:2,wrong:8,unanswered:0}]},[{id:'c1',name:'زیست',topics:[{id:'t1',name:'فصل اول'}]}]).length===0);\n check('دو آزمون کامل ضعیف پیشنهاد مرور می‌سازند',()=>recommendations({attempts:[{id:'a1',date:'2026-11-28',kind:'scored',courseId:'c1',topicId:'t1',totalQuestions:10,correct:4,wrong:6,unanswered:0},{id:'a2',date:'2026-11-29',kind:'scored',courseId:'c1',topicId:'t1',totalQuestions:10,correct:5,wrong:5,unanswered:0}]},[{id:'c1',name:'زیست',topics:[{id:'t1',name:'فصل اول'}]}])[0].sampleCount===2);
  return {version:VERSION,total:checks.length,passed:checks.filter(x=>x.ok).length,failed:checks.filter(x=>!x.ok),checks};
 }
-root.LearningEngine={VERSION,SCHEMA_VERSION,REASONS,normalize,score,summary,diagnostics};
+root.LearningEngine={VERSION,SCHEMA_VERSION,REASONS,normalize,score,summary,recommendations,diagnostics};
 })(typeof globalThis!=='undefined'?globalThis:this);
