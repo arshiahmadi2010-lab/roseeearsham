@@ -17,6 +17,7 @@ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const appFiles=await Promise.all(['app-core.js','app-views.js','app-actions.js','app-events.js'].map(file=>readFile(new URL('../'+file,import.meta.url),'utf8')));
 const app=appFiles.join('');
 const pwa=await readFile(new URL('../pwa-update.js',import.meta.url),'utf8');
+const appCss=await readFile(new URL('../app.css',import.meta.url),'utf8');
 const views=await readFile(new URL('../app-views.js',import.meta.url),'utf8');
 const coreContext={
  document:{documentElement:{lang:'',dir:''},querySelector(){return null},querySelectorAll(){return[]},addEventListener(){}},
@@ -153,7 +154,6 @@ assert.match(sw,/app\.css/,'Service worker caches the app stylesheet');
 assert.match(sw,/pwa-update\.js/,'Service worker caches the update handler');
 assert.match(sw,/analytics\.css/,'Service worker caches analytics styles');
 
-const appCss=await readFile(new URL('../app.css',import.meta.url),'utf8');
 const polish=await readFile(new URL('../ui-polish.css',import.meta.url),'utf8');
 assert.match(views,/\['mono','◐','مینیمال سیاه‌وسفید'/,'Monochrome theme is selectable in settings');
 assert.match(appCss,/:root\[data-ptheme="mono"\][\s\S]*?--bg:#ffffff[\s\S]*?--fg:#111111/,'Monochrome theme uses a pure white canvas and black text');
