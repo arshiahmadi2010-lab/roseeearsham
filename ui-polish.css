@@ -139,3 +139,81 @@ nav button.on svg{background:color-mix(in srgb,var(--accent) 13%,transparent)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Monochrome theme: clean white canvas, black actions, restrained grayscale */
+:root[data-ptheme="mono"] body{
+ color:#111;background:#fff;background-image:none;background-attachment:scroll;
+}
+:root[data-ptheme="mono"] .card,
+:root[data-ptheme="mono"] .stat,
+:root[data-ptheme="mono"] .stat-tile,
+:root[data-ptheme="mono"] .settings-group,
+:root[data-ptheme="mono"] .an-glass,
+:root[data-ptheme="mono"] .learn-section{
+ background:#fff;border-color:#e7e7e7;box-shadow:0 2px 10px rgba(0,0,0,.035);
+}
+:root[data-ptheme="mono"] .hero,
+:root[data-ptheme="mono"] .stats-hero{
+ color:#fff;background:#111;border:1px solid #111;box-shadow:none;
+}
+:root[data-ptheme="mono"] .hero *,
+:root[data-ptheme="mono"] .stats-hero *{color:#fff}
+:root[data-ptheme="mono"] .btn.p,
+:root[data-ptheme="mono"] .chip.on,
+:root[data-ptheme="mono"] .navgo,
+:root[data-ptheme="mono"] .prow-ix,
+:root[data-ptheme="mono"] .cp.ed{
+ color:#fff;background:#111;border-color:#111;box-shadow:none;
+}
+:root[data-ptheme="mono"] .btn,
+:root[data-ptheme="mono"] .chip,
+:root[data-ptheme="mono"] input,
+:root[data-ptheme="mono"] select,
+:root[data-ptheme="mono"] textarea{
+ color:#111;background:#fff;border-color:#dedede;box-shadow:none;
+}
+:root[data-ptheme="mono"] input:focus,
+:root[data-ptheme="mono"] select:focus,
+:root[data-ptheme="mono"] textarea:focus{
+ border-color:#111;box-shadow:0 0 0 2px rgba(0,0,0,.09);
+}
+:root[data-ptheme="mono"] .bar{background:#ededed}
+:root[data-ptheme="mono"] .bar i,
+:root[data-ptheme="mono"] .an-chart rect{background:#111;fill:#222}
+:root[data-ptheme="mono"] .next{
+ color:#111;background:#fff;border:1px solid #dedede;box-shadow:none;
+}
+:root[data-ptheme="mono"] .next .nt,
+:root[data-ptheme="mono"] .next .nk{color:#111}
+:root[data-ptheme="mono"] .next .nbtn{color:#fff;background:#111;box-shadow:none}
+:root[data-ptheme="mono"] nav{
+ background:rgba(255,255,255,.97);border-color:#e5e5e5;box-shadow:0 5px 22px rgba(0,0,0,.08);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+:root[data-ptheme="mono"] nav button.on{color:#111}
+:root[data-ptheme="mono"] nav button.on svg{background:#ededed}
+:root[data-ptheme="mono"] .navgo{box-shadow:0 0 0 5px #fff}
+:root[data-ptheme="mono"] .mini{color:#111;background:rgba(255,255,255,.98);border-color:#e5e5e5;box-shadow:0 5px 20px rgba(0,0,0,.1)}
+:root[data-ptheme="mono"] .mini .mt{background:#111;color:#fff}
+:root[data-ptheme="mono"] .time-screen{
+ color:#111;background:#fff!important;background-image:none!important;
+}
+:root[data-ptheme="mono"] .time-screen .timer-kicker,
+:root[data-ptheme="mono"] .time-screen .timer-subject,
+:root[data-ptheme="mono"] .time-screen .timer-part,
+:root[data-ptheme="mono"] .time-screen .timer-digits,
+:root[data-ptheme="mono"] .time-screen .timer-state,
+:root[data-ptheme="mono"] .time-screen .timer-progress,
+:root[data-ptheme="mono"] .time-screen .timer-glass,
+:root[data-ptheme="mono"] .time-screen .timer-settings{color:#111;text-shadow:none}
+:root[data-ptheme="mono"] .time-screen .timer-digits,
+:root[data-ptheme="mono"] .time-screen .timer-glass{background:#f7f7f7;border:1px solid #e5e5e5;box-shadow:none}
+:root[data-ptheme="mono"] .time-screen .timer-main{background:#111;color:#fff;box-shadow:none}
+:root[data-ptheme="mono"] .time-screen .timer-finish,
+:root[data-ptheme="mono"] .time-screen .timer-ghost{color:#111;border-color:#ddd;background:#fff}
+:root[data-ptheme="mono"] .desk{color:#111;background:#fff}
+:root[data-ptheme="mono"] .desk .dkc{background:#f5f5f5;border-color:#ddd;box-shadow:none}
+:root[data-ptheme="mono"] .desk .dk-ghost{color:#111;background:#fff;border-color:#ddd}
+:root[data-ptheme="mono"] .desk .dk-btn{color:#fff;background:#111}
+:root[data-ptheme="mono"] .toast{background:#111;color:#fff}
