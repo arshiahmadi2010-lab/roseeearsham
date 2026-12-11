@@ -205,8 +205,8 @@ function optV(){
   if(a<0||b<a)return;
   h=h.slice(0,a)+'<details class="settings-group"'+(title==='پارت‌بندی و زمان‌ها'||title==='ظاهر و تم برنامه'?' open':'')+'><summary><b>'+title+'</b><small>'+desc+'</small></summary>'+h.slice(a,b)+'</details>'+h.slice(b);
  };
- section('<div class=card><h2>پارت‌بندی</h2>','<div class=card><div class=row><h2 class=grow>گالری تم‌های دارک</h2>','پارت‌بندی و زمان‌ها','ساخت، ویرایش و کپی پارت‌ها');
- section('<div class=card><div class=row><h2 class=grow>گالری تم‌های دارک</h2>','<div class=card><div class=row><h2 class=grow>پس‌زمینه اختصاصی تایمر</h2>','ظاهر و تم برنامه','انتخاب تم روشن یا تیره');
+ section('<div class=card><h2>پارت‌بندی</h2>','<div class=card><div class=row><h2 class=grow>تم برنامه</h2>','پارت‌بندی و زمان‌ها','ساخت، ویرایش و کپی پارت‌ها');
+ section('<div class=card><div class=row><h2 class=grow>تم برنامه</h2>','<div class=card><div class=row><h2 class=grow>پس‌زمینه اختصاصی تایمر</h2>','ظاهر و تم برنامه','انتخاب تم روشن یا تیره');
  section('<div class=card><div class=row><h2 class=grow>پس‌زمینه اختصاصی تایمر</h2>','<div class=card><h2>هدف مطالعه</h2>','تایمر و حالت میز','پس‌زمینه و میان‌برهای تایمر');
  section('<div class=card><h2>هدف مطالعه</h2>','<div class=card><h2>بکاپ ابری و بازیابی آمار</h2>','هدف مطالعه','هدف روزانه و هدف‌های خودکار');
  section('<div class=card><h2>بکاپ ابری و بازیابی آمار</h2>','<div class=card><h2>مدیریت اطلاعات</h2>','بکاپ و بازیابی','پشتیبان‌گیری ابری و دستی');
