@@ -100,7 +100,7 @@ assert.match(wrangler,/^id = "e9474d619d2c4fda9ebf15fd7cc180ee"/m,'Production ba
 assert.match(wrangler,/\[\[env\.preview\.kv_namespaces\]\][\s\S]*?id = "265903f0142c4921a9862192987edf9a"/,'Preview binds to its isolated backup namespace');
 assert.match(wrangler,/\[env\.preview\.vars\][\s\S]*?PREVIEW_MODE = "true"/,'Preview explicitly disables the backup API');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
-assert.match(sw,/const CACHE='planner-pwa-v53'/,'Service worker cache is bumped for the learning workspace');
+assert.match(sw,/const CACHE='planner-pwa-v54'/,'Service worker cache is bumped for the learning workspace');
 assert.match(sw,/learning-engine\.js/,'Service worker caches the learning engine');
 assert.match(sw,/learning\.css/,'Service worker caches learning styles');
 assert.match(html,/src="\/goal-streak\.js"/,'Daily goal streak engine is loaded as a separate module');
@@ -153,4 +153,12 @@ assert.match(sw,/app-events\.js/,'Service worker caches the event layer');
 assert.match(sw,/app\.css/,'Service worker caches the app stylesheet');
 assert.match(sw,/pwa-update\.js/,'Service worker caches the update handler');
 assert.match(sw,/analytics\.css/,'Service worker caches analytics styles');
+
+const polish=await readFile(new URL('../ui-polish.css',import.meta.url),'utf8');
+assert.match(app,/\['mono','◐','مینیمال سیاه‌وسفید'/,'Monochrome theme is selectable in settings');
+assert.match(css,/:root\[data-ptheme="mono"\][\s\S]*?--bg:#ffffff[\s\S]*?--fg:#111111/,'Monochrome theme uses a pure white canvas and black text');
+assert.match(polish,/:root\[data-ptheme="mono"\] body[\s\S]*?background:#fff/,'Monochrome theme removes decorative colored page backgrounds');
+assert.match(polish,/:root\[data-ptheme="mono"\] \.time-screen[\s\S]*?background:#fff!important/,'Timer screen follows the white monochrome theme');
+assert.match(views,/تم برنامه/,'Settings gallery presents the updated theme section');
+
 console.log('Analytics engine tests:',result.passed+'/'+result.total,'passed; app syntax and PWA assets verified');
