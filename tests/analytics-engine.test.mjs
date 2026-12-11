@@ -17,7 +17,6 @@ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const appFiles=await Promise.all(['app-core.js','app-views.js','app-actions.js','app-events.js'].map(file=>readFile(new URL('../'+file,import.meta.url),'utf8')));
 const app=appFiles.join('');
 const pwa=await readFile(new URL('../pwa-update.js',import.meta.url),'utf8');
-const appCss=await readFile(new URL('../app.css',import.meta.url),'utf8');
 const views=await readFile(new URL('../app-views.js',import.meta.url),'utf8');
 const coreContext={
  document:{documentElement:{lang:'',dir:''},querySelector(){return null},querySelectorAll(){return[]},addEventListener(){}},
