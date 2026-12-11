@@ -159,6 +159,8 @@ assert.match(app,/\['mono','◐','مینیمال سیاه‌وسفید'/,'Monoch
 assert.match(css,/:root\[data-ptheme="mono"\][\s\S]*?--bg:#ffffff[\s\S]*?--fg:#111111/,'Monochrome theme uses a pure white canvas and black text');
 assert.match(polish,/:root\[data-ptheme="mono"\] body[\s\S]*?background:#fff/,'Monochrome theme removes decorative colored page backgrounds');
 assert.match(polish,/:root\[data-ptheme="mono"\] \.time-screen[\s\S]*?background:#fff!important/,'Timer screen follows the white monochrome theme');
+assert.match(views,/metaTheme\.content=S\.theme==='mono'\?'#ffffff'/,'Browser status bar follows the selected monochrome theme');
+assert.match(polish,/:root\[data-ptheme="mono"\] \.goal-day\.goal-success[\s\S]*?background:#222/,'Goal streak success markers remain grayscale in monochrome mode');
 assert.match(views,/تم برنامه/,'Settings gallery presents the updated theme section');
 
 console.log('Analytics engine tests:',result.passed+'/'+result.total,'passed; app syntax and PWA assets verified');
