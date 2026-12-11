@@ -400,7 +400,7 @@ const goalHit=b=>{};
 function quote(p,m){const h=new Date().getHours();if(p>=1)return'🎉 هدف امروز کامل شد؛ فوق‌العاده‌ای!';if(p>=.6)return'🔥 نزدیکی؛ یک پارت دیگر و تمام.';if(m>0)return'✨ شروع کرده‌ای؛ ادامه بده، سخت‌ترین بخشش گذشته.';return h<12?'☀️ صبح بخیر! اولین پارت را همین الان شروع کن.':h<18?'📚 هنوز وقت داری؛ یک پارت کوتاه هم می‌ارزد.':'🌙 حتی ۲۰ دقیقه امشب فرق می‌کند.'}
 function miniBar(){const t=S.activeTimer;if(!t||TSCREEN)return'';const p=findPart(t.part),a=p&&asg(t.date,p);return`<div class=mini style="--c:${a?ccol(a.c):'var(--accent)'}"><div class=mb data-a=timerOpen><b>${a?cic(a.c)+' ':''}${esc(timerCourse())}</b><span class=mc2 id=miniClock>${clockText(timerSeconds())}</span></div><button class=mt data-a=timerToggle aria-label="شروع یا توقف">${t.running?'❚❚':'▶'}</button><button class=mx data-a=timerCancel aria-label="لغو">✕</button></div>`}
 
-function render(){if(V==='home'&&TEHRAN_LAST_VIEW!=='home')selectTehranQuote();TEHRAN_LAST_VIEW=V;const r=document.documentElement;S.theme=='auto'?r.removeAttribute('data-ptheme'):r.setAttribute('data-ptheme',S.theme);
+function render(){if(V==='home'&&TEHRAN_LAST_VIEW!=='home')selectTehranQuote();TEHRAN_LAST_VIEW=V;const r=document.documentElement,metaTheme=document.querySelector('meta[name="theme-color"]');if(metaTheme)metaTheme.content=S.theme==='mono'?'#ffffff':'#eaf2ff';S.theme=='auto'?r.removeAttribute('data-ptheme'):r.setAttribute('data-ptheme',S.theme);
 if(TSCREEN&&!(S.activeTimer||TIMER_DRAFT))TSCREEN=false;
 if(DESK&&!TSCREEN){$('#app').innerHTML=deskV();fxSync();deskTick();wake();return}
 if(TSCREEN){$('#app').innerHTML=timerScreenV();timerUpdate();wake();fxSync();return}
