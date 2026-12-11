@@ -248,3 +248,13 @@ nav button.on svg{background:color-mix(in srgb,var(--accent) 13%,transparent)}
 :root[data-ptheme="mono"] .goal-streak-card *{--goal-success:#222}
 :root[data-ptheme="mono"] .theme-option.on{border-color:#111;box-shadow:0 0 0 1px #111}
 :root[data-ptheme="mono"] .theme-option.on:after{background:#111;color:#fff}
+
+
+:root[data-ptheme="mono"] .goal-streak-card{background:#fff;border-color:#e5e5e5;box-shadow:none}
+:root[data-ptheme="mono"] .goal-streak-number{color:#111}
+:root[data-ptheme="mono"] .goal-day.goal-success{background:#e5e5e5;border-color:#777}
+:root[data-ptheme="mono"] .goal-day.goal-success i{background:#222}
+:root[data-ptheme="mono"] .goal-day.goal-missed{background:#f7f7f7;border-color:#bbb}
+:root[data-ptheme="mono"] .goal-day.goal-missed i{background:#aaa}
+:root[data-ptheme="mono"] .goal-day.goal-pending{border-color:#555}
+:root[data-ptheme="mono"] .goal-day.goal-neutral{background:#f5f5f5;border-color:#eee}
