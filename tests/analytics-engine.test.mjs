@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 const root=new URL('../',import.meta.url);
 const source=await readFile(new URL('../analytics-engine.js',import.meta.url),'utf8');
+const learningSource=await readFile(new URL('../learning-engine.js',import.meta.url),'utf8');
+const learningContext={};vm.runInNewContext(learningSource,learningContext);
 const context={};vm.runInNewContext(source,context);
 const result=context.StudyAnalytics.diagnostics();
 assert.equal(context.StudyAnalytics.isISODate('2026-11-26'),true,'Valid ISO dates are accepted');
@@ -22,13 +24,14 @@ const coreContext={
  localStorage:{getItem(){return null},setItem(){},removeItem(){}},
  window:{addEventListener(){}},
  StudyAnalytics:context.StudyAnalytics,
+ LearningEngine:learningContext.LearningEngine,
  TextEncoder,
  setTimeout(){return 0;},
  clearTimeout(){},
  console
 };
 vm.runInNewContext(appFiles[0]+String.fromCharCode(10)+'globalThis.__normForTest=norm;',coreContext);
-const imported=JSON.parse('{"__proto__":{"polluted":true},"courses":[{"id":"course-1","name":"Biology"}],"parts":[[],[null,{}],[],[],[],[],[]],"blocks":[null,{"day":9,"s":0,"e":60},{"day":1,"s":30,"e":10},{"day":1,"s":60,"e":120,"c":"course-1","tp":"","n":"test"}],"logs":[{"id":"bad-log","date":"2026-11-26","min":-9},{"id":"good-log","date":"2026-11-26","min":15}],"timerBg":"data:text/html,unsafe"}');
+const imported=JSON.parse('{"__proto__":{"polluted":true},"courses":[{"id":"course-1","name":"Biology","topics":[{"id":"topic-1","name":"Cell"}]}],"parts":[[],[null,{}],[],[],[],[],[]],"blocks":[null,{"day":9,"s":0,"e":60},{"day":1,"s":30,"e":10},{"day":1,"s":60,"e":120,"c":"course-1","tp":"","n":"test"}],"logs":[{"id":"bad-log","date":"2026-11-26","min":-9},{"id":"good-log","date":"2026-11-26","min":15}],"timerBg":"data:text/html,unsafe"}');
 const normalized=coreContext.__normForTest(imported);
 assert.equal(normalized.polluted,undefined,'Imported __proto__ data cannot pollute state');
 assert.equal(Object.getPrototypeOf(normalized).polluted,undefined,'Imported data cannot mutate the state prototype');
@@ -38,6 +41,14 @@ assert.equal(normalized.logs.length,1,'Negative study log durations are rejected
 assert.equal(normalized.logs[0].id,'good-log','Valid study log remains intact');
 assert.equal(normalized.blocks,undefined,'Legacy migration payload is removed after processing');
 assert.equal(normalized.timerBg,'','Non-image timer data URLs are rejected');
+assert.equal(normalized.courses[0].topics[0].chapter,'بدون فصل','Legacy topics receive a neutral chapter group');
+assert.equal(normalized.learning.schemaVersion,1,'Learning data schema is initialized for old backups');
+assert.equal(normalized.learning.attempts.length,0,'Old backups gain empty learning collections without altering existing records');
+const sessionState=coreContext.__normForTest({courses:[{id:'course-1',name:'Biology'}],parts:[[],[],[],[],[],[],[]],timeEntries:[{id:'entry-1',date:'2026-11-26',part:'free-1',seconds:900,method:'timer',courseId:'course-1',topicId:'topic-1',kind:'free'}],activeTimer:{date:'2026-11-26',part:'free-1',elapsedSec:30,startedAt:Date.now(),running:true,courseId:'course-1',topicId:'topic-1',kind:'free'}});
+assert.equal(sessionState.timeEntries[0].courseId,'course-1','Free study session retains its course');
+assert.equal(sessionState.timeEntries[0].topicId,'topic-1','Free study session retains its topic');
+assert.equal(sessionState.timeEntries[0].kind,'free','Free study session remains distinct from scheduled study');
+assert.equal(sessionState.activeTimer.kind,'free','Active free timer context survives normalization');
 for(const file of ['app-core.js','app-views.js','app-actions.js','app-events.js'])assert.ok(html.includes('src="/'+file+'"'),'Planner layer '+file+' is linked');
 assert.match(html,/src="\/pwa-update\.js"/,'PWA updater is loaded as a separate file');
 assert.match(html,/href="\/app\.css"/,'Main styles are loaded as a separate file');
@@ -84,8 +95,50 @@ assert.match(app,/typeof x\.wasIncluded==='boolean'\?x\.wasIncluded/,'Emergency 
 assert.match(app,/S\.activeTimer\.elapsedSec=timerSeconds\(\);S\.activeTimer\.running=false/,'Emergency confirmation safely pauses the timer');
 const css=await readFile(new URL('../analytics.css',import.meta.url),'utf8');
 assert.match(css,/\.an-wrap/,'Glass dashboard styles exist');
+const wrangler=await readFile(new URL('../wrangler.toml',import.meta.url),'utf8');
+assert.match(wrangler,/^id = "e9474d619d2c4fda9ebf15fd7cc180ee"/m,'Production backup namespace remains the original one');
+assert.match(wrangler,/\[\[env\.preview\.kv_namespaces\]\][\s\S]*?id = "265903f0142c4921a9862192987edf9a"/,'Preview binds to its isolated backup namespace');
+assert.match(wrangler,/\[env\.preview\.vars\][\s\S]*?PREVIEW_MODE = "true"/,'Preview explicitly disables the backup API');
 const sw=await readFile(new URL('../sw.js',import.meta.url),'utf8');
-assert.match(sw,/const CACHE='planner-pwa-v45'/,'Service worker cache is bumped for the current UI and scoring fixes');
+assert.match(sw,/const CACHE='planner-pwa-v54'/,'Service worker cache is bumped for the learning workspace');
+assert.match(sw,/learning-engine\.js/,'Service worker caches the learning engine');
+assert.match(sw,/learning\.css/,'Service worker caches learning styles');
+assert.match(html,/src="\/goal-streak\.js"/,'Daily goal streak engine is loaded as a separate module');
+assert.match(html,/src="\/learning-engine\.js"/,'Learning engine is loaded as a separate module');
+assert.ok(html.indexOf('src="/learning-engine.js"')<html.indexOf('src="/app-core.js"'),'Learning engine loads before planner storage normalization');
+assert.match(html,/href="\/learning\.css"/,'Learning workspace stylesheet is linked');
+assert.ok(html.indexOf('src="/goal-streak.js"')<html.indexOf('src="/app-core.js"'),'Goal streak engine loads before planner UI');
+assert.match(app,/function goalStreakCard\(\)/,'Home includes the compact daily goal streak widget');
+assert.match(app,/GoalStreak\.summary\(input,14\)/,'Daily goal streak uses its isolated engine');
+assert.match(app,/استمرار مطالعه/,'Existing study-continuity indicator remains distinct');
+assert.match(views,/function studyV\(\)/,'Study workspace is present');
+assert.match(views,/LearningEngine\.score\(a\)/,'Study workspace uses verified score calculations');
+assert.match(app,/newScored\(\)/,'Scored test entry action is wired');
+assert.match(app,/newInstructional\(\)/,'Instructional test entry action is wired');
+assert.match(app,/learningMistakeForm/,'Mistake log entry form is wired');
+assert.match(app,/learningCombinedForm/,'Combined test entry form is wired');
+assert.match(app,/kind:t\.kind==='free'\?'free':'scheduled'/,'Completed free study sessions retain their independent classification');
+assert.match(views,/data-a="cchg" data-t="freeTopic"/,'Free study sessions can be linked to a topic');
+assert.match(app,/attemptId,courseId/,'Mistakes can link to a test attempt');
+assert.match(app,/learningReviewForm/,'Review scheduling form is wired');
+assert.match(app,/function learningExamForm/,'Comprehensive exam entry form is wired');
+assert.match(app,/\$\$\('\.learn-exam-course'\)/,'Comprehensive exam reads all course result rows');
+assert.match(app,/rankTotal/,'Comprehensive exam stores optional rank context');
+assert.match(app,/function topicLearningIndex/,'Course topics show their linked study history');
+assert.match(app,/function topicGroupsMarkup/,'Course topics are grouped by chapter');
+assert.match(app,/id=topicChapter/,'New topics can be assigned to a chapter');
+assert.match(app,/chapter=\$\('#topicChapter'\)/,'New topic records preserve their chapter');
+assert.match(app,/topicHistoryMarkup/,'Topic history exposes study, test, mistake and review summaries');
+assert.match(app,/سطح دشواری آزمون‌ها یکسان نیست/,'Topic trends avoid comparing different test difficulty levels');
+assert.match(app,/LearningEngine\.recommendations/,'Study workspace displays evidence-based topic recommendations');
+assert.match(views,/const learningPanel=/,'Analytics includes a separate test and topic performance panel');
+assert.match(views,/advisorSummary/,'Home surfaces overdue reviews and evidence-based study advice');
+assert.match(views,/عملکرد به تفکیک مبحث/,'Analytics breaks valid scored-test results down by topic');
+assert.match(app,/data-a=reviewTopic/,'Topic-level review action is wired');
+assert.match(app,/data-a=mistakeTopic/,'Topic-level mistake action is wired');
+assert.match(appFiles[3],/if\(S\.activeTimer\?\.running\|\|TIMER_DRAFT\?\.running\)timerUpdate\(\)/,'Timer polling is skipped when no timer is running');
+assert.match(appFiles[3],/if\(DESK\)deskTick\(\)/,'Desk updates are skipped outside desk mode');
+assert.match(appFiles[3],/\},1000\)/,'Idle update loop is reduced to one-second precision');
 assert.match(sw,/tehran-animated\.svg/,'Service worker caches the animated Tehran poster asset');
 assert.match(views,/function tehranPoster\(\)/,'Home includes the Tehran goal poster');
 const quoteList=views.match(/const TEHRAN_QUOTES=\[([\s\S]*?)\];/);
@@ -100,4 +153,14 @@ assert.match(sw,/app-events\.js/,'Service worker caches the event layer');
 assert.match(sw,/app\.css/,'Service worker caches the app stylesheet');
 assert.match(sw,/pwa-update\.js/,'Service worker caches the update handler');
 assert.match(sw,/analytics\.css/,'Service worker caches analytics styles');
+
+const polish=await readFile(new URL('../ui-polish.css',import.meta.url),'utf8');
+assert.match(views,/\['mono','◐','مینیمال سیاه‌وسفید'/,'Monochrome theme is selectable in settings');
+assert.match(appCss,/:root\[data-ptheme="mono"\][\s\S]*?--bg:#ffffff[\s\S]*?--fg:#111111/,'Monochrome theme uses a pure white canvas and black text');
+assert.match(polish,/:root\[data-ptheme="mono"\] body[\s\S]*?background:#fff/,'Monochrome theme removes decorative colored page backgrounds');
+assert.match(polish,/:root\[data-ptheme="mono"\] \.time-screen[\s\S]*?background:#fff!important/,'Timer screen follows the white monochrome theme');
+assert.match(views,/metaTheme\.content=S\.theme==='mono'\?'#ffffff'/,'Browser status bar follows the selected monochrome theme');
+assert.match(polish,/:root\[data-ptheme="mono"\] \.goal-day\.goal-success[\s\S]*?background:#222/,'Goal streak success markers remain grayscale in monochrome mode');
+assert.match(views,/تم برنامه/,'Settings gallery presents the updated theme section');
+
 console.log('Analytics engine tests:',result.passed+'/'+result.total,'passed; app syntax and PWA assets verified');
