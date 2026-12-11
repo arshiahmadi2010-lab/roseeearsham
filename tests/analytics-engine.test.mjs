@@ -154,9 +154,10 @@ assert.match(sw,/app\.css/,'Service worker caches the app stylesheet');
 assert.match(sw,/pwa-update\.js/,'Service worker caches the update handler');
 assert.match(sw,/analytics\.css/,'Service worker caches analytics styles');
 
+const appCss=await readFile(new URL('../app.css',import.meta.url),'utf8');
 const polish=await readFile(new URL('../ui-polish.css',import.meta.url),'utf8');
-assert.match(app,/\['mono','◐','مینیمال سیاه‌وسفید'/,'Monochrome theme is selectable in settings');
-assert.match(css,/:root\[data-ptheme="mono"\][\s\S]*?--bg:#ffffff[\s\S]*?--fg:#111111/,'Monochrome theme uses a pure white canvas and black text');
+assert.match(views,/\['mono','◐','مینیمال سیاه‌وسفید'/,'Monochrome theme is selectable in settings');
+assert.match(appCss,/:root\[data-ptheme="mono"\][\s\S]*?--bg:#ffffff[\s\S]*?--fg:#111111/,'Monochrome theme uses a pure white canvas and black text');
 assert.match(polish,/:root\[data-ptheme="mono"\] body[\s\S]*?background:#fff/,'Monochrome theme removes decorative colored page backgrounds');
 assert.match(polish,/:root\[data-ptheme="mono"\] \.time-screen[\s\S]*?background:#fff!important/,'Timer screen follows the white monochrome theme');
 assert.match(views,/metaTheme\.content=S\.theme==='mono'\?'#ffffff'/,'Browser status bar follows the selected monochrome theme');
