@@ -1,5 +1,5 @@
-// Update release: 2026-12-14-recovery-click-handler
-const CACHE='planner-pwa-v55';
+// Update release: 2026-12-14-home-dashboard-redesign
+const CACHE='planner-pwa-v56';
 const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg','/app.css','/app-core.js','/app-views.js','/app-actions.js','/app-events.js','/pwa-update.js','/ui-polish.css','/tehran-animated.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();});
