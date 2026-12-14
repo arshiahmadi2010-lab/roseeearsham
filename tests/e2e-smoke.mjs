@@ -58,7 +58,9 @@ try{
   await page.goto(origin+'/#exams');
   await page.locator('#breakExam').waitFor({state:'attached'});
   assert.equal(await page.locator('#breakExam').count(),1,'exam topic breakdown form should render');
-  await page.goto(origin+'/#roadmap');
+  await page.goto(origin+'/#strategy');
+  await page.locator('[data-a="go"][data-v="roadmap"]').waitFor({state:'attached'});
+  await page.locator('[data-a="go"][data-v="roadmap"]').click();
   await page.locator('#roadmapExamDate').waitFor({state:'attached'});
   assert.equal(await page.locator('#roadmapExamDate').count(),1,'exam roadmap date should render');
   await page.goto(origin+'/#reviews');
