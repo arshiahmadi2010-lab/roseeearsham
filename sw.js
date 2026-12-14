@@ -1,5 +1,5 @@
-// Update release: 2026-12-14-study-os-analytics
-const CACHE='planner-pwa-v63';
+// Update release: 2026-12-14-study-os-final-data-integrity
+const CACHE='planner-pwa-v64';
 const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg','/app.css','/app-core.js','/app-views.js','/app-actions.js','/app-events.js','/pwa-update.js','/ui-polish.css','/tehran-animated.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();});
