@@ -12,7 +12,7 @@ assert.match(sw,/planner-pwa-v94/);
 assert.match(sw,/academic-views\.js/);
 assert.match(core,/classLinksText/);
 assert.match(core,/DEFAULT_CLASS_LINKS/);
-assert.match(core,/stream\\.alphaschool\\.ir/);
+assert.match(core,/stream\.alphaschool\.ir/);
 assert.match(views,/function parseClassLinkTemplate/);
 assert.match(views,/classlinks:classLinksV/);
 assert.match(actions,/saveClassLinks\(\)/);
