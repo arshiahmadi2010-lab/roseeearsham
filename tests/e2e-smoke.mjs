@@ -23,6 +23,8 @@ try{
   const context=await browser.newContext({serviceWorkers:'block'});
   const page=await context.newPage();
   const errors=[];
+  page.setDefaultTimeout(6000);
+  page.setDefaultNavigationTimeout(10000);
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/api/assistant',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({answer:'پاسخ آزمایشی'})}));
   const routes=[
@@ -33,6 +35,7 @@ try{
     ['recommendations','پیشنهادهای داده‌محور'],['assistant','دستیار هوشمند مطالعه']
   ];
   for(const [route,expected] of routes){
+    console.log('Checking route: '+route);
     await page.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
     await page.locator('#app').waitFor();
     await page.waitForTimeout(120);
