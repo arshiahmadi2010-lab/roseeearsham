@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+import { chromium } from 'playwright';
+
+const root=process.cwd();
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const server=createServer(async(req,res)=>{
+  try{
+    const pathname=new URL(req.url,'http://127.0.0.1').pathname;
+    const file=resolve(root,pathname==='/'?'index.html':'.'+pathname);
+    if(!file.startsWith(root)){res.writeHead(403).end();return}
+    const body=await readFile(file);
+    res.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(body);
+  }catch{res.writeHead(404).end('Not found')}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+server.address().port;
+let browser;
+try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const context=await browser.newContext({serviceWorkers:'block'});
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/api/assistant',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({answer:'پاسخ آزمایشی'})}));
+  const routes=[
+    ['home','امروز'],['plan','هفتگی'],['record','ثبت عملکرد'],['strategy','استراتژی و نقشهٔ راه'],
+    ['exams','آزمون‌ها و تحلیل'],['courses','درس'],['stats','آمار مطالعه'],['options','تنظیمات'],
+    ['reviews','مرور زمان‌بندی‌شده'],['resources','کتابخانهٔ منابع'],['academic','تحلیل درس و مبحث'],
+    ['roadmap','نقشهٔ راه'],['scenarios','طراحی سناریوی برنامه'],['backlog','صف جبران عقب‌ماندگی'],
+    ['recommendations','پیشنهادهای داده‌محور'],['assistant','دستیار هوشمند مطالعه']
+  ];
+  for(const [route,expected] of routes){
+    await page.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
+    await page.locator('#app').waitFor();
+    await page.waitForTimeout(120);
+    const text=await page.locator('#app').innerText();
+    assert.ok(text.trim().length>10,route+' page must render content');
+    if(route!=='courses'&&route!=='plan'&&route!=='home')assert.ok(text.includes(expected),route+' page heading/content missing: '+expected);
+  }
+  await page.goto(origin+'/#record');
+  assert.equal(await page.locator('#recordAddReview').count(),1,'study record should offer review scheduling');
+  await page.goto(origin+'/#options');
+  assert.equal(await page.locator('[data-home-widget="focus"]').count(),1,'dashboard preferences should render');
+  await page.goto(origin+'/#stats');
+  assert.equal(await page.locator('[data-a="exportReport"]').count(),1,'CSV report export should render');
+  await page.goto(origin+'/#assistant');
+  assert.equal(await page.locator('#assistantConsent').count(),1,'assistant privacy consent should render');
+  await page.goto(origin+'/#exams');
+  assert.equal(await page.locator('#breakExam').count(),1,'exam topic breakdown form should render');
+  await page.goto(origin+'/#roadmap');
+  assert.equal(await page.locator('#roadmapExamDate').count(),1,'exam roadmap date should render');
+  await page.goto(origin+'/#reviews');
+  await page.locator('#reviewTitle').fill('مرور آزمایشی');
+  await page.locator('#reviewDue').fill(new Date().toISOString().slice(0,10));
+  await page.locator('[data-a="addReview"]').click();
+  await page.waitForTimeout(100);
+  assert.ok((await page.locator('#app').innerText()).includes('مرور آزمایشی'),'review creation should work');
+  assert.deepEqual(errors,[],'no uncaught browser errors: '+errors.join(' | '));
+  console.log('Planner browser smoke tests passed ('+routes.length+' routes)');
+} finally {
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
