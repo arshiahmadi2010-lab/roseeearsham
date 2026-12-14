@@ -25,7 +25,7 @@ assert.match(academicViews,/function reviewV/);
 assert.match(academicViews,/function resourcesV/);
 assert.match(academicViews,/function roadmapV/);
 assert.match(academicViews,/roadmapExamDate/);
-assert.equal((academicViews.match(/function roadmapV\\(\\)/g)||[]).length,1);
+assert.equal(academicViews.split('function roadmapV()').length-1,1);
 assert.match(academicViews,/monthlyGoalMonth/);
 assert.match(academicViews,/درست \/ غلط/);
 assert.match(academicViews,/examWrong/);
