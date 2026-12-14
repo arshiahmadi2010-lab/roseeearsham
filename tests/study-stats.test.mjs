@@ -25,7 +25,7 @@ assert.match(academicViews,/function reviewV/);
 assert.match(academicViews,/function resourcesV/);
 assert.match(academicViews,/function roadmapV/);
 assert.match(plannerTools,/function buildPlanScenarios/);
-assert.match(plannerTools,/function scenarioV/);
+assert.match(plannerTools,/function scenarioV/);\nassert.match(plannerTools,/function backlogV/);\nassert.match(plannerTools,/function recommendationsV/);\nassert.match(actions,/recoverSession/);\nassert.match(actions,/dismissBacklog/);\nassert.match(core,/s\\.backlog=/);
 assert.match(core,/const plannedOn=d=>/);
 assert.match(core,/const minOn=d=>/);
 assert.match(core,/const planOn=d=>/);
