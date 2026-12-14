@@ -70,6 +70,18 @@ try{
   await page.locator('[data-a="addReview"]').click();
   await page.waitForTimeout(100);
   assert.ok((await page.locator('#app').innerText()).includes('مرور آزمایشی'),'review creation should work');
+  const mobileContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  const mobile=await mobileContext.newPage();
+  mobile.setDefaultTimeout(6000);
+  mobile.on('pageerror',e=>errors.push('mobile: '+e.message));
+  for(const route of ['home','plan','record','strategy','stats','options','academic','roadmap','assistant']){
+    await mobile.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
+    await mobile.locator('#app').waitFor();
+    await mobile.waitForTimeout(80);
+    const dimensions=await mobile.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    assert.ok(dimensions.scroll<=dimensions.width+2,'mobile horizontal overflow on '+route+': '+JSON.stringify(dimensions));
+  }
+  await mobileContext.close();
   assert.deepEqual(errors,[],'no uncaught browser errors: '+errors.join(' | '));
   console.log('Planner browser smoke tests passed ('+routes.length+' routes)');
 } finally {
