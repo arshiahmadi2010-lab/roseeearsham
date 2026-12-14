@@ -100,3 +100,14 @@ assert.match(views,/function classLinksMathV/);
 assert.match(views,/function classLinksChemV/);
 assert.match(views,/کپی همهٔ لینک‌ها/);
 assert.match(actions,/copyClassLinks/);
+
+assert.match(core,/showDirectoryPicker/);
+assert.match(core,/LOCAL_LIBRARY_HANDLE/);
+assert.match(core,/createObjectURL\(file\)/);
+assert.match(academicViews,/کتابخانهٔ محلی کامپیوتر/);
+assert.match(academicViews,/openLocalLibraryFile/);
+assert.match(actions,/chooseLocalLibrary/);
+assert.match(actions,/refreshLocalLibrary/);
+assert.match(events,/initLocalLibrary\(\)/);
+assert.match(sw,/planner-pwa-v96/);
+assert.match(css,/local-library-file/);
