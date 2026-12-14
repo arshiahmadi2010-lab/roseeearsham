@@ -30,7 +30,7 @@ assert.match(plannerTools,/function backlogV/);
 assert.match(plannerTools,/function recommendationsV/);
 assert.match(actions,/recoverSession/);
 assert.match(actions,/dismissBacklog/);
-assert.match(core,/s\\.backlog=/);
+assert.ok(core.includes('s.backlog=arr(s.backlog)'));
 assert.match(core,/const plannedOn=d=>/);
 assert.match(core,/const minOn=d=>/);
 assert.match(core,/const planOn=d=>/);
