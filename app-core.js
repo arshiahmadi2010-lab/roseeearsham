@@ -30,7 +30,8 @@ const KEY='planner-v1';
 function blank(){return{ts:0,theme:'batman',goal:4,mg:0,yg:0,courses:[],parts:[[],[],[],[],[],[],[]],tpl:{},ov:{},logs:[],timeEntries:[],activeTimer:null,analytics:{schemaVersion:1,formulaVersion:1,plans:{},audit:[],emergencies:[]},timerBg:'',timerDim:48,deskFace:0,fx:true}}
 /* اعتبارسنجی داده‌ها (برای جلوگیری از تزریق HTML از بکاپ دستکاری‌شده و خراب‌شدن ساختار) */
 const OKID=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x)&&!['__proto__','prototype','constructor'].includes(x);
-const OKDATE=x=>typeof x==='string'&&StudyAnalytics.isISODate(x);
+const isISODate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x+'T00:00:00Z'));
+const OKDATE=isISODate;
 const OKCOL=x=>typeof x==='string'&&/^#[0-9a-f]{3,8}$/i.test(x);
 const cut=(x,n)=>String(x==null?'':x).slice(0,n);
 function clean(s){
@@ -45,27 +46,15 @@ s.logs=arr(s.logs).filter(l=>l&&OKID(l.id)&&OKDATE(l.date)&&fin(l.min)&&+l.min>=
 s.timeEntries=arr(s.timeEntries).filter(x=>x&&OKID(x.id)&&OKDATE(x.date)&&OKID(x.part)&&fin(x.seconds)&&+x.seconds>0).map(x=>({id:x.id,date:x.date,part:x.part,seconds:+x.seconds,method:x.method=='timer'?'timer':'manual',createdAt:+x.createdAt||0,logId:OKID(x.logId)?x.logId:''}));
 const t=s.activeTimer;
 if(t&&OKID(t.part)&&OKDATE(t.date)){const sa=fin(t.startedAt)&&+t.startedAt>0?+t.startedAt:null;s.activeTimer={date:t.date,part:t.part,elapsedSec:Math.max(0,+t.elapsedSec||0),startedAt:t.running&&sa?sa:null,running:!!t.running&&!!sa,h:fin(t.h)?+t.h:null}}else s.activeTimer=null;
-s.analytics=s.analytics&&typeof s.analytics==='object'?s.analytics:{schemaVersion:1,formulaVersion:1,plans:{},audit:[]};s.analytics.schemaVersion=1;s.analytics.formulaVersion=1;s.analytics.plans=s.analytics.plans&&typeof s.analytics.plans==='object'?s.analytics.plans:{};s.analytics.audit=Array.isArray(s.analytics.audit)?s.analytics.audit.slice(-500):[];s.analytics.emergencies=Array.isArray(s.analytics.emergencies)?s.analytics.emergencies.slice(-100).map(e=>({id:OKID(e.id)?e.id:'',from:OKDATE(e.from)?e.from:'',to:OKDATE(e.to)?e.to:'',reason:cut(e.reason,200),createdAt:+e.createdAt||0,canceledAt:+e.canceledAt||0,parts:Array.isArray(e.parts)?e.parts.filter(p=>p&&OKDATE(p.date)&&OKID(p.partId)).map(p=>({date:p.date,partId:p.partId,...(typeof p.wasIncluded==='boolean'?{wasIncluded:p.wasIncluded}:{})})):[]})).filter(e=>e.id&&e.from&&e.to):[];Object.keys(s.analytics.plans).forEach(d=>{if(!StudyAnalytics.isISODate(d)||!Array.isArray(s.analytics.plans[d])){delete s.analytics.plans[d];return}s.analytics.plans[d]=s.analytics.plans[d].filter(p=>p&&OKID(p.id)).map(p=>({id:p.id,name:cut(p.name,60),subjectId:OKID(p.subjectId)?p.subjectId:'',plannedMinutes:Math.max(0,Math.min(1440,+p.plannedMinutes||0)),plannedStart:fin(p.plannedStart)?+p.plannedStart:null,actualStart:fin(p.actualStart)?+p.actualStart:null,included:p.included!==false,emergencyId:OKID(p.emergencyId)?p.emergencyId:'',kind:p.kind==='unscheduled'?'unscheduled':'scheduled',deleted:!!p.deleted,reconstructed:!!p.reconstructed||s.analytics.audit.some(e=>e&&e.type==='historical-snapshot-backfilled'&&e.date===d),lastProposed:p.lastProposed&&typeof p.lastProposed==='object'?{name:cut(p.lastProposed.name,60),plannedMinutes:+p.lastProposed.plannedMinutes||0,plannedStart:fin(p.lastProposed.plannedStart)?+p.lastProposed.plannedStart:null}:null,status:['completed','partial'].includes(p.status)?p.status:''}))});s.timerBg=typeof s.timerBg==='string'&&/^data:image\/(?:png|jpeg|webp);base64,/i.test(s.timerBg)?s.timerBg:'';
+s.analytics=s.analytics&&typeof s.analytics==='object'?s.analytics:{schemaVersion:1,formulaVersion:1,plans:{},audit:[]};s.analytics.schemaVersion=1;s.analytics.formulaVersion=1;s.analytics.plans=s.analytics.plans&&typeof s.analytics.plans==='object'?s.analytics.plans:{};s.analytics.audit=Array.isArray(s.analytics.audit)?s.analytics.audit.slice(-500):[];s.analytics.emergencies=Array.isArray(s.analytics.emergencies)?s.analytics.emergencies.slice(-100).map(e=>({id:OKID(e.id)?e.id:'',from:OKDATE(e.from)?e.from:'',to:OKDATE(e.to)?e.to:'',reason:cut(e.reason,200),createdAt:+e.createdAt||0,canceledAt:+e.canceledAt||0,parts:Array.isArray(e.parts)?e.parts.filter(p=>p&&OKDATE(p.date)&&OKID(p.partId)).map(p=>({date:p.date,partId:p.partId,...(typeof p.wasIncluded==='boolean'?{wasIncluded:p.wasIncluded}:{})})):[]})).filter(e=>e.id&&e.from&&e.to):[];Object.keys(s.analytics.plans).forEach(d=>{if(!isISODate(d)||!Array.isArray(s.analytics.plans[d])){delete s.analytics.plans[d];return}s.analytics.plans[d]=s.analytics.plans[d].filter(p=>p&&OKID(p.id)).map(p=>({id:p.id,name:cut(p.name,60),subjectId:OKID(p.subjectId)?p.subjectId:'',plannedMinutes:Math.max(0,Math.min(1440,+p.plannedMinutes||0)),plannedStart:fin(p.plannedStart)?+p.plannedStart:null,actualStart:fin(p.actualStart)?+p.actualStart:null,included:p.included!==false,emergencyId:OKID(p.emergencyId)?p.emergencyId:'',kind:p.kind==='unscheduled'?'unscheduled':'scheduled',deleted:!!p.deleted,reconstructed:!!p.reconstructed||s.analytics.audit.some(e=>e&&e.type==='historical-snapshot-backfilled'&&e.date===d),lastProposed:p.lastProposed&&typeof p.lastProposed==='object'?{name:cut(p.lastProposed.name,60),plannedMinutes:+p.lastProposed.plannedMinutes||0,plannedStart:fin(p.lastProposed.plannedStart)?+p.lastProposed.plannedStart:null}:null,status:['completed','partial'].includes(p.status)?p.status:''}))});s.timerBg=typeof s.timerBg==='string'&&/^data:image\/(?:png|jpeg|webp);base64,/i.test(s.timerBg)?s.timerBg:'';
 return s}
 function norm(o){const s=blank();if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(k=>{if(!['__proto__','prototype','constructor'].includes(k))s[k]=o[k]});const themeIds=['mono','spider','batman','super','cyber','aurora','galaxy','synth','ocean','emerald','crimson','violet','gold','arctic','matrix','graphite'];if(!themeIds.includes(s.theme))s.theme=s.theme==='night'?'ocean':s.theme==='dark'?'graphite':'batman';if(!Array.isArray(s.parts)||s.parts.length!==7)s.parts=[[],[],[],[],[],[],[]];else s.parts=s.parts.map(a=>Array.isArray(a)?a:[]);if(!Array.isArray(s.timeEntries))s.timeEntries=[];if(!s.tpl||typeof s.tpl!=='object'||Array.isArray(s.tpl))s.tpl={};if(!s.ov||typeof s.ov!=='object'||Array.isArray(s.ov))s.ov={};if(s.activeTimer&&!s.activeTimer.running&&!(+s.activeTimer.elapsedSec>0))s.activeTimer=null;if(Array.isArray(s.blocks)){s.blocks.forEach(b=>{const day=Number(b?.day),start=Number(b?.s),end=Number(b?.e);if(!b||!Number.isInteger(day)||day<0||day>6||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>1440||end<=start||s.parts[day].some(q=>q&&Number.isFinite(+q.s)&&Number.isFinite(+q.e)&&start<+q.e&&+q.s<end))return;const p={id:uid(),name:'پارت '+fa(s.parts[day].length+1),s:start,e:end};s.parts[day].push(p);if(OKID(b.c)&&Array.isArray(s.courses)&&s.courses.some(c=>c&&c.id===b.c))s.tpl[p.id]={c:b.c,tp:OKID(b.tp)?b.tp:'',n:cut(b.n,300)}})}if(s.blocks!==undefined)delete s.blocks;return clean(s)}
 let S=(()=>{try{const j=localStorage.getItem(KEY);if(j)return norm(JSON.parse(j))}catch(e){}return norm()})();
 let pt,SY='local',ref=null,pushing=false,pend=false;
 const SYT={local:'ذخیره روی همین دستگاه',ok:'ذخیره‌شده روی حساب',err:'همگام‌سازی با حساب ممکن نشد'};
 function syncState(s){SY=s;const e=$('#sync');if(e)e.textContent=SYT[s]}
-function analyticsEnsureActivityDays(){
- if(!S.analytics)return;
- const dates=[...new Set([...(S.logs||[]).map(x=>x.date),...(S.timeEntries||[]).map(x=>x.date)])]
-  .filter(d=>StudyAnalytics.isISODate(d)&&d<=today()).sort();
- for(const date of dates){
-  if(Array.isArray(S.analytics.plans?.[date]))continue;
-  if(!(S.analytics.audit||[]).some(e=>e&&e.type==='historical-snapshot-unavailable'&&e.date===date)){
-   S.analytics.audit.push({type:'historical-snapshot-unavailable',date,at:Date.now(),source:'no-immutable-plan-snapshot'});
-  }
- }
- S.analytics.audit=(S.analytics.audit||[]).slice(-500);
-}
 let STORAGE_ERR=false;
-function save(initial=false){if(typeof analyticsEnsureDay==='function'){analyticsEnsureDay(today());analyticsEnsureActivityDays()}if(!initial)S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));STORAGE_ERR=false}catch(e){STORAGE_ERR=true;console.warn('Local planner save failed:',e)}try{const o=JSON.parse(localStorage.getItem('planner-v1-autobk')||'null');if(S.courses.length&&(!o||Date.now()-o.ts>3*864e5))localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}))}catch(e){console.warn('Local auto-backup failed:',e)}if(!initial){clearTimeout(pt);pt=setTimeout(push,1500)}}
+function save(initial=false){if(typeof analyticsEnsureDay==='function')analyticsEnsureDay(today());if(!initial)S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));STORAGE_ERR=false}catch(e){STORAGE_ERR=true;console.warn('Local planner save failed:',e)}try{const o=JSON.parse(localStorage.getItem('planner-v1-autobk')||'null');if(S.courses.length&&(!o||Date.now()-o.ts>3*864e5))localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}))}catch(e){console.warn('Local auto-backup failed:',e)}if(!initial){clearTimeout(pt);pt=setTimeout(push,1500)}}
 let TIMER_BG_URL='',TIMER_BG_DB=null,TIMER_DRAFT=null;
 function bgDB(){return new Promise((resolve,reject)=>{if(TIMER_BG_DB)return resolve(TIMER_BG_DB);if(!('indexedDB'in window))return reject(Error('IndexedDB در این مرورگر در دسترس نیست.'));const q=indexedDB.open('study-planner-assets',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('images'))q.result.createObjectStore('images')};q.onsuccess=()=>{TIMER_BG_DB=q.result;resolve(TIMER_BG_DB)};q.onerror=()=>reject(q.error||Error('خطا در باز کردن فضای تصویر'))})}
 async function blobDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
@@ -128,22 +117,7 @@ function analyticsEnsureDay(date){
  A0.plans[date]=next;
  return next;
 }
-function analyticsAverage(from,to){let sum=0,n=0;for(let d=from;d<=to;d=addD(d,1)){const r=analyticsDay(d);if(r.status==='scored'){sum+=r.score;n++}}return n?sum/n:null}
-function analyticsDay(date){
- if(date>today())return {status:'pending',score:null,components:{time:null,adherence:null,discipline:null},formulaVersion:1};
- const plans=Array.isArray(S.analytics?.plans?.[date])?S.analytics.plans[date]:null;
- if(!plans)return {status:'no-data',score:null,components:{time:null,adherence:null,discipline:null},formulaVersion:1};
- if(plans.some(p=>p.reconstructed))return {status:'unverified',score:null,components:{time:null,adherence:null,discipline:null},formulaVersion:1};
- const sessions=S.timeEntries.filter(x=>x.date===date).map(x=>({id:x.id,partId:x.part,seconds:x.seconds}));
- const live=S.activeTimer;
- if(live&&live.date===date){
-  const seconds=Math.max(0,Math.floor((+live.elapsedSec||0)+(live.running&&live.startedAt?(Date.now()-live.startedAt)/1000:0)));
-  if(seconds>0)sessions.push({id:'__active_timer__',partId:live.part,seconds});
- }
- const completions={};plans.forEach(p=>{if(p.status)completions[p.id]=p.status});
- return StudyAnalytics.calculateDay({plans,sessions,completions});
-}
-
+const plannedOn=d=>{const snap=S.analytics?.plans?.[d];return Array.isArray(snap)?snap.filter(p=>p&&p.subjectId&&p.kind!=='unscheduled'&&!p.deleted).reduce((n,p)=>n+(+p.plannedMinutes||0),0):planOn(d)};
 const findPart=id=>{for(const a of S.parts){const p=a.find(x=>x.id==id);if(p)return p}return null};
 /* فقط لاگِ «انجام شد» (ptick)؛ لاگ‌های تایمر/دستی نشانهٔ انجام‌شدن نیستند */
 const doneLog=(d,pid)=>S.logs.find(l=>l.src=='part'&&l.part==pid&&l.date==d);
@@ -162,7 +136,7 @@ function swapAcross(dA,a,dB,b){const A=asg(dA,findPart(a)),B=asg(dB,findPart(b))
 const sw=o=>{if(o.date==dA&&o.part==a){o.date=dB;o.part=b}else if(o.date==dB&&o.part==b){o.date=dA;o.part=a}};
 S.logs.forEach(sw);S.timeEntries.forEach(sw);
 [[dA,a],[dB,b]].forEach(([d,pid])=>{const p=findPart(pid),n=p&&asg(d,p);S.logs.forEach(l=>{if(l.date==d&&l.part==pid){l.c=n?n.c:'';l.tp=n?n.tp:'';if(l.src=='part'||l.src=='manual-time')l.h=~~(p.s/60)}});syncPartLog(d,pid)})}
-let M=null,D={},V='home',OC=null,CD=today(),STTAB='normal',ST_FROM=addD(today(),-6),ST_TO=today(),AN_DIAG=null,PS='w',PMo=null,PYr=null,SD=null,SPD=wd(today()),PERR='',PVm='l',TSCREEN=false,WL=null,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
+let M=null,D={},V='home',OC=null,CD=today(),ST_DATE=today(),ST_RANGE_FROM=addD(today(),-29),ST_RANGE_TO=today(),PS='w',PMo=null,PYr=null,SD=null,SPD=wd(today()),PERR='',PVm='l',TSCREEN=false,WL=null,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
 const err=m=>{const e=$('#merr');if(e)e.textContent=m;return false};
 async function wake(){try{if(!WL&&(DESK||(TSCREEN&&S.activeTimer&&S.activeTimer.running))&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){WL=null}}
 function relWake(){try{if(WL){WL.release();WL=null}}catch(e){WL=null}}

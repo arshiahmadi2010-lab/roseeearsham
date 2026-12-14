@@ -8,10 +8,9 @@ chooseManual(){const d=M.date,pid=M.pid;M=null;manualTimeForm(d,pid)},
 chooseTimer(){const d=M.date,pid=M.pid;if(d!=today())return err('تایمر زنده فقط برای پارت‌های امروز فعال است.');const t=S.activeTimer;if(t&&(t.date!=d||t.part!=pid))return err('یک تایمر دیگر فعال است؛ از نوار تایمر پایین صفحه آن را باز یا لغو کن.');M=null;openTimer(d,pid)},
 startPart(){
  const p=findPart(D.pid),a=p&&asg(D.date,p);if(!p)return;
- if(!a){M={date:D.date,pid:D.pid,t:'پارت بدون درس',b:'<p class="muted sm">این پارت هنوز درسی ندارد. مشخص کن مطالعهٔ آن وارد شاخص بازدهی شود یا فقط زمانش ثبت شود.</p><label class=chk><input id=emptyInclude type=checkbox> در شاخص بازدهی محاسبه شود</label><label>درس (در صورت ورود به شاخص)</label><select id=emptyCourse>'+S.courses.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>',s(){
-  const include=$('#emptyInclude')?.checked,course=$('#emptyCourse')?.value||'';
-  if(include&&!course)return err('برای ورود به شاخص، ابتدا یک درس انتخاب کن.');
-  if(include)S.ov[D.date+'|'+D.pid]={c:course,tp:'',n:''};
+ if(!a){M={date:D.date,pid:D.pid,t:'پارت بدون درس',b:'<p class="muted sm">این پارت هنوز درسی ندارد. اگر می‌خواهی زمان مطالعه به نام یک درس ثبت شود، آن را انتخاب کن.</p><label>درس (اختیاری)</label><select id=emptyCourse><option value="">بدون درس</option>'+S.courses.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>',s(){
+  const course=$('#emptyCourse')?.value||'';
+  if(course)S.ov[D.date+'|'+D.pid]={c:course,tp:'',n:''};
   TIMER_DRAFT={date:D.date,part:D.pid,elapsedSec:0,startedAt:null,running:false};TSCREEN=true;return true
  }};return render()}
  openTimer(D.date,D.pid)
@@ -26,42 +25,6 @@ imgToday(){pTry(makeToday)},imgWeek(){pTry(makeWeek)},planImgToday(){pTry(makeTo
 imgdl(){if(!IMG)return;const a=document.createElement('a');a.href=IMG.url;a.download=IMG.name;document.body.appendChild(a);a.click();a.remove()},
 imgshare(){if(!IMG)return;const f=new File([IMG.blob],IMG.name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'پلنر مطالعه'}).catch(()=>{});else A.imgdl()},
 cpLink(){const l=location.href.split('#')[0]+'#'+D.k;try{navigator.clipboard.writeText(l).then(()=>toast('لینک کپی شد ✓')).catch(()=>toast('کپی نشد؛ لینک: '+l))}catch(e){toast('کپی نشد')}},
-emergencyOpen(){
- const t=today();
- const from=t,to=t,mode=S.activeTimer?'current':'range';
- M={t:'ثبت شرایط اضطراری',b:'<p class="muted sm">تایمر فعلی متوقف می‌شود. فقط پارت‌هایی که انتخاب می‌کنی از محاسبهٔ بازدهی خارج می‌شوند؛ زمان‌های ثبت‌شده حفظ خواهند شد.</p><div class=row><div class=grow><label>از تاریخ</label><input id=emFrom type=date value="'+from+'"></div><div class=grow><label>تا تاریخ</label><input id=emTo type=date value="'+to+'"></div></div><label>دامنهٔ تأثیر</label><select id=emMode><option value="range" '+(mode==='range'?'selected':'')+'>تمام پارت‌های برنامه‌ریزی‌شده در بازه</option><option value="remaining">پارت‌های باقی‌ماندهٔ امروز و روزهای بعد</option>'+(S.activeTimer?'<option value="current" selected>فقط پارت فعلی</option>':'')+'</select><label>توضیح (اختیاری)</label><input id=emReason maxlength=200 placeholder="اختیاری">',s(){
- const from=$('#emFrom')?.value,to=$('#emTo')?.value,mode=$('#emMode')?.value,reason=($('#emReason')?.value||'').trim();
- if(!StudyAnalytics.isISODate(from)||!StudyAnalytics.isISODate(to)||from>to)return err('بازهٔ تاریخ معتبر نیست.');
- if(diff(to,from)>365)return err('بازهٔ اضطراری حداکثر می‌تواند یک سال باشد.');
-  
- if(mode==='current'&&!S.activeTimer)return err('تایمر فعالی برای این انتخاب وجود ندارد.');
- const id=uid(),parts=[];
- for(let d=from;d<=to;d=addD(d,1)){
-  const plans=d<today()?(Array.isArray(S.analytics?.plans?.[d])?S.analytics.plans[d]:[]):analyticsEnsureDay(d);
-  plans.forEach(p=>{
-   if(!p.subjectId||p.deleted)return;
-   let take=mode==='range';
-   if(mode==='current')take=d===S.activeTimer.date&&p.id===S.activeTimer.part;
-   if(mode==='remaining')take=d>today()||(d===today()&&(p.id===S.activeTimer?.part||p.plannedStart>=nowMin()));
-   if(take){const priorEvent=(S.analytics.emergencies||[]).find(e=>!e.canceledAt&&e.parts.some(z=>z.date===d&&z.partId===p.id));const priorPart=priorEvent?.parts.find(z=>z.date===d&&z.partId===p.id);const wasIncluded=priorPart?priorPart.wasIncluded!==false:p.included!==false;p.included=false;p.emergencyId=id;parts.push({date:d,partId:p.id,wasIncluded})}
-  });
- }
- if(!parts.length)return err('در این بازه پارت واجد شرایطی برای مستثناکردن پیدا نشد.');
-  if(S.activeTimer?.running){S.activeTimer.elapsedSec=timerSeconds();S.activeTimer.running=false;S.activeTimer.startedAt=null}
- S.analytics.emergencies=S.analytics.emergencies||[];
- S.analytics.emergencies.push({id,from,to,reason,createdAt:Date.now(),canceledAt:0,parts});
- S.analytics.audit.push({type:'emergency-applied',id,from,to,at:Date.now(),parts:parts.length});
- return true
- }};render()
-},
-emergencyUndo(el){
- const e=(S.analytics?.emergencies||[]).find(x=>x.id===D.id&&!x.canceledAt);if(!e)return;
- if(!el.dataset.sure){el.dataset.sure='1';el.textContent='برای تأیید دوباره بزن';return}
- e.canceledAt=Date.now();
- e.parts.forEach(x=>{const p=(S.analytics.plans[x.date]||[]).find(q=>q.id===x.partId);if(p&&p.emergencyId===e.id){const other=(S.analytics.emergencies||[]).find(q=>q.id!==e.id&&!q.canceledAt&&q.parts.some(z=>z.date===x.date&&z.partId===x.partId));p.emergencyId=other?.id||'';p.included=other?false:(typeof x.wasIncluded==='boolean'?x.wasIncluded:!!p.subjectId&&!p.deleted)}});
- S.analytics.audit.push({type:'emergency-canceled',id:e.id,at:Date.now()});
- save();render()
-},
 quickStart(){const t=today(),nm=nowMin(),ps=dayParts(t).filter(p=>asg(t,p)&&!doneLog(t,p.id)),p=ps.find(x=>nm>=x.s&&nm<x.e)||ps.find(x=>x.s>nm)||ps[0];if(S.activeTimer){TSCREEN=true;return render()}if(p)return openTimer(t,p.id);return freeStudyPrompt()},freeStudyOpen(){return freeStudyPrompt()},pickic(){const i=$('#ci');if(i)i.value=D.e},
 qadd(){const h=$('#timeHours'),m=$('#timeMinutes');if(!h||!m)return;const tot=Math.min(99*60+59,(+nd(h.value)||0)*60+(+nd(m.value)||0)+ +D.m);h.value=~~(tot/60);m.value=tot%60},
 moveOver(){const t=today(),y=addD(t,-1),free=dayParts(t).filter(p=>!asg(t,p)),over=dayParts(y).filter(p=>asg(y,p)&&!doneLog(y,p.id));over.forEach(p=>{const f=free.shift();if(!f)return;S.ov[t+'|'+f.id]={...asg(y,p)};S.ov[y+'|'+p.id]=0});save();render()},
@@ -72,13 +35,13 @@ editTime(){const x=S.timeEntries.find(x=>x.id==D.id);if(x)manualTimeForm(x.date,
 deleteTime(el){const x=S.timeEntries.find(x=>x.id==D.id);if(!x)return;if(!el.dataset.sure){el.dataset.sure=1;el.textContent='حذف؟';return}S.timeEntries=S.timeEntries.filter(y=>y.id!=x.id);S.logs=S.logs.filter(y=>y.id!=x.logId);syncPartLog(x.date,x.part);save();timeMenu(M.date,M.pid)},
 timerBack(){TIMER_DRAFT=null;TSCREEN=false;render();leaveFS()},
 timerToggle(){let t=S.activeTimer;if(!t){if(!TIMER_DRAFT)return;S.activeTimer={...TIMER_DRAFT};TIMER_DRAFT=null;t=S.activeTimer}if(t.running){t.elapsedSec=timerSeconds();t.running=false;t.startedAt=null;relWake()}else{if(t.h==null)t.h=new Date().getHours();analyticsEnsureDay(t.date);const pl=S.analytics?.plans?.[t.date]?.find(x=>x.id===t.part);if(pl&&pl.actualStart==null){const now=new Date();pl.actualStart=now.getHours()*60+now.getMinutes()}t.running=true;t.startedAt=Date.now()}save();render()},
-timerFinish(){const t=S.activeTimer;if(!t){TIMER_DRAFT=null;TSCREEN=false;render();leaveFS();return}const sec=timerSeconds(),bf=minOn(today());if(sec<1){S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();return}const p=findPart(t.part),a=p&&asg(t.date,p),id=uid(),logId=uid();S.timeEntries.push({id,date:t.date,part:t.part,seconds:sec,method:'timer',createdAt:Date.now(),logId});S.logs.push({id:logId,date:t.date,c:a?.c||'',tp:a?.tp||'',min:sec/60,src:'timer',part:t.part,h:t.h!=null?t.h:new Date().getHours()});syncPartLog(t.date,t.part);S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();goalHit(bf)},
+timerFinish(){const t=S.activeTimer;if(!t){TIMER_DRAFT=null;TSCREEN=false;render();leaveFS();return}const sec=timerSeconds(),bf=minOn(today());if(sec<1){S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();return}const p=findPart(t.part),a=p&&asg(t.date,p),id=uid(),logId=uid();S.timeEntries.push({id,date:t.date,part:t.part,seconds:sec,method:'timer',createdAt:Date.now(),logId});S.logs.push({id:logId,date:t.date,c:a?.c||t.courseId||'',tp:a?.tp||'',min:sec/60,src:'timer',part:t.part,h:t.h!=null?t.h:new Date().getHours()});syncPartLog(t.date,t.part);S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();goalHit(bf)},
 timerBgSettingsPick(){const f=$('#timerBgSettingsInput');if(f)f.click()},
 timerBgClear(){removeTimerBg().then(()=>{S.timerBg='';save();render()})},
 downloadbk(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='study-planner-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)},
 importfile(){const f=$('#backupFile');if(f)f.click()},
 mvgo(){const d2=$('#mvd').value,q=$('#mvp').value;if(!q)return err('پارت مقصد را انتخاب کن.');swapAcross(D.date,D.pid,d2,q);M=null;save();render()},
-statsTab(){STTAB=D.k==='index'?'index':'normal';render()},analyticsPreset(){const k=D.k;ST_TO=today();if(k==='all'){const dates=Object.keys(S.analytics?.plans||{}).sort();ST_FROM=dates[0]||today()}else if(k==='week'){ST_FROM=addD(ST_TO,-wd(ST_TO))}else if(k==='month'){const [y,m]=J(ST_TO);ST_FROM=isoJ(y,m,1)}else if(k==='year'){const [y]=J(ST_TO);ST_FROM=isoJ(y,1,1)}else ST_FROM=addD(ST_TO,-Math.max(0,(+k||7)-1));render()},analyticsTest(){AN_DIAG=StudyAnalytics.diagnostics();render();if(AN_DIAG.failed.length)toast('تست موتور بازدهی خطا دارد.');else toast('تمام تست‌های موتور بازدهی موفق بودند.')},pv(){PS=D.k;render()},mnav(){let[y,m]=PMo;m+=+D.k;if(m>12){m=1;y++}if(m<1){m=12;y--}PMo=[y,m];SD=null;render()},ynav(){PYr+=+D.k;render()},sday(){SD=D.d;render()},
+statsDay(){ST_DATE=D.d||today();render()},statsPrev(){ST_DATE=addD(ST_DATE||today(),-1);render()},statsNext(){ST_DATE=addD(ST_DATE||today(),1);render()},statsToday(){ST_DATE=today();render()},pv(){PS=D.k;render()},mnav(){let[y,m]=PMo;m+=+D.k;if(m>12){m=1;y++}if(m<1){m=12;y--}PMo=[y,m];SD=null;render()},ynav(){PYr+=+D.k;render()},sday(){SD=D.d;render()},
 mlog(){const m=+nd($('#lm').value),c=$('#lc').value,e=$('#lerr');if(D.d>today()){if(e)e.textContent='برای روزهای آینده نمی‌شود ثبت کرد.';return}if(!c){if(e)e.textContent='اول در بخش «درس‌ها» یک درس اضافه کن.';return}if(!(m>0)){if(e)e.textContent='مدت را به دقیقه وارد کن.';return}S.logs.push({id:uid(),date:D.d,c,tp:'',min:m,src:'manual'});save();render()},dlg(){S.logs=S.logs.filter(l=>l.id!=D.id);save();render()},
 opc(){OC=D.id;render();scrollTo(0,0)},bc(){OC=null;render()},newc(){courseForm()},editc(){courseForm(C(D.id))},
 ts(){const p=T_(D.c,D.p);p.st=(p.st+1)%3;save();render()},tw(){const p=T_(D.c,D.p);p.w=p.w%3+1;save();render()},

@@ -2,7 +2,7 @@ name: Planner quality checks
 on:
   workflow_dispatch:
   push:
-    branches: [analytics-engine-v1, main]
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tests/analytics-engine.test.mjs
+      - run: node tests/study-stats.test.mjs
       - run: node tests/backup-api.test.mjs
