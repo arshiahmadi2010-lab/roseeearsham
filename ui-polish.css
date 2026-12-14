@@ -545,3 +545,10 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 .classlink-url b{color:var(--accent);font-size:11px;white-space:nowrap}
 .classlinks-empty{padding:20px;text-align:center}
 @media(max-width:520px){.classlinks-editor-actions{align-items:stretch;flex-direction:column}.classlinks-editor-actions .btn{width:100%}.classlink-title{flex-wrap:wrap}.classlink-title h3{flex-basis:calc(100% - 45px)}.classlink-title .tag{margin-inline-start:40px}}
+
+.classlinks-nav{gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.classlinks-nav .btn{flex:1;min-width:145px}
+.classlink-url{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.classlink-url .row{gap:8px}
+.classlink-title .btn{margin-inline-start:auto}
+@media(max-width:520px){.classlink-title .btn{margin-inline-start:0}.classlinks-nav .btn{min-width:100%}}
