@@ -1,4 +1,23 @@
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||/^(SELECT|INPUT)$/.test(el.tagName))return;D=el.dataset;const f=A[D.a];if(f)f(el,e)});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');
+ if(!el||/^(SELECT|INPUT)$/.test(el.tagName))return;
+ D=el.dataset;
+ const f=A&&A[D.a];
+ if(!f){
+  if(D.a==='restorecloudbk'){const m=document.getElementById('cloudmsg');if(m)m.textContent='خطای برنامه: فرمان بازیابی بارگذاری نشده است. صفحه را یک‌بار تازه‌سازی کن.';}
+  return;
+ }
+ try{
+  const result=f(el,e);
+  if(result&&typeof result.catch==='function')result.catch(err=>{
+   const m=document.getElementById('cloudmsg');
+   if(m)m.textContent='خطا در اجرای بازیابی: '+(err?.message||'خطای ناشناخته');
+  });
+ }catch(err){
+  const m=document.getElementById('cloudmsg');
+  if(m&&D.a==='restorecloudbk')m.textContent='خطا در اجرای بازیابی: '+(err?.message||'خطای ناشناخته');
+ }
+},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.num){const v=nd(t.value);if(v!==t.value)t.value=v}if(t.dataset.a==='timerDim'){const v=Math.max(15,Math.min(85,+t.value||48)),pv=$('#timerBgPreview'),lb=$('#timerDimLabel');if(pv)pv.style.backgroundImage=`linear-gradient(rgba(8,13,25,${v/100}),rgba(8,13,25,${v/100})),${TIMER_BG_URL?`url('${TIMER_BG_URL}')`:'linear-gradient(135deg,#26344f,#56658c 55%,#25344d)'}`;if(lb)lb.textContent=fa(v)+'٪'}});
 document.addEventListener('change',e=>{const t=e.target,s=t.dataset.set;if(t.dataset.statsDate){ST_DATE=t.value||today();render();return}if(t.dataset.statsRange){if(t.dataset.statsRange==='start')ST_RANGE_FROM=t.value;else ST_RANGE_TO=t.value;render();return}
 if(t.id=='timerBgSettingsInput'&&t.files&&t.files[0]){const file=t.files[0],st=$('#bgUploadStatus');if(st)st.textContent='در حال بهینه‌سازی و ذخیره تصویر…';uploadTimerBg(file).then(()=>{const e=$('#bgUploadStatus');if(e)e.textContent='تصویر با موفقیت ذخیره شد و برای تمام تایمرها فعال است.'}).catch(e=>{const q=$('#bgUploadStatus');if(q)q.textContent=e.message||'ذخیره تصویر ناموفق بود.'});t.value='';return}
