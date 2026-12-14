@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw] = aw
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v82/);
+assert.match(sw,/planner-pwa-v83/);
 assert.match(sw,/academic-views\.js/);
 assert.match(sw,/planner-tools\.js/);
 assert.match(core,/s\.reviews=/);
@@ -26,6 +26,8 @@ assert.match(academicViews,/function resourcesV/);
 assert.match(academicViews,/function roadmapV/);
 assert.match(academicViews,/roadmapExamDate/);
 assert.match(academicViews,/monthlyGoalMonth/);
+assert.match(academicViews,/درست \/ غلط/);
+assert.match(academicViews,/examWrong/);
 assert.match(actions,/saveMonthlyGoal/);
 assert.ok(core.includes('monthlyGoals:[]'));
 assert.ok(core.includes('/^\\d{4}-\\d{2}$/'));
