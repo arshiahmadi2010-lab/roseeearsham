@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw] = aw
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v80/);
+assert.match(sw,/planner-pwa-v81/);
 assert.match(sw,/academic-views\.js/);
 assert.match(sw,/planner-tools\.js/);
 assert.match(core,/s\.reviews=/);
@@ -62,6 +62,8 @@ assert.match(views,/function statsVBase\(\)/);
 assert.match(views,/data-stats-date/);
 assert.match(views,/data-stats-range/);
 assert.match(views,/آمار هفتگی/);
+assert.match(views,/خروجی CSV گزارش‌ها/);
+assert.match(actions,/exportReport/);
 assert.match(views,/آمار ماهانه/);
 assert.match(views,/آمار سالانه/);
 assert.match(views,/آمار درس‌ها/);
