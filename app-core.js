@@ -73,7 +73,37 @@ async function codeId(code){const h=await crypto.subtle.digest('SHA-256',new Tex
 function bytesToBase64(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
 async function encryptBackup(code,json){const key=await backupKey(code),iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(json));return{id:await codeId(code),iv:bytesToBase64(iv),data:bytesToBase64(new Uint8Array(data)),ts:S.ts||Date.now()}}
 async function decryptBackup(code,p){const key=await backupKey(code),iv=Uint8Array.from(atob(p.iv),x=>x.charCodeAt(0)),data=Uint8Array.from(atob(p.data),x=>x.charCodeAt(0)),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);return new TextDecoder().decode(plain)}
-async function restoreCloudBackup(code){const id=await codeId(code),r=await fetch('/api/backup?id='+id);if(r.status===404)throw Error('برای این کد هنوز بکاپی پیدا نشد.');if(!r.ok)throw Error('دریافت بکاپ ناموفق بود.');const p=await r.json(),json=await decryptBackup(code,p),o=JSON.parse(json);if(!o||!Array.isArray(o.courses))throw Error('اطلاعات بکاپ معتبر نیست.');S=norm(o);localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('planner-backup-code-v1',normCode(code));save();render();return true}
+async function restoreCloudBackup(code){
+ const normalized=normCode(code);
+ const legacy=String(code||'').toUpperCase().replace(/[^A-F0-9]/g,'');
+ const candidates=[{code:normalized,id:await codeId(normalized),legacy:false}];
+ if(legacy&&legacy!==normalized){
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(legacy));
+  const legacyId=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  candidates.push({code:legacy,id:legacyId,legacy:true});
+ }
+ for(const candidate of candidates){
+  const r=await fetch('/api/backup?id='+candidate.id);
+  if(r.status===404)continue;
+  if(!r.ok)throw Error('دریافت بکاپ ناموفق بود (کد '+r.status+').');
+  const p=await r.json();
+  let json;
+  if(candidate.legacy){
+   const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(candidate.code),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:BACKUP_SALT,iterations:180000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+   const iv=Uint8Array.from(atob(p.iv),x=>x.charCodeAt(0));
+   const data=Uint8Array.from(atob(p.data),x=>x.charCodeAt(0));
+   json=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data));
+  }else json=await decryptBackup(normalized,p);
+  const o=JSON.parse(json);
+  if(!o||!Array.isArray(o.courses))throw Error('اطلاعات بکاپ معتبر نیست.');
+  const restored=norm(o);
+  localStorage.setItem(KEY,JSON.stringify(restored));
+  localStorage.setItem('planner-backup-code-v1',normalized);
+  S=restored;save();render();return true;
+ }
+ throw Error('برای این کد بکاپی پیدا نشد. نسخهٔ قدیمی کد هم بررسی شد.');
+}
 async function initRemote(){const code=localStorage.getItem('planner-backup-code-v1'),st=$('#cloudstatus');if(!code){if(st)st.textContent='برای فعال‌سازی، کد بازیابی بساز';return}const localTs=+S.ts||0;try{const id=await codeId(code),r=await fetch('/api/backup?id='+id);if(r.status===404){if(S.ts||S.courses.length||S.logs.length||S.timeEntries.length)push();if(st)st.textContent='کد فعال است؛ اولین بکاپ در حال ایجاد است';return}if(!r.ok)throw Error('fetch '+r.status);const p=await r.json(),o=JSON.parse(await decryptBackup(code,p)),remoteTs=+p.ts||0;if(!o||!Array.isArray(o.courses))throw Error('invalid');if(remoteTs>(+S.ts||0)){if((+S.ts||0)!==localTs){await push()}else{S=norm(o);localStorage.setItem(KEY,JSON.stringify(S));render()}}else if((+S.ts||0)>remoteTs){await push()}if(st)st.textContent='بکاپ ابری متصل است ✓';}catch(e){if(st)st.textContent='بکاپ ابری در دسترس نیست؛ کد را بررسی کن';console.warn('Cloud restore:',e)}}
 async function initLegacyRemote(){try{const c=window.claude;if(!c||!c.use)return;const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;ref=d.doc('data/users/'+id+'/state');const snap=await ref.get();if(snap.exists){const r=snap.data();if(r.ts>S.ts){const at=S.activeTimer;S=norm(JSON.parse(r.json));if(at&&!S.activeTimer)S.activeTimer=at;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!M&&!typing&&!TSCREEN)render()}else if(r.ts<S.ts)push()}else if(S.ts)push();syncState('ok')}catch(e){syncState('err')}}
 const C=id=>S.courses.find(c=>c.id==id),cname=id=>id?(C(id)?.name||'درس حذف‌شده'):'بدون درس',ccol=id=>C(id)?.color||'#7a8591',T_=(c,t)=>C(c)?.topics.find(x=>x.id==t);
