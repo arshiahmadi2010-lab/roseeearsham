@@ -39,6 +39,7 @@ assert.ok(plannerTools.includes('S.activeTimer&&S.activeTimer.date===date'));
 assert.match(plannerTools,/function backlogV/);
 assert.match(plannerTools,/function recommendationsV/);
 assert.match(plannerTools,/function buildAssistantContext/);
+assert.ok(plannerTools.includes('monthlyGoals'));
 assert.match(plannerTools,/function assistantV/);
 assert.match(views,/assistant:assistantV/);
 assert.match(actions,/askAssistant/);
