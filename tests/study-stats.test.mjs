@@ -24,6 +24,8 @@ assert.match(actions,/applyScenario/);
 assert.match(academicViews,/function reviewV/);
 assert.match(academicViews,/function resourcesV/);
 assert.match(academicViews,/function roadmapV/);
+assert.match(academicViews,/roadmapExamDate/);
+assert.match(actions,/generateRoadmap/);
 assert.ok(academicViews.includes('timeLogs=S.logs'));
 assert.match(plannerTools,/function buildPlanScenarios/);
 assert.match(plannerTools,/function scenarioV/);
