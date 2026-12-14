@@ -171,7 +171,7 @@ function statsVBase(){
  const pctText=(a,b)=>{const p=pct(a,b);return p==null?'—':fa(p)+'٪'};
  const taskPct=assignedCount?Math.round(completedCount/assignedCount*100):null;
  return `<div class=stats-page>
- <header class=stats-heading><div class=home-eyebrow>STUDY STATISTICS</div><h1>آمار مطالعه</h1><p class=muted>تصویر روشن و دقیق از زمان، استمرار و روند مطالعه‌ات.</p></header>
+ <header class=stats-heading><div class=home-eyebrow>STUDY STATISTICS</div><h1>آمار مطالعه</h1><p class=muted>تصویر روشن و دقیق از زمان، استمرار و روند مطالعه‌ات.</p><button class="btn p" data-a=exportReport>خروجی CSV گزارش‌ها</button></header>
  <section class=stats-overview><div class=stats-overview-main><small>مجموع کل مطالعه</small><strong>${fmin(allTotal)}</strong><span>میانگین روزهای فعال: ${fh(allAvg)} ساعت</span></div><div class=stats-overview-grid><div><b>${fa(activeDays)}</b><small>روز فعال</small></div><div><b>${fa(sessionCountAll)}</b><small>جلسه ثبت زمان</small></div><div><b>${fa(streak())}</b><small>روز استمرار فعلی</small></div><div><b>${best?fmin(best[1]):'—'}</b><small>بیشترین مطالعه روزانه</small></div></div></section>
  <section class=card stats-section><div class=row><div class=grow><h2>گزارش یک روز مشخص</h2><p class=muted>هر تاریخی را انتخاب کن؛ حتی روزهای خیلی قبل‌تر.</p></div><button class=btn data-a=statsToday>امروز</button></div>
  <div class=stats-date-nav><button class=btn data-a=statsPrev aria-label="روز قبل">‹</button><label><span>${dayTitle}</span><input type=date data-stats-date value="${selected}"></label><button class=btn data-a=statsNext aria-label="روز بعد">›</button></div>
