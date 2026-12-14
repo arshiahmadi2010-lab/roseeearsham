@@ -14,7 +14,7 @@ for (const [name, source] of Object.entries({ core, views, actions, events, sw }
 assert.match(html, /src="\/app-views\.js"/);
 assert.doesNotMatch(html, /analytics-engine\.js|analytics\.css/);
 assert.doesNotMatch(sw, /analytics-engine\.js|analytics\.css/);
-assert.match(sw, /planner-pwa-v53/);
+assert.match(sw, /planner-pwa-v54/);
 assert.match(core, /const plannedOn=d=>/);
 assert.match(core, /const minOn=d=>/);
 assert.match(core, /const planOn=d=>/);
