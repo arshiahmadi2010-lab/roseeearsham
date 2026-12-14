@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw] = aw
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v75/);
+assert.match(sw,/planner-pwa-v80/);
 assert.match(sw,/academic-views\.js/);
 assert.match(sw,/planner-tools\.js/);
 assert.match(core,/s\.reviews=/);
