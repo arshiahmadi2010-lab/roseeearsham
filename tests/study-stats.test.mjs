@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw, css]
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v94/);
+assert.match(sw,/planner-pwa-v95/);
 assert.match(sw,/academic-views\.js/);
 assert.match(core,/classLinksText/);
 assert.match(core,/DEFAULT_CLASS_LINKS/);
@@ -89,3 +89,13 @@ assert.match(views,/آمار سالانه/);
 assert.match(views,/آمار درس‌ها/);
 assert.doesNotMatch(app,/StudyAnalytics|analyticsDay|analyticsAverage|شاخص بازدهی|بازدهی روزانه/);
 console.log('Planner regression checks passed');
+
+assert.match(core,/classLinksMathText/);
+assert.match(core,/classLinksChemText/);
+assert.match(core,/DEFAULT_CLASS_LINKS/);
+assert.match(core,/data-v=classlinksmath/);
+assert.match(core,/data-v=classlinkschem/);
+assert.match(views,/function classLinksMathV/);
+assert.match(views,/function classLinksChemV/);
+assert.match(views,/کپی همهٔ لینک‌ها/);
+assert.match(actions,/copyClassLinks/);
