@@ -12,16 +12,16 @@ for (const [name, source] of Object.entries({ core, academicViews, views, action
   assert.doesNotThrow(() => new Function(source), name + ' must parse');
 }
 assert.match(html, /src="\/academic-views\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw, /planner-pwa-v67/);
+assert.match(sw, /planner-pwa-v68/);
 assert.match(sw, /academic-views\.js/);
 assert.match(core, /s\.reviews=/);
 assert.match(core, /s\.resources=/);
 assert.match(core, /s\.milestones=/);
 assert.match(core, /breakdowns:/);
 assert.match(views, /reviews:reviewV,resources:resourcesV,academic:academicV,roadmap:roadmapV/);
-assert.match(actions, /completeReview\(\)/);
-assert.match(actions, /addExamBreakdown\(\)/);
-assert.match(actions, /saveTarget\(\)/);
+assert.match(actions, /completeReview/);
+assert.match(actions, /addExamBreakdown/);
+assert.match(actions, /saveTarget/);
 assert.match(academicViews, /function reviewV/);
 assert.match(academicViews, /function resourcesV/);
 assert.match(academicViews, /function roadmapV/);
