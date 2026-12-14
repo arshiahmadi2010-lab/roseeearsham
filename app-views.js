@@ -89,7 +89,7 @@ function statsVBase(){
  const pct=(a,b)=>b?Math.round(a/b*100):null;
  const sum=(a,b)=>{let n=0;for(let d=a;d<=b;d=addD(d,1))n+=actual(d);return n};
  const planSum=(a,b)=>{let n=0;for(let d=a;d<=b;d=addD(d,1))n+=plannedOn(d);return n};
- const dayTotal=actual(selected),dayPlan=plannedOn(selected),daySnap=Array.isArray(S.analytics?.plans?.[selected])?S.analytics.plans[selected].filter(p=>p&&p.subjectId&&p.kind!=='unscheduled'&&!p.deleted):null,assigned=daySnap||dayParts(selected).filter(p=>asg(selected,p)),completed=daySnap?daySnap.filter(p=>p.status==='completed'):assigned.filter(p=>doneLog(selected,p.id)),assignedCount=assignedCount,completedCount=completedCount;
+ const dayTotal=actual(selected),dayPlan=plannedOn(selected),daySnap=Array.isArray(S.analytics?.plans?.[selected])?S.analytics.plans[selected].filter(p=>p&&p.subjectId&&p.kind!=='unscheduled'&&!p.deleted):null,assigned=daySnap||dayParts(selected).filter(p=>asg(selected,p)),completed=daySnap?daySnap.filter(p=>p.status==='completed'):assigned.filter(p=>doneLog(selected,p.id)),assignedCount=assigned.length,completedCount=completed.length;
  const dayLogs=S.logs.filter(l=>l.date===selected&&(+l.min||0)>0),byCourse={};
  dayLogs.forEach(l=>byCourse[l.c]=(byCourse[l.c]||0)+(+l.min||0));
  const dayCourses=Object.keys(byCourse).sort((a,b)=>byCourse[b]-byCourse[a]);
