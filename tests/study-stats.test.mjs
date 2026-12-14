@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw] = aw
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v84/);
+assert.match(sw,/planner-pwa-v85/);
 assert.match(sw,/academic-views\.js/);
 assert.match(sw,/planner-tools\.js/);
 assert.match(core,/s\.reviews=/);
@@ -47,6 +47,7 @@ assert.match(views,/assistant:assistantV/);
 assert.match(actions,/askAssistant/);
 assert.ok(actions.includes('history:(S.assistantMessages||[]).slice(-8)'));
 assert.match(actions,/clearAssistant/);
+assert.match(views,/عنوان کارهای باز و نقاط عطف آینده/);
 assert.ok(core.includes('assistantMessages:[]'));
 assert.ok(core.includes('s.assistantMessages=arr(s.assistantMessages)'));
 assert.match(actions,/recoverSession/);
