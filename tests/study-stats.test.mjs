@@ -28,6 +28,8 @@ assert.match(academicViews,/roadmapExamDate/);
 assert.match(academicViews,/monthlyGoalMonth/);
 assert.match(actions,/saveMonthlyGoal/);
 assert.ok(core.includes('monthlyGoals:[]'));
+assert.ok(core.includes('/^\\d{4}-\\d{2}$/'));
+assert.ok(actions.includes('/^\\d{4}-\\d{2}$/'));
 assert.match(actions,/generateRoadmap/);
 assert.ok(academicViews.includes('timeLogs=S.logs'));
 assert.match(plannerTools,/function buildPlanScenarios/);
