@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const source=await readFile(new URL('../functions/api/assistant.js',import.meta.url),'utf8');
+const {onRequestPost,onRequestOptions}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const rows=new Map(),calls=[];
+const env={BACKUPS:{async get(k){return rows.get(k)||null},async put(k,v){rows.set(k,v)}},AI:{async run(model,args){calls.push({model,args});return{response:'پاسخ آزمایشی'}}}};
+const req=(origin,body,ip='127.0.0.1')=>new Request('https://planner-arshia-test.pages.dev/api/assistant',{method:'POST',headers:{Origin:origin,'content-type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify(body)});
+let r=await onRequestPost({request:req('https://evil.example',{question:'سلام',context:{}}),env});assert.equal(r.status,403);
+r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'',context:{}}),env});assert.equal(r.status,400);
+r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'برای این هفته چه کنم؟',context:{courses:[]}}),env});assert.equal(r.status,200);assert.equal((await r.json()).answer,'پاسخ آزمایشی');assert.equal(calls.length,1);assert.equal(calls[0].model,'@cf/meta/llama-3.1-8b-instruct');
+for(let i=0;i<5;i++)r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'پرسش',context:{}},'10.0.0.1'),env});
+r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'پرسش',context:{}},'10.0.0.1'),env});assert.equal(r.status,429);
+r=await onRequestOptions({request:req('https://planner-arshia-test.pages.dev',{})});assert.equal(r.status,204);
+console.log('Assistant API security and rate-limit checks passed');
