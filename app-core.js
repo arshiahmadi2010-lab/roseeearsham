@@ -27,7 +27,7 @@ const fh=m=>fa((m/60).toFixed(1).replace(/\.0$/,'')).replace('.','٫');
 const ftime=m=>fa(p2(~~(m/60))+':'+p2(m%60)),tm=m=>p2(~~(m/60))+':'+p2(m%60);
 const PAL=['#2f9e8f','#e07a5f','#5b7fd1','#c2569b','#d4a017','#6c9a3c','#8e6bd1','#d9534f','#3aa0c8','#7a8591'];
 const KEY='planner-v1';
-function blank(){return{ts:0,theme:'batman',goal:4,mg:0,yg:0,courses:[],parts:[[],[],[],[],[],[],[]],tpl:{},ov:{},logs:[],timeEntries:[],activeTimer:null,analytics:{schemaVersion:1,formulaVersion:1,plans:{},audit:[],emergencies:[]},timerBg:'',timerDim:48,deskFace:0,fx:true,prefs:{density:'comfortable',fontScale:100,defaultPart:90}}
+function blank(){return{ts:0,theme:'batman',goal:4,mg:0,yg:0,courses:[],parts:[[],[],[],[],[],[],[]],tpl:{},ov:{},logs:[],timeEntries:[],activeTimer:null,analytics:{schemaVersion:1,formulaVersion:1,plans:{},audit:[],emergencies:[]},timerBg:'',timerDim:48,deskFace:0,fx:true,prefs:{density:'comfortable',fontScale:100,defaultPart:90}}}
 /* اعتبارسنجی داده‌ها (برای جلوگیری از تزریق HTML از بکاپ دستکاری‌شده و خراب‌شدن ساختار) */
 const OKID=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x)&&!['__proto__','prototype','constructor'].includes(x);
 const isISODate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x+'T00:00:00Z'));
