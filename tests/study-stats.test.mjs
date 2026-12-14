@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw] = aw
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v88/);
+assert.match(sw,/planner-pwa-v89/);
 assert.match(sw,/academic-views\.js/);
 assert.match(sw,/planner-tools\.js/);
 assert.match(core,/s\.reviews=/);
@@ -60,6 +60,7 @@ assert.match(core,/const minOn=d=>/);
 assert.match(core,/const planOn=d=>/);
 assert.match(views,/مرکز برنامه‌ریزی و ابزارهای پیشرفته/);
 assert.match(views,/شخصی‌سازی داشبورد خانه/);
+assert.match(css,/minmax\(0,1fr\)/);
 assert.ok(core.includes('homeWidgets'));
 assert.match(views,/روش مطالعهٔ اختصاصی هر درس/);
 assert.match(actions,/saveCourseStrategy/);
