@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw] = aw
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v73/);
+assert.match(sw,/planner-pwa-v74/);
 assert.match(sw,/academic-views\.js/);
 assert.match(sw,/planner-tools\.js/);
 assert.match(core,/s\.reviews=/);
@@ -27,6 +27,8 @@ assert.match(academicViews,/function roadmapV/);
 assert.ok(academicViews.includes('timeLogs=S.logs'));
 assert.match(plannerTools,/function buildPlanScenarios/);
 assert.match(plannerTools,/function scenarioV/);
+assert.ok(plannerTools.includes('S.logs.filter(l=>l.c===c.id'));
+assert.ok(plannerTools.includes('S.activeTimer&&S.activeTimer.date===date'));
 assert.match(plannerTools,/function backlogV/);
 assert.match(plannerTools,/function recommendationsV/);
 assert.match(plannerTools,/function buildAssistantContext/);
