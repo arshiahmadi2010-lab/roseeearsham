@@ -55,5 +55,5 @@ setInterval(()=>{if(!document.hidden){timerUpdate();deskTick()}},250);
 let DT=null;
 document.addEventListener('touchstart',e=>{DT=DESK&&!e.target.closest('button')?e.touches[0].clientX:null},{passive:true});
 document.addEventListener('touchend',e=>{if(DT==null)return;const dx=e.changedTouches[0].clientX-DT;DT=null;if(Math.abs(dx)>60){S.deskFace=((S.deskFace||0)+(dx<0?1:2))%3;save();render()}},{passive:true});
-analyticsEnsureDay(today());save(true);ANIM=true;render();if(STORAGE_ERR){const se=$('#sync');if(se)se.textContent='ذخیره روی دستگاه ناموفق است'}loadTimerBg();initRemote();
+analyticsEnsureDay(today());save(true);ANIM=true;render();if(STORAGE_ERR){const se=$('#sync');if(se)se.textContent='ذخیره روی دستگاه ناموفق است'}loadTimerBg();initRemote();initLocalLibrary();
 {const h0=location.hash.slice(1);if(h0=='timer')setTimeout(()=>A.quickStart(),400);else if(h0=='desk')setTimeout(()=>A.deskOpen(),200)}
