@@ -67,7 +67,7 @@ async function uploadTimerBg(file){if(!file||!/^image\/(png|jpeg|webp)$/.test(fi
 
 async function push(){const code=localStorage.getItem('planner-backup-code-v1');if(!code)return;if(pushing){pend=true;return}pushing=true;try{const payload=await encryptBackup(code,JSON.stringify(S));const r=await fetch('/api/backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('backup '+r.status);const st=$('#cloudstatus');if(st)st.textContent='بکاپ ابری به‌روز است ✓';}catch(e){const st=$('#cloudstatus');if(st)st.textContent='اتصال برقرار نشد؛ بکاپ محلی فعال است';console.warn('Cloud backup:',e)}finally{pushing=false;if(pend){pend=false;push()}}}
 const BACKUP_SALT=new TextEncoder().encode('planner-arshia-cloud-backup-v1');
-function normCode(v){return String(v||'').toUpperCase().replace(/[^A-F0-9]/g,'')}
+function normCode(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/[^A-F0-9]/g,'')}
 async function backupKey(code){const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(normCode(code)),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:BACKUP_SALT,iterations:180000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function codeId(code){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(normCode(code)));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function bytesToBase64(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
