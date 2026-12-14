@@ -59,7 +59,7 @@ assert.match(core,/const plannedOn=d=>/);
 assert.match(core,/const minOn=d=>/);
 assert.match(core,/const planOn=d=>/);
 assert.match(views,/مرکز برنامه‌ریزی و ابزارهای پیشرفته/);
-assert.match(views,/شخصی‌سازی داشبورد خانه/);
+assert.match(views,/settings-dashboard/);\nassert.match(views,/settings-sections/);\nassert.match(views,/اطلاعات و پشتیبان‌گیری/);
 assert.match(css,/minmax\(0,1fr\)/);
 assert.ok(core.includes('homeWidgets'));
 assert.match(views,/روش مطالعهٔ اختصاصی هر درس/);
