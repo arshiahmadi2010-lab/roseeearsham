@@ -83,7 +83,7 @@ function homeV(){
  if(focus&&assignment){
   const label=live?'جلسهٔ در حال اجرا':current?.p?.id===focus.id?'زمان این پارت رسیده':'قدم بعدی';
   const status=live?'برای ادامهٔ جلسه وارد تایمر شو':current?.p?.id===focus.id?'این پارت در بازهٔ فعلی قرار دارد': 'وقتی آماده‌ای، مطالعه را شروع کن';
-  focusHtml=`<section class="home-focus-card">
+  focusHtml=`<section class="home-focus-card" data-dashboard-widget="focus">
    <div class="home-focus-top"><span class="home-eyebrow">${label}</span><span class="home-focus-time">${ftime(focus.s)} تا ${ftime(focus.e)}</span></div>
    <div class="home-focus-name">${esc(cname(assignment.c))}</div>
    <div class="home-focus-detail">${esc(focus.name||'پارت مطالعه')}${assignment.tp&&T_(assignment.c,assignment.tp)?' · '+esc(T_(assignment.c,assignment.tp).name):''}</div>
@@ -91,7 +91,7 @@ function homeV(){
    <button class="btn p home-focus-button" data-a="quickStart">${live?'ادامهٔ مطالعه':'شروع این پارت'} <span aria-hidden="true">←</span></button>
   </section>`;
  }else{
-  focusHtml=`<section class="home-focus-card home-focus-empty">
+  focusHtml=`<section class="home-focus-card home-focus-empty" data-dashboard-widget="focus">
    <div class="home-eyebrow">قدم بعدی</div>
    <h2>${assigned.length?'همهٔ پارت‌های امروز تمام شده‌اند':'برای امروز برنامه‌ای چیده نشده'}</h2>
    <p>${assigned.length?'اگر هنوز انرژی داری، می‌توانی یک جلسهٔ مطالعهٔ آزاد شروع کنی.':'برنامهٔ هفتگی‌ات را باز کن و پارت‌های امروز را بچین.'}</p>
@@ -106,17 +106,17 @@ function homeV(){
    <div class="home-date-mark"><span>${fa(jd)}</span><small>${MONTHS[jm-1]}</small></div>
   </header>
   ${focusHtml}
-  <section class="home-progress-card">
+  <section class="home-progress-card" data-dashboard-widget="progress">
    <div class="home-progress-head"><div><div class="home-eyebrow">پیشرفت امروز</div><b>${progressText}</b></div><strong>${target?fa(pct)+'٪':'—'}</strong></div>
    <div class="home-progress-track"><i style="width:${pct}%"></i></div>
    <div class="home-progress-foot"><span>${fmin(actual)} مطالعه‌شده</span><span>${target?fmin(Math.max(0,target-actual))+' باقی‌مانده':'هدف زمانی تنظیم نشده'}</span></div>
   </section>
-  <section class="home-summary-grid">
+  <section class="home-summary-grid" data-dashboard-widget="summary">
    <div class="home-summary-item"><span class="home-summary-icon">◷</span><b>${fmin(actual)}</b><small>زمان مطالعه</small></div>
    <div class="home-summary-item"><span class="home-summary-icon">✓</span><b>${fa(completed)} / ${fa(assigned.length)}</b><small>پارت‌های انجام‌شده</small></div>
    <div class="home-summary-item"><span class="home-summary-icon">↗</span><b>${fa(streak())}</b><small>روز استمرار</small></div>
   </section>
-  <section class="home-shortcuts">
+  <section class="home-shortcuts" data-dashboard-widget="shortcuts">
    <div class="home-section-head"><div><div class="home-eyebrow">دسترسی سریع</div><h2>از اینجا ادامه بده</h2></div></div>
    <div class="home-shortcut-grid">
     <button class="home-shortcut primary" data-a="quickStart"><span>▶</span><b>${live?'ادامهٔ تایمر':'شروع مطالعه'}</b></button>
@@ -218,6 +218,7 @@ function optV(){
  section('<div class=card><h2>هدف مطالعه</h2>','<div class=card><h2>بکاپ ابری و بازیابی آمار</h2>','هدف مطالعه','هدف روزانه و هدف‌های خودکار');
  section('<div class=card><h2>بکاپ ابری و بازیابی آمار</h2>','<div class=card><h2>مدیریت اطلاعات</h2>','بکاپ و بازیابی','پشتیبان‌گیری ابری و دستی');
  section('<div class=card><h2>مدیریت اطلاعات</h2>','</div></div>','مدیریت اطلاعات','فضای ذخیره‌سازی و پاک‌سازی');
+ h+='<div class="card"><h2>شخصی‌سازی داشبورد خانه</h2><p class="muted">بخش‌هایی را که می‌خواهی در صفحهٔ خانه ببینی فعال کن.</p><div class="dashboard-widget-list"><label class="dashboard-widget"><input type="checkbox" data-home-widget="focus" '+((S.prefs.homeWidgets||['focus','progress','summary','shortcuts']).includes('focus')?'checked':'')+'> کارت قدم بعدی و شروع مطالعه</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="progress" '+((S.prefs.homeWidgets||['focus','progress','summary','shortcuts']).includes('progress')?'checked':'')+'> پیشرفت زمانی امروز</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="summary" '+((S.prefs.homeWidgets||['focus','progress','summary','shortcuts']).includes('summary')?'checked':'')+'> خلاصهٔ زمان، پارت‌ها و استمرار</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="shortcuts" '+((S.prefs.homeWidgets||['focus','progress','summary','shortcuts']).includes('shortcuts')?'checked':'')+'> دسترسی‌های سریع</label></div></div>';
  return h;
 }
 function copyForm(){M={t:'کپی پارت‌های '+DAYS[SPD]+' به روزهای دیگر',b:`<p class="muted sm">پارت‌های آن روزها با این پارت‌ها جایگزین می‌شود و درس‌های چیده‌شده‌ی قبلی‌شان پاک می‌شود.</p><div class=days>${DAYS.map((n,i)=>i==SPD?'<span></span>':`<label class=dc><input type=checkbox id=cd${i}>${DS[i]}</label>`).join('')}</div>`,s(){DAYS.forEach((_,i)=>{if(i==SPD||!$('#cd'+i)?.checked)return;purgeParts(i);S.parts[i]=S.parts[SPD].map(p=>({...p,id:uid()}))});return true}};render()}
@@ -449,7 +450,7 @@ if(TSCREEN&&!(S.activeTimer||TIMER_DRAFT))TSCREEN=false;
 if(DESK&&!TSCREEN){$('#app').innerHTML=deskV();fxSync();deskTick();wake();return}
 if(TSCREEN){$('#app').innerHTML=timerScreenV();timerUpdate();wake();fxSync();return}
 relWake();
-$('#app').innerHTML=`<div class="wrap${V=='plan'?' wide':''}"><div class="top row"><b class=grow>برنامه‌ی مطالعه</b><span class="muted sm" id=sync>${SYT[SY]}</span></div><main class="${ANIM?'anim':''}">${VIEWS[V]()}</main></div>${miniBar()}<nav>${navH(V)}</nav>${modalH()}`;if(STORAGE_ERR){const se=$('#sync');if(se)se.textContent='ذخیره روی دستگاه ناموفق است'}PERR='';ANIM=false;fxSync();document.body.style.paddingBottom=(S.activeTimer?210:150)+'px';
+$('#app').innerHTML=`<div class="wrap${V=='plan'?' wide':''}"><div class="top row"><b class=grow>برنامه‌ی مطالعه</b><span class="muted sm" id=sync>${SYT[SY]}</span></div><main class="${ANIM?'anim':''}">${VIEWS[V]()}</main></div>${miniBar()}<nav>${navH(V)}</nav>${modalH()}`;if(V==='home'){const widgets=S.prefs.homeWidgets||['focus','progress','summary','shortcuts'];document.querySelectorAll('[data-dashboard-widget]').forEach(el=>{el.hidden=!widgets.includes(el.dataset.dashboardWidget)})}if(STORAGE_ERR){const se=$('#sync');if(se)se.textContent='ذخیره روی دستگاه ناموفق است'}PERR='';ANIM=false;fxSync();document.body.style.paddingBottom=(S.activeTimer?210:150)+'px';
 if(FOCUS_PID){const pid=FOCUS_PID;FOCUS_PID=null;const el=document.querySelector(`.prow[data-pid="${pid}"] .prow-name`);if(el){el.focus();el.select()}}}
 function demo(){const mk=(n,col,ts)=>({id:uid(),name:n,color:col,w:3,topics:ts.map((t,i)=>({id:uid(),name:t,w:2,st:i==0?2:i==1?1:0}))}),m=mk('ریاضی',PAL[0],['تابع','مثلثات','حد و پیوستگی']),f=mk('فیزیک',PAL[1],['حرکت‌شناسی','دینامیک','الکتریسیته']),s=mk('شیمی',PAL[2],['ساختار اتم','استوکیومتری','اسید و باز']);S.courses.push(m,f,s);fillParts();const cs=[m,f,s];
 S.parts.forEach((a,d)=>[...a].sort((x,y)=>x.s-y.s).forEach((p,i)=>{if(d==6&&i==2)return;const c=cs[(d+i)%3];S.tpl[p.id]={c:c.id,tp:c.topics[(i+d)%3].id,n:''}}))}
