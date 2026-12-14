@@ -125,6 +125,7 @@ function homeV(){
     <button class="home-shortcut" data-a="deskOpen"><span>◫</span><b>حالت رومیزی</b></button>
    </div>
   </section>
+  <section class="home-setup-card"><div><b>مرکز برنامه‌ریزی و ابزارهای پیشرفته</b><p>استراتژی، مرور، منابع، تحلیل مباحث، سناریوهای برنامه و صف جبران را از یک‌جا مدیریت کن.</p></div><button class="btn p" data-a="go" data-v="strategy">ورود به مرکز ابزارها</button></section>
   ${!S.courses.length?`<section class="home-setup-card"><div><b>برای شروع، درس‌هایت را اضافه کن</b><p>درس‌ها و مبحث‌ها را یک‌بار تعریف کن تا بتوانی برنامه‌ریزی‌شان کنی.</p></div><button class="btn p" data-a="go" data-v="courses">افزودن درس‌ها</button></section>`:''}
  </div>`;
  return h;
