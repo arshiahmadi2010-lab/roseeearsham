@@ -7,7 +7,7 @@ const env={BACKUPS:{async get(k){return rows.get(k)||null},async put(k,v){rows.s
 const req=(origin,body,ip='127.0.0.1')=>new Request('https://planner-arshia-test.pages.dev/api/assistant',{method:'POST',headers:{Origin:origin,'content-type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify(body)});
 let r=await onRequestPost({request:req('https://evil.example',{question:'سلام',context:{}}),env});assert.equal(r.status,403);
 r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'',context:{}}),env});assert.equal(r.status,400);
-r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'برای این هفته چه کنم؟',context:{courses:[]}}),env});assert.equal(r.status,200);assert.equal((await r.json()).answer,'پاسخ آزمایشی');assert.equal(calls.length,1);assert.equal(calls[0].model,'@cf/meta/llama-3.1-8b-instruct');
+r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'برای این هفته چه کنم؟',context:{courses:[]},history:[{role:'user',content:'من در ریاضی مشکل دارم.'},{role:'assistant',content:'از داده‌های ثبت‌شده شروع می‌کنیم.'}]}),env});assert.equal(r.status,200);assert.equal((await r.json()).answer,'پاسخ آزمایشی');assert.equal(calls.length,1);assert.equal(calls[0].args.messages.length,4);assert.equal(calls[0].model,'@cf/meta/llama-3.1-8b-instruct');
 for(let i=0;i<4;i++)r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'پرسش',context:{}},'10.0.0.1'),env});
 r=await onRequestPost({request:req('https://planner-arshia-test.pages.dev',{question:'پرسش',context:{}},'10.0.0.1'),env});assert.equal(r.status,429);
 r=await onRequestOptions({request:req('https://planner-arshia-test.pages.dev',{})});assert.equal(r.status,204);
