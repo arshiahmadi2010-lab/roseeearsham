@@ -5,3 +5,6 @@ pages_build_output_dir = "."
 [[kv_namespaces]]
 binding = "BACKUPS"
 id = "e9474d619d2c4fda9ebf15fd7cc180ee"
+
+[ai]
+binding = "AI"
