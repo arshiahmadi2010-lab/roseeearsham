@@ -41,16 +41,22 @@ try{
     if(route!=='courses'&&route!=='plan'&&route!=='home')assert.ok(text.includes(expected),route+' page heading/content missing: '+expected);
   }
   await page.goto(origin+'/#record');
+  await page.locator('#recordAddReview').waitFor({state:'attached'});
   assert.equal(await page.locator('#recordAddReview').count(),1,'study record should offer review scheduling');
   await page.goto(origin+'/#options');
+  await page.locator('[data-home-widget="focus"]').waitFor({state:'attached'});
   assert.equal(await page.locator('[data-home-widget="focus"]').count(),1,'dashboard preferences should render');
   await page.goto(origin+'/#stats');
+  await page.locator('[data-a="exportReport"]').waitFor({state:'attached'});
   assert.equal(await page.locator('[data-a="exportReport"]').count(),1,'CSV report export should render');
   await page.goto(origin+'/#assistant');
+  await page.locator('#assistantConsent').waitFor({state:'attached'});
   assert.equal(await page.locator('#assistantConsent').count(),1,'assistant privacy consent should render');
   await page.goto(origin+'/#exams');
+  await page.locator('#breakExam').waitFor({state:'attached'});
   assert.equal(await page.locator('#breakExam').count(),1,'exam topic breakdown form should render');
   await page.goto(origin+'/#roadmap');
+  await page.locator('#roadmapExamDate').waitFor({state:'attached'});
   assert.equal(await page.locator('#roadmapExamDate').count(),1,'exam roadmap date should render');
   await page.goto(origin+'/#reviews');
   await page.locator('#reviewTitle').fill('مرور آزمایشی');
