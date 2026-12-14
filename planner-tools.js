@@ -4,10 +4,10 @@ function buildPlanScenarios(){
  if(!courses.length)return [];
  const records=S.studyRecords.filter(r=>r.date>=start&&r.date<=today());
  const targets=S.targets||[];
- const actual=Object.fromEntries(courses.map(c=>[c.id,records.filter(r=>r.courseId===c.id).reduce((n,r)=>n+r.minutes,0)]));
+ const actual=Object.fromEntries(courses.map(c=>[c.id,S.logs.filter(l=>l.c===c.id&&l.date>=start&&l.date<=today()).reduce((n,l)=>n+(+l.min||0),0)]));
  const topicQuality=(c,t)=>{const rr=records.filter(r=>r.courseId===c.id&&r.topicId===t.id&&r.tests>0),n=rr.reduce((a,r)=>a+r.tests,0),ok=rr.reduce((a,r)=>a+r.correct,0);return n?ok/n:(t.st===2?.85:t.st===1?.55:.35)};
  const slots=[];
- for(const date of dates){if(date<today())continue;for(const p of dayParts(date)){if(date===today()&&p.e<=nowMin())continue;if(doneLog(date,p.id))continue;slots.push({date,partId:p.id,minutes:p.e-p.s,name:p.name})}}
+ for(const date of dates){if(date<today())continue;for(const p of dayParts(date)){if(date===today()&&p.e<=nowMin())continue;if(S.activeTimer&&S.activeTimer.date===date&&S.activeTimer.part===p.id)continue;if(doneLog(date,p.id))continue;slots.push({date,partId:p.id,minutes:p.e-p.s,name:p.name})}}
  const variants=[{id:'balanced',title:'متعادل',desc:'توزیع متوازن بر اساس هدف‌ها و وزن درس‌ها',weak:0,test:0},{id:'weakness',title:'تقویت نقاط ضعف',desc:'سهم بیشتر برای درس‌ها و مباحث با عملکرد ضعیف‌تر',weak:1,test:0},{id:'testing',title:'تمرکز بر تست',desc:'سهم بیشتر برای مباحثی که به تمرین تست بیشتری نیاز دارند',weak:0,test:1}];
  return variants.map(v=>{
   const remaining=Object.fromEntries(courses.map(c=>{const target=targets.filter(t=>t.courseId===c.id&&!t.topicId).reduce((n,t)=>n+t.weeklyMinutes,0);return[c.id,Math.max(0,(target||c.w*240)-actual[c.id])]}));
