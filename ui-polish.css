@@ -480,3 +480,5 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 .review-actions{display:flex;gap:5px;flex-wrap:wrap}.review-actions .btn{padding:7px 10px;min-height:34px;font-size:12px}.topic-analysis{padding:12px 0;border-top:1px solid var(--line)}.topic-analysis .bar{height:6px;border-radius:20px;background:var(--line);overflow:hidden;margin:8px 0}.topic-analysis .bar i{display:block;height:100%;background:var(--accent);border-radius:20px}.record-row a{display:inline-block;margin-top:7px;color:var(--accent);font-size:12px;text-decoration:none}.record-row{gap:10px;flex-wrap:wrap}.record-row>.grow{min-width:150px}@media(max-width:520px){.review-actions{width:100%}.review-actions .btn{flex:1}.record-row>.btn{font-size:11px;padding:7px 9px}}
 
 .scenario-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.scenario-card .row{padding:5px 0}
+
+.backlog-item,.recommendation-item{padding:12px 0;border-top:1px solid var(--line)}
