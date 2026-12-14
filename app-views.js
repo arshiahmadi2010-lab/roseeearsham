@@ -64,17 +64,70 @@ function selectTehranQuote(){
 }
 function tehranPoster(){return `<section class="tehran-poster" aria-label="تهران؛ هدف من"><img class="tehran-poster-bg" src="/tehran-animated.svg" alt="نمای متحرک تهران و برج میلاد در غروب و شب" loading="eager" decoding="async"><div class="tehran-poster-haze"></div><div class="tehran-poster-light"></div><div class="tehran-poster-copy"><div class="tehran-poster-kicker" dir="ltr">TEHRAN IS THE GOAL</div><div class="tehran-poster-quote">${esc(TEHRAN_ACTIVE_QUOTE)}</div><div class="tehran-poster-footer">دندان‌پزشکی • تهران</div></div></section>`;}
 function homeV(){
- const t=today(),dw=wd(t),m=minOn(t)+(S.activeTimer&&S.activeTimer.date===t?timerSeconds()/60:0),target=plannedOn(t),percent=target?Math.round(m/target*100):null,[jy,jm,jd]=J(t),w=weakest();
- let h=`<div class="hero home-hero"><div class="grow"><div class="hs">${DAYS[dw]}</div><div class="hd">${fa(jd)} ${MONTHS[jm-1]}</div><div class="hs">${fa(jy)} · برنامهٔ امروز</div></div><div class="hrg">${ring(percent==null?0:percent/100,percent==null?'—':fa(percent)+'٪')}<div class=hs>تحقق هدف مطالعه</div><div class=hs>${fmin(m)} از ${target?fmin(target):'بدون برنامه'}</div></div></div>`;
- const yd=addD(t,-1),ovr=dayParts(yd).filter(p=>asg(yd,p)&&!doneLog(yd,p.id)),fr=dayParts(t).filter(p=>!asg(t,p)).length;
- if(ovr.length&&fr)h+=`<div class="card row home-overdue"><div class=grow><b>${fa(ovr.length)} پارت دیروز انجام نشده</b><div class="muted sm">به پارت‌های خالی امروز منتقل شوند؟</div></div><button class="btn p" data-a=moveOver>انتقال به امروز</button></div>`;
- h+=startCard();h+=dayRing(t);
- h+='<section class=home-quick><div class=home-section-head><div><div class=home-eyebrow>شروع سریع</div><h2>قدم بعدی چیه؟</h2></div></div><div class=home-actions><button class="btn p" data-a=quickStart>▶ شروع مطالعه</button><button class=btn data-a=freeStudyOpen>مطالعهٔ آزاد</button><button class=btn data-a=go data-v=plan>برنامه‌ریزی</button><button class=btn data-a=deskOpen>حالت رومیزی</button></div></section>';
- if(!S.courses.length)h+=`<div class="card home-empty-courses"><h2>درس‌هایت را اضافه کن</h2><p class=muted>در بخش «درس‌ها» درس و مبحث‌هایت را بساز، بعد در «برنامه» داخل پارت‌ها بچین.</p><div class=row><button class="btn p" data-a=preset data-k="پایه یازدهم تجربی">افزودن درس‌های یازدهم تجربی</button><button class=btn data-a=go data-v=courses>افزودن دستی</button><button class=btn data-a=demo>بارگذاری داده‌ی نمونه</button></div></div>`;
- h+=`<div class="card home-plan-card"><div class="home-section-head"><div><div class=home-eyebrow>برنامه‌ریزی</div><h2>برنامهٔ امروز</h2></div><button class=btn data-a=go data-v=plan>برنامهٔ هفته ←</button></div><div class=home-plan-list>${dayList(t)}</div></div>`;
- h+=`<div class="grid2 home-kpis"><div class="card"><div class="muted sm">روزهای پیاپی</div><div class=big>${fa(streak())}</div><div class=muted>روز استمرار</div></div><div class="card"><div class="muted sm">زمان مطالعهٔ امروز</div><div class=big>${fmin(m)}</div><div class=muted>زمان ثبت‌شده</div></div></div>`;
- if(w)h+=`<div class="card home-advice"><div class=home-eyebrow>پیشنهاد امروز</div><h2>کمی بیشتر به ${esc(w.c.name)} برس</h2><p class=muted>در ۷ روز اخیر ${fmin(w.m)} برای این درس ثبت شده است. امروز کمی زمان برایش در نظر بگیر.</p></div>`;
- return '<div class=home-page>'+h+'</div>';
+ const t=today(),now=nowMin(),dw=wd(t),[jy,jm,jd]=J(t);
+ const actual=minOn(t)+(S.activeTimer&&S.activeTimer.date===t?timerSeconds()/60:0);
+ const target=plannedOn(t),pct=target?Math.min(100,Math.round(actual/target*100)):0;
+ const parts=dayParts(t).slice().sort((a,b)=>a.s-b.s);
+ const assigned=parts.map(p=>({p,a:asg(t,p)})).filter(x=>x.a);
+ const completed=assigned.filter(x=>doneLog(t,x.p.id)).length;
+ const active=S.activeTimer&&S.activeTimer.date===t?parts.find(p=>p.id===S.activeTimer.part):null;
+ const current=assigned.find(x=>now>=x.p.s&&now<x.p.e&&!doneLog(t,x.p.id));
+ const next=assigned.find(x=>x.p.s>now&&!doneLog(t,x.p.id));
+ const firstPending=assigned.find(x=>!doneLog(t,x.p.id));
+ const focus=active||current?.p||next?.p||firstPending?.p||null;
+ const assignment=focus?asg(t,focus):null;
+ const live=!!(S.activeTimer&&S.activeTimer.date===t);
+ const greeting=new Date().getHours()<12?'صبح بخیر':new Date().getHours()<17?'ظهر بخیر':'عصر بخیر';
+ const remaining=Math.max(0,assigned.length-completed);
+ let focusHtml='';
+ if(focus&&assignment){
+  const label=live?'جلسهٔ در حال اجرا':current?.p?.id===focus.id?'زمان این پارت رسیده':'قدم بعدی';
+  const status=live?'برای ادامهٔ جلسه وارد تایمر شو':current?.p?.id===focus.id?'این پارت در بازهٔ فعلی قرار دارد': 'وقتی آماده‌ای، مطالعه را شروع کن';
+  focusHtml=`<section class="home-focus-card">
+   <div class="home-focus-top"><span class="home-eyebrow">${label}</span><span class="home-focus-time">${ftime(focus.s)} تا ${ftime(focus.e)}</span></div>
+   <div class="home-focus-name">${esc(cname(assignment.c))}</div>
+   <div class="home-focus-detail">${esc(focus.name||'پارت مطالعه')}${assignment.tp&&T_(assignment.c,assignment.tp)?' · '+esc(T_(assignment.c,assignment.tp).name):''}</div>
+   <div class="home-focus-foot"><span>${status}</span><span>${fmin(focus.e-focus.s)}</span></div>
+   <button class="btn p home-focus-button" data-a="quickStart">${live?'ادامهٔ مطالعه':'شروع این پارت'} <span aria-hidden="true">←</span></button>
+  </section>`;
+ }else{
+  focusHtml=`<section class="home-focus-card home-focus-empty">
+   <div class="home-eyebrow">قدم بعدی</div>
+   <h2>${assigned.length?'همهٔ پارت‌های امروز تمام شده‌اند':'برای امروز برنامه‌ای چیده نشده'}</h2>
+   <p>${assigned.length?'اگر هنوز انرژی داری، می‌توانی یک جلسهٔ مطالعهٔ آزاد شروع کنی.':'برنامهٔ هفتگی‌ات را باز کن و پارت‌های امروز را بچین.'}</p>
+   <button class="btn p home-focus-button" data-a="${assigned.length?'freeStudyOpen':'go'}" ${assigned.length?'':'data-v=plan'}>${assigned.length?'شروع مطالعهٔ آزاد':'رفتن به برنامه'} <span aria-hidden="true">←</span></button>
+  </section>`;
+ }
+ const progressText=target?fa(pct)+'٪ از زمان برنامه': 'هنوز هدف زمانی ثبت نشده';
+ const planText=assigned.length?fa(completed)+' از '+fa(assigned.length)+' پارت انجام‌شده':'بدون پارتِ درسی';
+ let h=`<div class="home-page home-dashboard">
+  <header class="home-welcome">
+   <div><div class="home-eyebrow">${greeting}</div><h1>امروزت رو بساز.</h1><p>${DAYS[dw]}، ${fa(jd)} ${MONTHS[jm-1]} ${fa(jy)}</p></div>
+   <div class="home-date-mark"><span>${fa(jd)}</span><small>${MONTHS[jm-1]}</small></div>
+  </header>
+  ${focusHtml}
+  <section class="home-progress-card">
+   <div class="home-progress-head"><div><div class="home-eyebrow">پیشرفت امروز</div><b>${progressText}</b></div><strong>${target?fa(pct)+'٪':'—'}</strong></div>
+   <div class="home-progress-track"><i style="width:${pct}%"></i></div>
+   <div class="home-progress-foot"><span>${fmin(actual)} مطالعه‌شده</span><span>${target?fmin(Math.max(0,target-actual))+' باقی‌مانده':'هدف زمانی تنظیم نشده'}</span></div>
+  </section>
+  <section class="home-summary-grid">
+   <div class="home-summary-item"><span class="home-summary-icon">◷</span><b>${fmin(actual)}</b><small>زمان مطالعه</small></div>
+   <div class="home-summary-item"><span class="home-summary-icon">✓</span><b>${fa(completed)} / ${fa(assigned.length)}</b><small>پارت‌های انجام‌شده</small></div>
+   <div class="home-summary-item"><span class="home-summary-icon">↗</span><b>${fa(streak())}</b><small>روز استمرار</small></div>
+  </section>
+  <section class="home-shortcuts">
+   <div class="home-section-head"><div><div class="home-eyebrow">دسترسی سریع</div><h2>از اینجا ادامه بده</h2></div></div>
+   <div class="home-shortcut-grid">
+    <button class="home-shortcut primary" data-a="quickStart"><span>▶</span><b>${live?'ادامهٔ تایمر':'شروع مطالعه'}</b></button>
+    <button class="home-shortcut" data-a="freeStudyOpen"><span>＋</span><b>مطالعهٔ آزاد</b></button>
+    <button class="home-shortcut" data-a="go" data-v="plan"><span>▦</span><b>برنامهٔ هفتگی</b></button>
+    <button class="home-shortcut" data-a="deskOpen"><span>◫</span><b>حالت رومیزی</b></button>
+   </div>
+  </section>
+  ${!S.courses.length?`<section class="home-setup-card"><div><b>برای شروع، درس‌هایت را اضافه کن</b><p>درس‌ها و مبحث‌ها را یک‌بار تعریف کن تا بتوانی برنامه‌ریزی‌شان کنی.</p></div><button class="btn p" data-a="go" data-v="courses">افزودن درس‌ها</button></section>`:''}
+ </div>`;
+ return h;
 }
 function yearV(){const t=today(),cy=J(t)[0];if(PYr==null)PYr=cy;const y=PYr,mt=[];let rows='',tot=0,act=0,run=0,ls=0;
 for(let m=1;m<=12;m++){const n=jml(y,m);let c='',sm=0;for(let d=1;d<=31;d++){if(d>n){c+='<i class="hx no"></i>';continue}const dt=isoJ(y,m,d),v=minOn(dt);sm+=v;if(v)act++;if(v>0){run++;ls=Math.max(ls,run)}else run=0;const lv=v==0?0:Math.min(4,Math.ceil(v/240));c+=`<i class="hx l${lv}${dt==t?' td':''}" title="${fj(dt)}"></i>`}mt.push(sm);tot+=sm;rows+=`<div class=hr><span class=hl2>${MONTHS[m-1]}</span>${c}</div>`}
