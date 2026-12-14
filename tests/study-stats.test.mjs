@@ -8,9 +8,11 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw, css]
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v93/);
+assert.match(sw,/planner-pwa-v94/);
 assert.match(sw,/academic-views\.js/);
 assert.match(core,/classLinksText/);
+assert.match(core,/DEFAULT_CLASS_LINKS/);
+assert.match(core,/stream\\.alphaschool\\.ir/);
 assert.match(views,/function parseClassLinkTemplate/);
 assert.match(views,/classlinks:classLinksV/);
 assert.match(actions,/saveClassLinks\(\)/);
