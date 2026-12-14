@@ -1,6 +1,6 @@
 function buildPlanScenarios(){
  const start=addD(today(),-wd(today())),end=addD(start,6),dates=Array.from({length:7},(_,i)=>addD(start,i));
- const courses=S.courses.filter(c=>c.topics.length||c.id);
+ const courses=S.courses.filter(c=>c.topics.length>0);
  if(!courses.length)return [];
  const records=S.studyRecords.filter(r=>r.date>=start&&r.date<=today());
  const targets=S.targets||[];
@@ -20,7 +20,7 @@ function buildPlanScenarios(){
     return {c,score:base*(1+v.weak*weakScore*.8+v.test/(1+testCount/100))};
    }).sort((a,b)=>b.score-a.score);
    const chosen=ranked[0].c;
-   const fixed=targets.find(t=>t.courseId===chosen.id&&t.topicId);
+   const fixed=targets.find(t=>t.courseId===chosen.id&&t.topicId&&chosen.topics.some(z=>z.id===t.topicId));
    const topic=fixed?chosen.topics.find(t=>t.id===fixed.topicId):chosen.topics.slice().sort((a,b)=>topicQuality(chosen,a)-topicQuality(chosen,b))[0];
    if(!topic)continue;
    assignments.push({...slot,courseId:chosen.id,topicId:topic.id});
