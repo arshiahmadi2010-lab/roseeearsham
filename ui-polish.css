@@ -488,3 +488,5 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 .dashboard-widget-list{display:grid;gap:10px}.dashboard-widget{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:12px}
 
 @media(max-width:520px){.bh,.bb{grid-template-columns:18px repeat(7,minmax(0,1fr));gap:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}.bh>*,.bb>*{min-width:0;max-width:100%;box-sizing:border-box}.bh small{font-size:10px}.bb .bc{min-width:0}}
+
+@media(max-width:520px){.home-setup-card .row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.home-setup-card .row .btn{width:100%;min-width:0;white-space:normal}}
