@@ -8,10 +8,9 @@ chooseManual(){const d=M.date,pid=M.pid;M=null;manualTimeForm(d,pid)},
 chooseTimer(){const d=M.date,pid=M.pid;if(d!=today())return err('تایمر زنده فقط برای پارت‌های امروز فعال است.');const t=S.activeTimer;if(t&&(t.date!=d||t.part!=pid))return err('یک تایمر دیگر فعال است؛ از نوار تایمر پایین صفحه آن را باز یا لغو کن.');M=null;openTimer(d,pid)},
 startPart(){
  const p=findPart(D.pid),a=p&&asg(D.date,p);if(!p)return;
- if(!a){M={date:D.date,pid:D.pid,t:'پارت بدون درس',b:'<p class="muted sm">این پارت هنوز درسی ندارد. مشخص کن مطالعهٔ آن وارد شاخص بازدهی شود یا فقط زمانش ثبت شود.</p><label class=chk><input id=emptyInclude type=checkbox> در شاخص بازدهی محاسبه شود</label><label>درس (در صورت ورود به شاخص)</label><select id=emptyCourse>'+S.courses.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>',s(){
-  const include=$('#emptyInclude')?.checked,course=$('#emptyCourse')?.value||'';
-  if(include&&!course)return err('برای ورود به شاخص، ابتدا یک درس انتخاب کن.');
-  if(include)S.ov[D.date+'|'+D.pid]={c:course,tp:'',n:''};
+ if(!a){M={date:D.date,pid:D.pid,t:'پارت بدون درس',b:'<p class="muted sm">این پارت هنوز درسی ندارد. اگر می‌خواهی زمان مطالعه به نام یک درس ثبت شود، آن را انتخاب کن.</p><label>درس (اختیاری)</label><select id=emptyCourse><option value="">بدون درس</option>'+S.courses.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>',s(){
+  const course=$('#emptyCourse')?.value||'';
+  if(course)S.ov[D.date+'|'+D.pid]={c:course,tp:'',n:''};
   TIMER_DRAFT={date:D.date,part:D.pid,elapsedSec:0,startedAt:null,running:false};TSCREEN=true;return true
  }};return render()}
  openTimer(D.date,D.pid)
@@ -36,7 +35,7 @@ editTime(){const x=S.timeEntries.find(x=>x.id==D.id);if(x)manualTimeForm(x.date,
 deleteTime(el){const x=S.timeEntries.find(x=>x.id==D.id);if(!x)return;if(!el.dataset.sure){el.dataset.sure=1;el.textContent='حذف؟';return}S.timeEntries=S.timeEntries.filter(y=>y.id!=x.id);S.logs=S.logs.filter(y=>y.id!=x.logId);syncPartLog(x.date,x.part);save();timeMenu(M.date,M.pid)},
 timerBack(){TIMER_DRAFT=null;TSCREEN=false;render();leaveFS()},
 timerToggle(){let t=S.activeTimer;if(!t){if(!TIMER_DRAFT)return;S.activeTimer={...TIMER_DRAFT};TIMER_DRAFT=null;t=S.activeTimer}if(t.running){t.elapsedSec=timerSeconds();t.running=false;t.startedAt=null;relWake()}else{if(t.h==null)t.h=new Date().getHours();analyticsEnsureDay(t.date);const pl=S.analytics?.plans?.[t.date]?.find(x=>x.id===t.part);if(pl&&pl.actualStart==null){const now=new Date();pl.actualStart=now.getHours()*60+now.getMinutes()}t.running=true;t.startedAt=Date.now()}save();render()},
-timerFinish(){const t=S.activeTimer;if(!t){TIMER_DRAFT=null;TSCREEN=false;render();leaveFS();return}const sec=timerSeconds(),bf=minOn(today());if(sec<1){S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();return}const p=findPart(t.part),a=p&&asg(t.date,p),id=uid(),logId=uid();S.timeEntries.push({id,date:t.date,part:t.part,seconds:sec,method:'timer',createdAt:Date.now(),logId});S.logs.push({id:logId,date:t.date,c:a?.c||'',tp:a?.tp||'',min:sec/60,src:'timer',part:t.part,h:t.h!=null?t.h:new Date().getHours()});syncPartLog(t.date,t.part);S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();goalHit(bf)},
+timerFinish(){const t=S.activeTimer;if(!t){TIMER_DRAFT=null;TSCREEN=false;render();leaveFS();return}const sec=timerSeconds(),bf=minOn(today());if(sec<1){S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();return}const p=findPart(t.part),a=p&&asg(t.date,p),id=uid(),logId=uid();S.timeEntries.push({id,date:t.date,part:t.part,seconds:sec,method:'timer',createdAt:Date.now(),logId});S.logs.push({id:logId,date:t.date,c:a?.c||t.courseId||'',tp:a?.tp||'',min:sec/60,src:'timer',part:t.part,h:t.h!=null?t.h:new Date().getHours()});syncPartLog(t.date,t.part);S.activeTimer=null;TIMER_DRAFT=null;TSCREEN=false;save();render();leaveFS();goalHit(bf)},
 timerBgSettingsPick(){const f=$('#timerBgSettingsInput');if(f)f.click()},
 timerBgClear(){removeTimerBg().then(()=>{S.timerBg='';save();render()})},
 downloadbk(){const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='study-planner-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)},
