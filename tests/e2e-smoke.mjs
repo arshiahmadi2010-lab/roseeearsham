@@ -78,7 +78,7 @@ try{
     await mobile.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
     await mobile.locator('#app').waitFor();
     await mobile.waitForTimeout(80);
-    const dimensions=await mobile.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('*')].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)})).filter(x=>x.right>innerWidth+2||x.left< -2).slice(0,14)}));
+    const dimensions=await mobile.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('*')].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width),text:(el.innerText||'').slice(0,50),parent:el.parentElement?.className||''})).filter(x=>x.right>innerWidth+2||x.left< -2).slice(0,14)}));
     assert.ok(dimensions.scroll<=dimensions.width+2,'mobile horizontal overflow on '+route+': '+JSON.stringify(dimensions));
   }
   await mobileContext.close();
