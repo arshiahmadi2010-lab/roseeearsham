@@ -61,6 +61,7 @@ try{
   await page.goto(origin+'/#strategy');
   await page.locator('[data-a="go"][data-v="roadmap"]').waitFor({state:'attached'});
   await page.locator('[data-a="go"][data-v="roadmap"]').click();
+  console.log('Roadmap render state:',await page.evaluate(()=>({view:V,fn:typeof roadmapV,map:typeof VIEWS.roadmap,html:document.querySelector('#app')?.innerHTML.slice(0,700)})));
   await page.locator('#roadmapExamDate').waitFor({state:'attached'});
   assert.equal(await page.locator('#roadmapExamDate').count(),1,'exam roadmap date should render');
   await page.goto(origin+'/#reviews');
