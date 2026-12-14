@@ -490,3 +490,38 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 @media(max-width:520px){.bh,.bb{grid-template-columns:18px repeat(7,minmax(0,1fr));gap:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}.bh>*,.bb>*{min-width:0;max-width:100%;box-sizing:border-box}.bh small{font-size:10px}.bb .bc{min-width:0}}
 
 @media(max-width:520px){.home-setup-card .row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.home-setup-card .row .btn{width:100%;min-width:0;white-space:normal}}
+
+
+/* Settings page — clean hierarchy and responsive spacing */
+.settings-page{max-width:1040px;margin:0 auto;padding-bottom:28px}
+.settings-intro{margin:4px 0 16px;padding:0 2px}
+.settings-kicker{display:inline-block;font-size:10px;font-weight:800;letter-spacing:2px;color:var(--accent);margin-bottom:5px}
+.settings-intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+.settings-sections{display:grid;gap:12px}
+.settings-section{margin:0!important;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden;box-shadow:0 3px 14px rgba(20,30,50,.035)}
+.settings-section>summary{min-height:76px;padding:15px 54px 15px 18px!important;display:flex;align-items:center;position:relative;cursor:pointer;list-style:none;background:var(--surface)}
+.settings-section>summary::-webkit-details-marker{display:none}
+.settings-summary-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.settings-summary-copy b{font-size:15px;font-weight:800;color:var(--fg)}
+.settings-summary-copy small{font-size:11px;line-height:1.6;color:var(--muted);padding:0!important}
+.settings-summary-mark{position:absolute;left:18px;top:50%;width:27px;height:27px;transform:translateY(-50%);border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;color:var(--accent);background:var(--surface2)}
+.settings-summary-mark:before{content:'+';font-size:19px;line-height:1}
+.settings-section[open]>summary{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.settings-section[open] .settings-summary-mark:before{content:'−'}
+.settings-section-body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.settings-section-body>.card{margin:12px 0 0!important;border-radius:14px;box-shadow:none}
+.settings-section-body>.card:first-child{margin-top:12px!important}
+.settings-section-body>.card:last-child{margin-bottom:0!important}
+.settings-dashboard .dashboard-widget-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.settings-dashboard .dashboard-widget{min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);display:flex;align-items:center;gap:9px;font-size:12px}
+.settings-dashboard .dashboard-widget input{accent-color:var(--accent);flex:0 0 auto}
+@media(max-width:600px){
+ .settings-page{padding-inline:0}
+ .settings-sections{gap:9px}
+ .settings-section{border-radius:15px}
+ .settings-section>summary{min-height:68px;padding:13px 48px 13px 14px!important}
+ .settings-summary-copy b{font-size:14px}
+ .settings-summary-mark{left:13px}
+ .settings-section-body{padding:0 9px 10px}
+ .settings-dashboard .dashboard-widget-list{grid-template-columns:1fr}
+}
