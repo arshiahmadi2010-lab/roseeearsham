@@ -89,7 +89,7 @@ function statsVBase(){
  const pct=(a,b)=>b?Math.round(a/b*100):null;
  const sum=(a,b)=>{let n=0;for(let d=a;d<=b;d=addD(d,1))n+=actual(d);return n};
  const planSum=(a,b)=>{let n=0;for(let d=a;d<=b;d=addD(d,1))n+=plannedOn(d);return n};
- const dayTotal=actual(selected),dayPlan=plannedOn(selected),assigned=dayParts(selected).filter(p=>asg(selected,p)),completed=assigned.filter(p=>doneLog(selected,p.id));
+ const dayTotal=actual(selected),dayPlan=plannedOn(selected),daySnap=Array.isArray(S.analytics?.plans?.[selected])?S.analytics.plans[selected].filter(p=>p&&p.subjectId&&p.kind!=='unscheduled'&&!p.deleted):null,assigned=daySnap||dayParts(selected).filter(p=>asg(selected,p)),completed=daySnap?daySnap.filter(p=>p.status==='completed'):assigned.filter(p=>doneLog(selected,p.id)),assignedCount=assignedCount,completedCount=completedCount;
  const dayLogs=S.logs.filter(l=>l.date===selected&&(+l.min||0)>0),byCourse={};
  dayLogs.forEach(l=>byCourse[l.c]=(byCourse[l.c]||0)+(+l.min||0));
  const dayCourses=Object.keys(byCourse).sort((a,b)=>byCourse[b]-byCourse[a]);
@@ -115,14 +115,14 @@ function statsVBase(){
  const courseKeys=Object.keys(course30).sort((a,b)=>course30[b]-course30[a]),courseMax=Math.max(1,...courseKeys.map(k=>course30[k])),courseTotal=courseKeys.reduce((n,k)=>n+course30[k],0);
  const dayTitle=selected===t?'امروز':fj(selected,1);
  const pctText=(a,b)=>{const p=pct(a,b);return p==null?'—':fa(p)+'٪'};
- const taskPct=assigned.length?Math.round(completed.length/assigned.length*100):null;
+ const taskPct=assignedCount?Math.round(completedCount/assignedCount*100):null;
  return `<div class=stats-page>
  <header class=stats-heading><div class=home-eyebrow>STUDY STATISTICS</div><h1>آمار مطالعه</h1><p class=muted>تصویر روشن و دقیق از زمان، استمرار و روند مطالعه‌ات.</p></header>
  <section class=stats-overview><div class=stats-overview-main><small>مجموع کل مطالعه</small><strong>${fmin(allTotal)}</strong><span>میانگین روزهای فعال: ${fh(allAvg)} ساعت</span></div><div class=stats-overview-grid><div><b>${fa(activeDays)}</b><small>روز فعال</small></div><div><b>${fa(S.timeEntries.length)}</b><small>جلسه تایمر</small></div><div><b>${best?fmin(best[1]):'—'}</b><small>بیشترین مطالعه روزانه</small></div></div></section>
  <section class=card stats-section><div class=row><div class=grow><h2>گزارش یک روز مشخص</h2><p class=muted>هر تاریخی را انتخاب کن؛ حتی روزهای خیلی قبل‌تر.</p></div><button class=btn data-a=statsToday>امروز</button></div>
  <div class=stats-date-nav><button class=btn data-a=statsPrev aria-label="روز قبل">‹</button><label><span>${dayTitle}</span><input type=date data-stats-date value="${selected}"></label><button class=btn data-a=statsNext aria-label="روز بعد">›</button></div>
  <div class=stats-day-hero><div><small>زمان مطالعه</small><strong>${fmin(dayTotal)}</strong><span>از ${dayPlan?fmin(dayPlan):'بدون هدف ثبت‌شده'}</span></div><div class=stats-day-ring>${ring(dayPlan?Math.min(1,dayTotal/dayPlan):0,pctText(dayTotal,dayPlan))}<small>تحقق زمان برنامه</small></div></div>
- <div class=grid2><div class=stats-mini><b>${fa(assigned.length)}</b><small>پارت برنامه‌ریزی‌شده</small></div><div class=stats-mini><b>${fa(completed.length)}</b><small>پارت تکمیل‌شده</small></div><div class=stats-mini><b>${fa(sessionCount)}</b><small>جلسه / ثبت زمان</small></div><div class=stats-mini><b>${sessionCount?fmin(avgSession):'—'}</b><small>میانگین هر جلسه</small></div></div>
+ <div class=grid2><div class=stats-mini><b>${fa(assignedCount)}</b><small>پارت برنامه‌ریزی‌شده</small></div><div class=stats-mini><b>${fa(completedCount)}</b><small>پارت تکمیل‌شده</small></div><div class=stats-mini><b>${fa(sessionCount)}</b><small>جلسه / ثبت زمان</small></div><div class=stats-mini><b>${sessionCount?fmin(avgSession):'—'}</b><small>میانگین هر جلسه</small></div></div>
  <div class=stats-progress><div class=row><b>انجام برنامه روز</b><strong>${taskPct==null?'—':fa(taskPct)+'٪'}</strong></div><div class=bar><i style="width:${taskPct||0}%"></i></div></div>
  <h3>زمان مطالعه به تفکیک درس</h3>${dayCourses.length?dayCourses.map(k=>`<div class=row><span class=grow>${esc(cname(k))}</span><b>${fmin(byCourse[k])}</b></div><div class=bar><i style="width:${byCourse[k]/Math.max(1,...dayCourses.map(x=>byCourse[x]))*100}%;background:${ccol(k)}"></i></div>`).join(''):'<p class=muted>برای این روز زمان مطالعه‌ای ثبت نشده است.</p>'}
  <h3>ثبت‌های این روز</h3>${dayLogs.length?dayLogs.map(l=>`<div class=stats-log-row><span class=stats-dot style="--c:${ccol(l.c)}"></span><span class=grow>${esc(cname(l.c))}${l.tp?' · '+esc(T_(l.c,l.tp)?.name||''):''}</span><b>${fmin(l.min)}</b></div>`).join(''):'<p class=muted>ثبت مطالعه‌ای برای این روز وجود ندارد.</p>'}
