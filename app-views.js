@@ -395,7 +395,27 @@ function strategyV(){
  <div class="card"><h2>تاریخچهٔ آزمون‌ها</h2>${S.exams.slice().reverse().map(x=>`<div class="record-row"><div class="grow"><b>${esc(x.name)}</b><small>${fj(x.date,1)} · ${esc(x.source||'بدون منبع')} · ${x.score==null?'بدون درصد':fa(x.score)+'٪'}</small><small>تراز/رتبه: ${esc(x.rank||'—')} · تست: ${fa(x.totalTests)} (درست ${fa(x.correct)}، غلط ${fa(x.wrong)}، نزده ${fa(x.blank)})</small>${x.note?`<small>${esc(x.note)}</small>`:''}${(x.breakdowns||[]).map(b=>`<small>تفکیک: ${esc(S.courses.find(c=>c.id===b.courseId)?.name||'درس')} · ${esc(topicName(b.topicId)||'کل درس')} — ${fa(b.tests)} تست، درست ${fa(b.correct)}، غلط ${fa(b.wrong)}، نزده ${fa(b.blank)}</small>`).join('')}</div><button class="btn d" data-a="deleteExam" data-id="${x.id}">حذف</button></div>`).join('')||'<p class="muted">هنوز آزمونی ثبت نشده.</p>'}</div>`;
 }
 
-const VIEWS={home:homeV,plan:planV,record:recordV,strategy:strategyV,exams:examsV,courses:coursesV,stats:statsV,options:optV,reviews:reviewV,resources:resourcesV,academic:academicV,roadmap:roadmapV,scenarios:scenarioV,backlog:backlogV,recommendations:recommendationsV,assistant:assistantV};
+function parseClassLinkTemplate(raw){
+ const groups=[];let current=null;
+ for(const sourceLine of String(raw||'').replace(/\r/g,'').split('\n')){
+  const line=sourceLine.trim();if(!line)continue;
+  if(/^https?:\/\/\S+$/i.test(line)){if(current)current.links.push(line);continue}
+  current={title:line,links:[]};groups.push(current);
+ }
+ return groups.filter(group=>group.links.length>0);
+}
+function classLinksV(){
+ const raw=S.classLinksText||'',groups=parseClassLinkTemplate(raw),count=groups.reduce((n,g)=>n+g.links.length,0);
+ return `<div class="classlinks-page"><div class="row"><button class="btn" data-a="go" data-v="courses">← بازگشت به درس‌ها</button><span class="grow"></span><span class="tag">مدیریت لینک کلاس‌ها</span></div>
+ <header class="classlinks-heading"><span class="settings-kicker">CLASS LIBRARY</span><h1>لینک کلاس‌ها</h1><p class="muted">قالب آماده را وارد کن؛ عنوان هر جلسه به‌همراه لینک‌های زیر آن استخراج و مرتب می‌شود.</p></header>
+ <section class="card classlinks-editor"><h2>ورود یا به‌روزرسانی قالب</h2><p class="muted sm">هر عنوان فارسی را در یک خط بنویس و لینک‌های همان جلسه را در خط‌های بعدی قرار بده. عنوان فارسی بعدی، جلسهٔ جدید را شروع می‌کند.</p>
+ <textarea id="classLinksInput" rows="11" maxlength="40000" placeholder="ویدیو آفلاین جلسه دهم مختص رشته ریاضی&#10;https://example.com/video&#10;&#10;جلسه ۱۴&#10;https://example.com/part-1&#10;https://example.com/part-2">${esc(raw)}</textarea>
+ <div class="row classlinks-editor-actions"><button class="btn p grow" data-a="saveClassLinks">${raw?'ذخیره و به‌روزرسانی لینک‌ها':'پردازش و ذخیره لینک‌ها'}</button><span class="muted sm">حداکثر ۴۰ هزار نویسه</span></div></section>
+ <section class="classlinks-results"><div class="row"><div class="grow"><h2>جلسه‌های استخراج‌شده</h2><p class="muted sm">${fa(groups.length)} عنوان · ${fa(count)} لینک</p></div></div>
+ ${groups.length?groups.map((g,i)=>`<article class="card classlink-group"><div class="classlink-title"><span class="classlink-number">${fa(i+1)}</span><h3>${esc(g.title)}</h3><span class="tag">${fa(g.links.length)} لینک</span></div><div class="classlink-urls">${g.links.map((url,j)=>`<a class="classlink-url" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>لینک ${fa(j+1)}</span><b>بازکردن ↗</b></a>`).join('')}</div></article>`).join(''):'<div class="card muted classlinks-empty">هنوز لینکی ثبت نشده است. قالب را در کادر بالا وارد و ذخیره کن.</div>'}
+ </section></div>`;
+}
+const VIEWS={home:homeV,plan:planV,record:recordV,strategy:strategyV,exams:examsV,courses:coursesV,classlinks:classLinksV,stats:statsV,options:optV,reviews:reviewV,resources:resourcesV,academic:academicV,roadmap:roadmapV,scenarios:scenarioV,backlog:backlogV,recommendations:recommendationsV,assistant:assistantV};
 const hv=location.hash.slice(1);if(VIEWS[hv])V=hv;
 
 function timeMenu(date,pid){const p=findPart(pid);if(!p)return;if(date>today())return toast('برای روزهای آینده نمی‌شود زمان ثبت کرد.');const entries=partTimeEntries(date,pid),sum=partTimeSeconds(date,pid),past=date!==today();M={kind:'time',date,pid,t:'ثبت زمان · '+esc(p.name),b:`<div class="muted sm">${DAYS[wd(date)]} · ${fj(date,1)} ${past?'· ثبت دستی برای این تاریخ':''}</div><div class=time-choice>${!past?`<button data-a=chooseTimer><span class=tc-icon>◷</span><b>تایمر زنده</b><small>صفحه‌ی تمام‌صفحه با شمارنده‌ی زنده و پس‌زمینه‌ی اختصاصی</small></button>`:''}<button data-a=chooseManual><span class=tc-icon>⌁</span><b>ثبت دستی</b><small>مدت مطالعه را خودت وارد کن؛ مناسب امروز و تاریخ‌های گذشته</small></button></div><div class="time-record"><div class=grow><div class="muted sm">مجموع زمان این پارت در این روز</div><b>${fsec(sum)}</b></div></div>${entries.length?`<h3 style="margin:18px 0 6px">ثبت‌های قبلی</h3>${entries.map(x=>`<div class=time-record><div class=grow><b>${clockText(x.seconds)}</b><div class="muted sm">${x.method=='timer'?'تایمر زنده':'ثبت دستی'}</div></div><button data-a=editTime data-id=${x.id} aria-label="ویرایش">✎</button><button data-a=deleteTime data-id=${x.id} aria-label="حذف">×</button></div>`).join('')}`:''}`};render()}
