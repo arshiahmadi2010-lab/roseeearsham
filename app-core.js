@@ -301,7 +301,7 @@ function weekV(){
   </div>
  </div>`;
 }
-function planV(){return `<div class="planner-view-tabs" role="tablist" aria-label="نمای برنامه">${[['w','هفتگی'],['m','ماهانه'],['y','سالانه']].map(([k,n])=>`<button class="planner-view-tab${PS==k?' is-active':''}" data-a="pv" data-k=${k}" role="tab" aria-selected="${PS==k?'true':'false'}">${n}</button>`).join('')}</div>`+(PS=='w'?weekV():PS=='m'?monthV():yearV())}function monthV(){if(!PMo){const j=J(today());PMo=[j[0],j[1]]}const[y,m]=PMo,n=jml(y,m),f=isoJ(y,m,1),t=today(),off=wd(f),cj=J(t),maxDay=Math.max(1,...Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))));
+function planV(){return `<div class="planner-view-tabs" role="tablist" aria-label="نمای برنامه">${[['w','هفتگی'],['m','ماهانه'],['y','سالانه']].map(([k,n])=>`<button class="planner-view-tab${PS==k?' is-active':''}" data-a="pv" data-k="${k}" role="tab" aria-selected="${PS==k?'true':'false'}">${n}</button>`).join('')}</div>`+(PS=='w'?weekV():PS=='m'?monthV():yearV())}function monthV(){if(!PMo){const j=J(today());PMo=[j[0],j[1]]}const[y,m]=PMo,n=jml(y,m),f=isoJ(y,m,1),t=today(),off=wd(f),cj=J(t),maxDay=Math.max(1,...Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))));
 if(!SD||J(SD)[0]!=y||J(SD)[1]!=m)SD=cj[0]==y&&cj[1]==m?t:f;
 let cells='<span></span>'.repeat(off),tot=0,pl=0;
 for(let d=1;d<=n;d++){const dt=isoJ(y,m,d),dn=minOn(dt),pp=planOn(dt);tot+=dn;pl+=pp;cells+=`<button class="mc${dt==t?' td':''}${dt==SD?' sel':''}" data-a=sday data-d=${dt} style="--r:${Math.round(Math.min(1,dn/maxDay)*45)}%"><b>${fa(d)}</b><small>${dn?fh(dn):pp?'·':''}</small></button>`}
