@@ -1452,3 +1452,13 @@ nav .navgo{display:none!important}
  .home-focus-button{transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
  .home-focus-button:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 12%,transparent)!important}
 }
+
+/* Navigation is centered against the live application content bounds. */
+#app>nav{
+ position:fixed!important;
+ left:var(--planner-app-center,50vw)!important;
+ right:auto!important;
+ inset-inline:auto!important;
+ transform:translateX(-50%)!important;
+ margin-inline:0!important;
+}
