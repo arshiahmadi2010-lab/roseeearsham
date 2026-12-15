@@ -1462,3 +1462,15 @@ nav .navgo{display:none!important}
  transform:translateX(-50%)!important;
  margin-inline:0!important;
 }
+
+/* Multi-step statistics reset confirmation */
+.stats-reset-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(3,8,18,.72);backdrop-filter:blur(12px);animation:stats-reset-in .18s ease-out}
+.stats-reset-dialog{width:min(460px,100%);padding:26px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:24px;background:var(--surface);box-shadow:0 28px 90px rgba(0,0,0,.42);text-align:center;animation:stats-reset-pop .22s cubic-bezier(.2,.8,.2,1)}
+.stats-reset-icon{font-size:38px;margin-bottom:8px}.stats-reset-step{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-bottom:8px}
+.stats-reset-dialog h2{font-size:20px;line-height:1.55;margin:0 0 10px}.stats-reset-dialog p{font-size:13px;line-height:2;color:var(--muted);margin:0}
+.stats-reset-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-top:22px}
+.stats-reset-actions button{min-height:46px;white-space:normal;line-height:1.6}
+.stats-reset-actions .d{background:color-mix(in srgb,var(--danger,#ef6262) 16%,var(--surface));border-color:color-mix(in srgb,var(--danger,#ef6262) 45%,var(--line));color:var(--fg)}
+@keyframes stats-reset-in{from{opacity:0}to{opacity:1}}@keyframes stats-reset-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:440px){.stats-reset-dialog{padding:21px 17px}.stats-reset-actions{grid-template-columns:1fr}.stats-reset-actions button:first-child{order:2}}
+@media(prefers-reduced-motion:reduce){.stats-reset-backdrop,.stats-reset-dialog{animation:none}}
