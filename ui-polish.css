@@ -1388,3 +1388,58 @@ nav .navgo{width:54px;height:54px;min-height:54px;margin-top:-17px;border-radius
 @media (hover:none),(pointer:coarse){#mouse-aura{display:none}}
 @media(max-width:1099px){#mouse-aura{display:none}}
 @media(prefers-reduced-motion:reduce){.mouse-tilt,.mouse-ripple{animation:none!important;transition:none!important}}
+
+
+/* Precision layout pass: centered navigation, full-size clock, quieter primary action */
+nav{
+ left:50%!important;right:auto!important;inset-inline:auto!important;
+ bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+ transform:translateX(-50%)!important;
+ width:min(680px,calc(100vw - 28px))!important;max-width:680px!important;
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ padding:8px 12px!important;border-radius:22px!important;
+}
+nav>div{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-content:center;gap:5px;width:100%;direction:rtl}
+nav button{position:static!important;top:auto!important;transform:none!important;min-width:0!important;width:100%!important;min-height:54px!important;padding:7px 4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;border-radius:15px!important;font-size:10px!important;line-height:1.35}
+nav button svg{width:22px!important;height:22px!important;padding:0!important}
+nav .navgo{display:none!important}
+.home-today-clock-wrap{min-width:280px;min-height:300px;display:flex;align-items:center;justify-content:center}
+.home-today-clock-wrap .home-day-clock{width:100%!important;min-height:300px!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:8px!important}
+.home-today-clock-wrap .home-day-clock-dial{width:260px!important;height:260px!important;flex:none!important;aspect-ratio:1/1}
+.home-today-clock-wrap .home-day-clock-dial svg{width:100%;height:100%}
+.home-today-clock-wrap .home-day-clock-dial b{font-size:29px!important}
+.home-today-clock-wrap .home-day-clock-copy{align-items:center!important;text-align:center!important}
+.home-today-clock-wrap .home-day-clock-copy>span{font-size:12px!important}
+.home-today-clock-wrap .home-day-clock-copy strong{font-size:13px!important}
+.home-today-clock-wrap .home-day-clock-copy small{font-size:11px!important;max-width:260px}
+.home-focus-button{
+ width:auto!important;min-width:170px!important;min-height:44px!important;
+ align-self:flex-start!important;margin-top:16px!important;padding:10px 17px!important;
+ border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))!important;
+ border-radius:13px!important;background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important;
+ color:var(--fg)!important;box-shadow:none!important;font-weight:800!important;
+}
+.home-focus-button:hover{background:color-mix(in srgb,var(--accent) 17%,var(--surface))!important}
+.home-focus-button span{color:var(--accent)}
+.home-v4-tools-compact{display:none!important}
+@media(min-width:1100px){
+ nav{width:max-content!important;max-width:calc(100vw - 48px)!important;min-width:560px!important;padding:9px 14px!important}
+ nav>div{display:flex!important;gap:12px!important;width:auto!important}
+ nav button{min-width:92px!important;width:92px!important;min-height:58px!important;font-size:11px!important}
+ .home-today-overview-grid{grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr)!important;gap:28px!important}
+ .home-today-clock-wrap{min-width:320px;min-height:330px}
+ .home-today-clock-wrap .home-day-clock{min-height:320px!important}
+ .home-today-clock-wrap .home-day-clock-dial{width:280px!important;height:280px!important}
+}
+@media(max-width:600px){
+ nav{width:calc(100vw - 20px)!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;padding:6px!important}
+ nav>div{gap:2px!important}
+ nav button{min-height:49px!important;font-size:9px!important;border-radius:12px!important}
+ nav button svg{width:20px!important;height:20px!important}
+ .home-today-clock-wrap{min-width:0;min-height:210px}
+ .home-today-clock-wrap .home-day-clock{min-height:205px!important}
+ .home-today-clock-wrap .home-day-clock-dial{width:170px!important;height:170px!important}
+ .home-today-clock-wrap .home-day-clock-dial b{font-size:22px!important}
+ .home-focus-button{align-self:stretch!important;justify-content:center!important}
+}
+@media(prefers-reduced-motion:reduce){nav button,.home-focus-button{transition:none!important}}
