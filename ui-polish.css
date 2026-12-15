@@ -1443,3 +1443,12 @@ nav .navgo{display:none!important}
  .home-focus-button{align-self:stretch!important;justify-content:center!important}
 }
 @media(prefers-reduced-motion:reduce){nav button,.home-focus-button{transition:none!important}}
+
+@media (hover:hover) and (pointer:fine){
+ .mouse-click-feedback{animation:planner-mouse-tap .24s ease-out}
+ @keyframes planner-mouse-tap{0%{filter:brightness(1.16);transform:scale(.975)}100%{filter:none;transform:scale(1)}}
+ nav button{transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease}
+ nav button:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 5px 16px rgba(0,0,0,.12);transform:translateY(-2px)!important}
+ .home-focus-button{transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+ .home-focus-button:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 12%,transparent)!important}
+}
