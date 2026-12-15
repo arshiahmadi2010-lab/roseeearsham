@@ -430,3 +430,15 @@ main.anim .rg{animation:ringin 1.1s ease-out}
 @keyframes tehranQuoteIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:390px){.tehran-poster-copy{width:66%;padding:14px 10px;gap:7px}.tehran-poster-quote{font-size:12px;line-height:1.75}.tehran-poster-footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.tehran-poster-quote{animation:none}}
+.stats-cal{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.stats-cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.stats-cal-head strong{font-size:14px}
+.stats-cal-head .btn{min-width:38px;padding:7px 12px;font-size:20px;line-height:1}
+.stats-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.stats-cal-week{font-size:11px;color:var(--muted);padding:5px 0;font-weight:700}
+.stats-cal-empty{min-height:38px}
+.stats-cal-day{min-height:38px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.stats-cal-day:active{transform:scale(.96)}
+.stats-cal-day.selected{background:var(--accent);color:white;border-color:var(--accent);font-weight:800}
+.stats-cal-foot{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
+@media(max-width:360px){.stats-cal{padding:8px}.stats-cal-grid{gap:3px}.stats-cal-day,.stats-cal-empty{min-height:34px}}
