@@ -85,7 +85,7 @@ assert.match(actions,/reviewAdded/);
 assert.match(actions,/exportReport/);
 assert.match(core,/statsStartDate/);
 assert.match(core,/statsIncludesDate/);
-assert.match(views,/data-pref="statsStartDate"/);
+assert.doesNotMatch(views,/id="statsStartDate" type="date"/);
 assert.match(views,/شروع محاسبهٔ آمار/);
 assert.match(views,/function statsStartCalendar/);
 assert.match(views,/data-a="setStatsStartDate"/);
