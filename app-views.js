@@ -269,21 +269,6 @@ const hexA=(h,a)=>{h=String(h).trim();if(h[0]!='#')return h;if(h.length==4)h='#'
 const lum=h=>{h=String(h);if(h.length==4)h='#'+[...h.slice(1)].map(c=>c+c).join('');const n=parseInt(h.slice(1,7),16)||0;return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255};
 const onCol=h=>lum(h)>.62?'#101522':'#ffffff';
 
-/* ===== حلقهٔ ۲۴ ساعتهٔ روز ===== */
-function dayRing(date){const ps=dayParts(date);if(!ps.length)return'';
-const isT=date==today(),nm=nowMin(),cx=110,cy=110,R=86,W=17;
-const pt=(m,r)=>{const a=m/1440*2*Math.PI-Math.PI/2;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
-const arc=(s,e,r)=>{const[x1,y1]=pt(s,r),[x2,y2]=pt(e,r);return`M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${e-s>720?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`};
-let a='';const used=[];
-ps.forEach(p=>{const as=asg(date,p),dn=doneLog(date,p.id),at=`data-a=editp data-date=${date} data-pid=${p.id} style="cursor:pointer"`;
-if(as){if(!used.includes(as.c))used.push(as.c);a+=`<path d="${arc(p.s,p.e-1,R)}" fill=none stroke="${ccol(as.c)}" stroke-width=${W} opacity=${dn?1:.55} ${at} />`}
-else a+=`<path d="${arc(p.s,p.e-1,R)}" fill=none stroke="var(--muted)" stroke-width=${W-9} stroke-dasharray="2 4" opacity=.6 ${at} />`});
-const lbl=[0,6,12,18].map(h=>{const[x,y]=pt(h*60,R+W/2+9);return`<text x=${x.toFixed(1)} y=${(y+3).toFixed(1)} text-anchor=middle font-size=9 fill="var(--muted)">${fa(h)}</text>`}).join('');
-let hand='';if(isT){const[x1,y1]=pt(nm,R-W/2-4),[x2,y2]=pt(nm,R+W/2+4);hand=`<line x1=${x1.toFixed(1)} y1=${y1.toFixed(1)} x2=${x2.toFixed(1)} y2=${y2.toFixed(1)} stroke="var(--fg)" stroke-width=3 stroke-linecap=round /><circle cx=${x2.toFixed(1)} cy=${y2.toFixed(1)} r=3.5 fill="var(--fg)" />`}
-const cur=ps.find(p=>asg(date,p)&&nm>=p.s&&nm<p.e),nx=ps.find(p=>asg(date,p)&&p.s>nm);let l1,l2;
-if(isT){l1=ftime(nm);const q=cur||nx;l2=q?(cur?'اکنون: ':'بعدی: ')+cname(asg(date,q).c).slice(0,13):'پارتی نمانده'}else{const j=J(date);l1=fa(j[2])+' '+MONTHS[j[1]-1];l2=fa(ps.filter(p=>asg(date,p)).length)+' پارت چیده‌شده'}
-return`<div class=card><div class=row><h2 class=grow style=margin:0>شکل روز</h2><span class="muted sm">نمای ۲۴ ساعته · پررنگ = انجام‌شده</span></div><svg viewBox="0 0 220 220" style="display:block;width:100%;max-width:290px;margin:6px auto 0" role=img aria-label="نمای ۲۴ ساعتهٔ پارت‌ها"><circle cx=${cx} cy=${cy} r=${R} fill=none stroke="var(--surface2)" stroke-width=${W} />${a}${lbl}${hand}<text x=${cx} y=${cy+2} text-anchor=middle font-size=26 font-weight=700 fill="var(--fg)">${l1}</text><text x=${cx} y=${cy+20} text-anchor=middle font-size=10 fill="var(--muted)">${esc(l2)}</text></svg><div class=chips style="justify-content:center">${used.slice(0,5).map(c=>`<span class=cp style="--c:${ccol(c)}"><i class=dot style="--c:${ccol(c)}"></i>${esc(cname(c))}</span>`).join('')}</div></div>`}
-
 /* ===== پس‌زمینهٔ زندهٔ تم‌ها ===== */
 const FXM={spider:'web',batman:'fog',super:'bokeh',cyber:'rain',aurora:'aurora',galaxy:'stars',synth:'grid',ocean:'waves',emerald:'fireflies',crimson:'embers',violet:'bokeh',gold:'dust',arctic:'snow',matrix:'matrix',graphite:'fog'};
 const FX={on:false,k:'',ps:[],raf:0,last:0,sh:null,c:{ac:'#6cc4ae',a2:'#6cc4ae',fg:'#fff'}};
