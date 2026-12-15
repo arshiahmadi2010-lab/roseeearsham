@@ -120,3 +120,7 @@ assert.match(actions,/previewNaturalParts/);
 assert.match(actions,/applyNaturalParts/);
 assert.match(events,/defaultBreak/);
 assert.match(css,/natural-part-preview/);
+
+assert.match(core,/subjectText/);
+assert.match(actions,/g.courseId=found.id/);
+assert.match(actions,/S.ov\[day\+'\|'\+made.id\]/);
