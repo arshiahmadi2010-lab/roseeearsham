@@ -588,3 +588,24 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 .home-day-clock-copy strong{font-size:13px;font-weight:800}
 .home-day-clock-copy strong i{font-style:normal;color:var(--muted);padding:0 2px}
 .home-day-clock-copy small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+/* Larger correctly oriented day clock beside the compact next-task card */
+.home-day-focus-row{display:flex;align-items:stretch;gap:12px;min-width:0}
+.home-day-clock{width:142px;flex:0 0 142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 0;min-width:0}
+.home-day-clock-dial{position:relative;width:132px;height:132px;flex:none;display:grid;place-items:center;color:var(--muted)}
+.home-day-clock-dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.home-day-clock-dial b{position:relative;z-index:1;font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--text);direction:ltr}
+.home-day-clock-copy{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center;width:100%}
+.home-day-clock-copy>span{font-size:10px;color:var(--muted)}
+.home-day-clock-copy strong{font-size:11px;font-weight:850;white-space:nowrap}
+.home-day-clock-copy strong i{font-style:normal;color:var(--muted);padding:0 2px}
+.home-day-clock-copy small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.home-day-focus-row>.home-focus-card{flex:1;min-width:0;padding:14px;display:flex;flex-direction:column;justify-content:center}
+.home-day-focus-row .home-focus-name{font-size:clamp(17px,2.4vw,23px);margin-top:8px;line-height:1.35}
+.home-day-focus-row .home-focus-detail{font-size:11px}
+.home-day-focus-row .home-focus-foot{margin-top:10px;font-size:10px}
+.home-day-focus-row .home-focus-button{min-height:40px;margin-top:10px;font-size:12px;border-radius:12px}
+.home-day-focus-row .home-focus-empty h2{font-size:16px}
+@media(max-width:520px){.home-day-focus-row{gap:8px}.home-day-clock{width:116px;flex-basis:116px}.home-day-clock-dial{width:112px;height:112px}.home-day-focus-row>.home-focus-card{padding:11px;border-radius:18px}.home-day-focus-row .home-focus-top{align-items:flex-start;flex-direction:column;gap:3px}.home-day-focus-row .home-focus-name{font-size:18px;margin-top:6px}.home-day-focus-row .home-focus-foot{margin-top:8px}.home-day-focus-row .home-focus-button{min-height:38px;margin-top:8px}}
+@media(max-width:370px){.home-day-clock{width:102px;flex-basis:102px}.home-day-clock-dial{width:100px;height:100px}.home-day-focus-row{gap:6px}.home-day-focus-row>.home-focus-card{padding:9px}.home-day-focus-row .home-focus-name{font-size:16px}.home-day-focus-row .home-focus-button{font-size:11px}}
