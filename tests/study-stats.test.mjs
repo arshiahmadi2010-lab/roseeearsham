@@ -145,3 +145,10 @@ assert.match(views,/function homeDayClock/);
 assert.match(views,/homeDayClock\(parts,assigned,now,completed\)/);
 assert.match(views,/home-day-clock-dial/);
 assert.match(css,/home-day-clock/);
+
+assert.match(views,/home-day-focus-row/);
+assert.match(views,/viewBox="0 0 112 112"/);
+assert.match(views,/x="56" y="9">۱۲/);
+assert.match(views,/x="103" y="59">۳/);
+assert.match(css,/home-day-focus-row/);
+assert.match(css,/width:132px/);
