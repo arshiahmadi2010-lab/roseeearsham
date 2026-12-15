@@ -178,7 +178,22 @@ const clockText=n=>{n=Math.max(0,Math.floor(n));return [~~(n/3600),~~(n%3600/60)
 const timerCourse=()=>{const t=S.activeTimer,p=t&&findPart(t.part,t.date),a=t&&p&&asg(t.date,p);return a?cname(a.c):'مطالعه آزاد'};
 const noParts=()=>!Object.values(S.dayPlans||{}).some(a=>Array.isArray(a)&&a.length);
 const purgeCourse=id=>{Object.keys(S.tpl).forEach(k=>{if(S.tpl[k].c==id)delete S.tpl[k]});Object.keys(S.ov).forEach(k=>{if(S.ov[k]&&S.ov[k].c==id)S.ov[k]=0})};
-const purgeParts=date=>{(S.dayPlans?.[date]||[]).forEach(p=>{delete S.ov[date+'|'+p.id]})};
+const purgeParts=date=>{
+ const removed=new Set((S.dayPlans?.[date]||[]).map(p=>p.id));
+ if(!removed.size)return;
+ Object.keys(S.ov||{}).forEach(k=>{if(k.startsWith(date+'|')&&removed.has(k.slice(date.length+1)))delete S.ov[k]});
+ const removedLogs=S.logs.filter(l=>l.date===date&&l.part&&removed.has(l.part));
+ const logIds=new Set(removedLogs.map(l=>l.id));
+ S.logs=S.logs.filter(l=>!(l.date===date&&l.part&&removed.has(l.part)));
+ S.timeEntries=S.timeEntries.filter(x=>!(x.date===date&&removed.has(x.part)));
+ S.studyRecords=S.studyRecords.filter(x=>!x.logId||!logIds.has(x.logId));
+ S.backlog=(S.backlog||[]).filter(x=>!(x.date===date&&removed.has(x.partId)));
+ if(S.analytics){
+  if(Array.isArray(S.analytics.plans?.[date]))S.analytics.plans[date]=S.analytics.plans[date].filter(p=>!removed.has(p.id));
+  if(Array.isArray(S.analytics.audit))S.analytics.audit=S.analytics.audit.filter(e=>!(e.date===date&&removed.has(e.partId)));
+  if(Array.isArray(S.analytics.emergencies))S.analytics.emergencies=S.analytics.emergencies.map(e=>({...e,parts:(e.parts||[]).filter(p=>!(p.date===date&&removed.has(p.partId)))}));
+ }
+};
 function fillParts(){const ps=ensureDayPlan(SPD);if(!ps.length)S.dayPlans[SPD]=[['پارت ۱',480,600],['پارت ۲',630,750],['پارت ۳',960,1080]].map(([name,s,e])=>({id:uid(),name,s,e}))}
 function parseNaturalPartTemplate(raw,defaultPart=90,defaultBreak=15){
  const digits=String(raw||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
