@@ -160,6 +160,12 @@ assert.match(events,/initLocalLibrary\(\)/);
 assert.match(css,/local-library-file/);
 
 assert.match(core,/function parseNaturalPartTemplate/);
+assert.match(core,/const purgeParts=date=>/);
+assert.match(core,/S\.timeEntries=S\.timeEntries\.filter\(x=>!\(x\.date===date&&removed\.has\(x\.part\)\)\)/);
+assert.match(core,/S\.logs=S\.logs\.filter\(l=>!/);
+assert.match(core,/S\.analytics\.plans\[date\]=S\.analytics\.plans\[date\]\.filter/);
+assert.match(core,/S\.analytics\.audit=S\.analytics\.audit\.filter/);
+assert.match(core,/S\.backlog=\(S\.backlog\|\|\[\]\)\.filter/);
 assert.match(core,/defaultBreak/);
 assert.match(views,/function naturalPartBuilder/);
 assert.match(views,/ساخت پارت با متن فارسی/);
@@ -195,7 +201,7 @@ assert.match(css,/poster-preview-standard/);
 
 assert.match(sw,/planner-pwa-v124/);
 assert.match(sw,/cache:'reload'/);
-assert.ok(pwa.includes("VERSION='1.0.26'"));
+assert.ok(pwa.includes("VERSION='1.0.27'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -203,7 +209,7 @@ assert.match(css,/planner-update-card/);
 assert.match(css,/planner-update-dialog/);
 
 assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
-assert.match(views,/v1\\.0\\.26/);
+assert.match(views,/v1\\.0\\.27/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
 
@@ -211,4 +217,4 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(app,/data-ptheme=\"liquid\"/);
 assert.match(ui,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v126/);
+assert.match(sw,/planner-pwa-v127/);
