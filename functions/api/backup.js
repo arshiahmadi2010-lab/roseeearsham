@@ -109,6 +109,7 @@ export async function onRequest({ request, env }) {
     } catch { return reply({ error: "Invalid JSON" }, 400); }
 
     const { id, iv, data, ts } = body || {};
+    if (typeof data === "string" && data.length > 1_800_000) return reply({ error: "Backup too large" }, 413);
     const validIv = typeof iv === "string" && /^[A-Za-z0-9+/]{16}$/.test(iv);
     const validData = typeof data === "string" && data.length >= 24 && data.length <= 1_800_000 &&
       data.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(data);
