@@ -50,7 +50,15 @@ document.addEventListener('touchend',e=>{if(!TS||M||V!='plan'||PS!='w')return;co
 let SW=null;
 document.addEventListener('touchstart',e=>{const r=e.target.closest('.tr[data-has]');SW=r&&!e.target.closest('.gr,button,select,input')?{r,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!SW||M)return;const s=SW;SW=null;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)>90&&Math.abs(dy)<40){D={date:s.r.dataset.date,pid:s.r.dataset.pid};dx>0?A.ptick():A.editp()}},{passive:true});
-setInterval(()=>{if(V=='home'&&!M&&!TSCREEN&&!document.hidden)render()},60000);
+let homeClockDate=today();
+setInterval(()=>{
+ if(document.hidden||V!=='home'||M||TSCREEN)return;
+ const date=today();
+ if(date!==homeClockDate){homeClockDate=date;render();return}
+ const minute=nowMin(),time=document.getElementById('homeClockTime'),marker=document.getElementById('homeClockMarker');
+ if(time)time.textContent=ftime(minute);
+ if(marker){const half=minute<720?0:1,part=minute-half*720,r=half?43:54,a=Math.max(0,Math.min(719,part))/720*Math.PI*2-Math.PI/2;marker.setAttribute('cx',(70+r*Math.cos(a)).toFixed(2));marker.setAttribute('cy',(70+r*Math.sin(a)).toFixed(2))}
+},1000);
 setInterval(()=>{if(!document.hidden){timerUpdate();deskTick()}},250);
 let DT=null;
 document.addEventListener('touchstart',e=>{DT=DESK&&!e.target.closest('button')?e.touches[0].clientX:null},{passive:true});
