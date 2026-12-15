@@ -100,56 +100,83 @@ function homeV(){
  const focus=active||current?.p||next?.p||firstPending?.p||null;
  const assignment=focus?asg(t,focus):null;
  const live=!!(S.activeTimer&&S.activeTimer.date===t);
- const greeting=new Date().getHours()<12?'صبح بخیر':new Date().getHours()<17?'ظهر بخیر':'عصر بخیر';
+ const greeting=new Date().getHours()<12?'صبح بخیر':new Date().getHours()<17?'روز بخیر':'عصر بخیر';
  const remaining=Math.max(0,assigned.length-completed);
+ const progressText=target?fa(pct)+'٪ از هدف زمانی امروز':'هدف زمانی تنظیم نشده';
+ const focusLabel=live?'جلسهٔ در حال اجرا':current?.p?.id===focus?.id?'زمان مطالعه رسیده':'قدم بعدی';
  let focusHtml='';
  if(focus&&assignment){
-  const label=live?'جلسهٔ در حال اجرا':current?.p?.id===focus.id?'زمان این پارت رسیده':'قدم بعدی';
-  const status=live?'برای ادامهٔ جلسه وارد تایمر شو':current?.p?.id===focus.id?'این پارت در بازهٔ فعلی قرار دارد': 'وقتی آماده‌ای، مطالعه را شروع کن';
-  focusHtml=`<section class="home-focus-card" data-dashboard-widget="focus">
-   <div class="home-focus-top"><span class="home-eyebrow">${label}</span><span class="home-focus-time">${ftime(focus.s)} تا ${ftime(focus.e)}</span></div>
+  const status=live?'جلسه‌ات در حال اجراست؛ با تمرکز ادامه بده.':current?.p?.id===focus.id?'این پارت در بازهٔ فعلی قرار دارد.':'برای شروع پارت بعدی آماده شو.';
+  focusHtml=`<section class="home-focus-card home-focus-premium" data-dashboard-widget="focus">
+   <div class="home-focus-top"><span class="home-focus-status"><i></i>${focusLabel}</span><span class="home-focus-time">${ftime(focus.s)} – ${ftime(focus.e)}</span></div>
+   <div class="home-focus-overline">درس پیشنهادی</div>
    <div class="home-focus-name">${esc(cname(assignment.c))}</div>
    <div class="home-focus-detail">${esc(focus.name||'پارت مطالعه')}${assignment.tp&&T_(assignment.c,assignment.tp)?' · '+esc(T_(assignment.c,assignment.tp).name):''}</div>
-   <div class="home-focus-foot"><span>${status}</span><span>${fmin(focus.e-focus.s)}</span></div>
+   <div class="home-focus-divider"></div>
+   <div class="home-focus-foot"><span>${status}</span><b>${fmin(focus.e-focus.s)}</b></div>
    <button class="btn p home-focus-button" data-a="quickStart">${live?'ادامهٔ مطالعه':'شروع این پارت'} <span aria-hidden="true">←</span></button>
   </section>`;
  }else{
-  focusHtml=`<section class="home-focus-card home-focus-empty" data-dashboard-widget="focus">
-   <div class="home-eyebrow">قدم بعدی</div>
-   <h2>${assigned.length?'همهٔ پارت‌های امروز تمام شده‌اند':'برای امروز برنامه‌ای چیده نشده'}</h2>
-   <p>${assigned.length?'اگر هنوز انرژی داری، می‌توانی یک جلسهٔ مطالعهٔ آزاد شروع کنی.':'برنامهٔ هفتگی‌ات را باز کن و پارت‌های امروز را بچین.'}</p>
-   <button class="btn p home-focus-button" data-a="${assigned.length?'freeStudyOpen':'go'}" ${assigned.length?'':'data-v=plan'}>${assigned.length?'شروع مطالعهٔ آزاد':'رفتن به برنامه'} <span aria-hidden="true">←</span></button>
+  focusHtml=`<section class="home-focus-card home-focus-premium home-focus-empty" data-dashboard-widget="focus">
+   <div class="home-focus-status"><i></i>قدم بعدی</div>
+   <div class="home-focus-overline">برای ادامهٔ مسیر</div>
+   <h2>${assigned.length?'امروزت را عالی پیش بردی':'یک برنامهٔ خوب، شروع یک روز خوب است'}</h2>
+   <p>${assigned.length?'پارت‌های برنامه‌ریزی‌شدهٔ امروز را به پایان رسانده‌ای. اگر خواستی می‌توانی مطالعهٔ آزاد داشته باشی.':'برای امروز پارت درسی ثبت نشده؛ از برنامهٔ هفتگی شروع کن و روزت را بچین.'}</p>
+   <button class="btn p home-focus-button" data-a="${assigned.length?'freeStudyOpen':'go'}" ${assigned.length?'':'data-v="plan"'}>${assigned.length?'شروع مطالعهٔ آزاد':'ساخت برنامهٔ امروز'} <span aria-hidden="true">←</span></button>
   </section>`;
  }
- const progressText=target?fa(pct)+'٪ از زمان برنامه': 'هنوز هدف زمانی ثبت نشده';
- const planText=assigned.length?fa(completed)+' از '+fa(assigned.length)+' پارت انجام‌شده':'بدون پارتِ درسی';
- let h=`<div class="home-page home-dashboard">
-  <header class="home-welcome">
-   <div><div class="home-eyebrow">${greeting}</div><h1>امروزت رو بساز.</h1><p>${DAYS[dw]}، ${fa(jd)} ${MONTHS[jm-1]} ${fa(jy)}</p></div>
-   <div class="home-date-mark"><span>${fa(jd)}</span><small>${MONTHS[jm-1]}</small></div>
+ const agenda=parts.length?parts.slice(0,4).map(p=>{
+  const a=asg(t,p),done=doneLog(t,p.id),isNow=now>=p.s&&now<p.e,course=a?cname(a.c):'پارت خالی';
+  return `<button class="home-agenda-item ${done?'is-done':''} ${isNow?'is-current':''}" data-a="editp" data-date="${t}" data-pid="${p.id}">
+   <span class="home-agenda-time">${ftime(p.s)}</span><span class="home-agenda-marker"></span>
+   <span class="home-agenda-copy"><b>${esc(course)}</b><small>${esc(p.name)} · ${fmin(p.e-p.s)}</small></span>
+   <span class="home-agenda-state">${done?'✓':isNow?'اکنون':a?'':'خالی'}</span>
+  </button>`;
+ }).join(''):'<div class="home-agenda-empty">هنوز پارت زمانی برای امروز تعریف نشده است.</div>';
+ let h=`<div class="home-page home-dashboard home-dashboard-v4">
+  <header class="home-welcome home-welcome-v4">
+   <div class="home-welcome-copy"><span class="home-welcome-kicker">${greeting}، خوش اومدی</span><h1>امروز، فرصت تازه‌ایه.</h1><p>${DAYS[dw]}، ${fa(jd)} ${MONTHS[jm-1]} ${fa(jy)}</p></div>
+   <div class="home-date-mark home-date-mark-v4"><span>${fa(jd)}</span><small>${MONTHS[jm-1]}</small><i></i></div>
   </header>
-  <div class="home-day-focus-row">${homeDayClock(parts,assigned,now,completed)}${focusHtml}</div>
-  <section class="home-progress-card" data-dashboard-widget="progress">
-   <div class="home-progress-head"><div><div class="home-eyebrow">پیشرفت امروز</div><b>${progressText}</b></div><strong>${target?fa(pct)+'٪':'—'}</strong></div>
-   <div class="home-progress-track"><i style="width:${pct}%"></i></div>
-   <div class="home-progress-foot"><span>${fmin(actual)} مطالعه‌شده</span><span>${target?fmin(Math.max(0,target-actual))+' باقی‌مانده':'هدف زمانی تنظیم نشده'}</span></div>
-  </section>
-  <section class="home-summary-grid" data-dashboard-widget="summary">
-   <div class="home-summary-item"><span class="home-summary-icon">◷</span><b>${fmin(actual)}</b><small>زمان مطالعه</small></div>
-   <div class="home-summary-item"><span class="home-summary-icon">✓</span><b>${fa(completed)} / ${fa(assigned.length)}</b><small>پارت‌های انجام‌شده</small></div>
-   <div class="home-summary-item"><span class="home-summary-icon">↗</span><b>${fa(streak())}</b><small>روز استمرار</small></div>
-  </section>
-  <section class="home-shortcuts" data-dashboard-widget="shortcuts">
-   <div class="home-section-head"><div><div class="home-eyebrow">دسترسی سریع</div><h2>از اینجا ادامه بده</h2></div></div>
-   <div class="home-shortcut-grid">
-    <button class="home-shortcut primary" data-a="quickStart"><span>▶</span><b>${live?'ادامهٔ تایمر':'شروع مطالعه'}</b></button>
-    <button class="home-shortcut" data-a="freeStudyOpen"><span>＋</span><b>مطالعهٔ آزاد</b></button>
-    <button class="home-shortcut" data-a="go" data-v="plan"><span>▦</span><b>برنامهٔ هفتگی</b></button><button class="home-shortcut" data-a="go" data-v="record"><span>✎</span><b>ثبت جلسه و تست</b></button><button class="home-shortcut" data-a="go" data-v="exams"><span>▤</span><b>ثبت و تحلیل آزمون</b></button>
-    <button class="home-shortcut" data-a="deskOpen"><span>◫</span><b>حالت رومیزی</b></button>
+  <section class="home-today-overview" aria-label="خلاصهٔ امروز">
+   <div class="home-today-overview-head"><div><span class="home-v4-kicker">نمای کلی روز</span><b>قدم‌به‌قدم جلو برو</b></div><span class="home-plan-count">${fa(completed)} از ${fa(assigned.length)} پارت</span></div>
+   <div class="home-today-overview-grid">
+    <div class="home-today-clock-wrap">${homeDayClock(parts,assigned,now,completed)}</div>
+    ${focusHtml}
+   </div>
+   <div class="home-progress-v4" data-dashboard-widget="progress">
+    <div class="home-progress-v4-head"><div><b>پیشرفت مطالعه</b><span>${progressText}</span></div><strong>${target?fa(pct)+'٪':'—'}</strong></div>
+    <div class="home-progress-track"><i style="width:${pct}%"></i></div>
+    <div class="home-progress-v4-foot"><span>مطالعه‌شده <b>${fmin(actual)}</b></span><span>${target?'باقی‌مانده <b>'+fmin(Math.max(0,target-actual))+'</b>':'با ثبت هدف روزانه، پیشرفتت را دنبال کن'}</span></div>
    </div>
   </section>
-  <section class="home-setup-card"><div><b>مرکز برنامه‌ریزی و ابزارهای پیشرفته</b><p>استراتژی، مرور، منابع، تحلیل مباحث، سناریوهای برنامه و صف جبران را از یک‌جا مدیریت کن.</p></div><button class="btn p" data-a="go" data-v="strategy">ورود به مرکز ابزارها</button></section>
-  ${!S.courses.length?`<section class="home-setup-card"><div><b>برای شروع، درس‌هایت را اضافه کن</b><p>درس‌ها و مبحث‌ها را یک‌بار تعریف کن تا بتوانی برنامه‌ریزی‌شان کنی.</p></div><button class="btn p" data-a="go" data-v="courses">افزودن درس‌ها</button></section>`:''}
+  <section class="home-v4-stats" data-dashboard-widget="summary">
+   <article class="home-v4-stat"><span class="home-v4-stat-icon">◷</span><div><b>${fmin(actual)}</b><small>زمان مطالعهٔ امروز</small></div></article>
+   <article class="home-v4-stat"><span class="home-v4-stat-icon">✓</span><div><b>${fa(completed)} / ${fa(assigned.length)}</b><small>پارت تکمیل‌شده</small></div></article>
+   <article class="home-v4-stat"><span class="home-v4-stat-icon">↗</span><div><b>${fa(streak())} روز</b><small>استمرار مطالعه</small></div></article>
+  </section>
+  <div class="home-v4-content-grid">
+   <section class="home-v4-panel home-agenda-panel">
+    <div class="home-v4-panel-head"><div><span class="home-v4-kicker">برنامهٔ امروز</span><h2>مسیر امروزت</h2><p>${remaining?fa(remaining)+' پارت باقی‌مانده':'برنامهٔ امروزت'}</p></div><button class="home-v4-text-link" data-a="go" data-v="plan">مشاهدهٔ برنامه <span>←</span></button></div>
+    <div class="home-agenda-list">${agenda}</div>
+    ${parts.length>4?'<button class="home-agenda-more" data-a="go" data-v="plan">مشاهدهٔ همهٔ پارت‌ها</button>':''}
+   </section>
+   <section class="home-v4-panel home-actions-panel" data-dashboard-widget="shortcuts">
+    <div class="home-v4-panel-head"><div><span class="home-v4-kicker">میان‌برها</span><h2>دسترسی سریع</h2><p>کارهای پرکاربردت، یک‌جا</p></div></div>
+    <div class="home-v4-actions">
+     <button class="home-v4-action home-v4-action-primary" data-a="quickStart"><span>▶</span><b>${live?'ادامهٔ تایمر':'شروع مطالعه'}</b><small>رفتن به جلسهٔ مطالعه</small></button>
+     <button class="home-v4-action" data-a="freeStudyOpen"><span>＋</span><b>مطالعهٔ آزاد</b><small>شروع خارج از برنامه</small></button>
+     <button class="home-v4-action" data-a="go" data-v="record"><span>✎</span><b>ثبت مطالعه و تست</b><small>ثبت فعالیت روزانه</small></button>
+     <button class="home-v4-action" data-a="go" data-v="exams"><span>▤</span><b>آزمون‌ها</b><small>ثبت و تحلیل آزمون</small></button>
+     <button class="home-v4-action" data-a="deskOpen"><span>◫</span><b>حالت رومیزی</b><small>نمای متمرکز مطالعه</small></button>
+    </div>
+   </section>
+  </div>
+  <section class="home-v4-tools">
+   <div class="home-v4-tools-copy"><span class="home-v4-kicker">فضای مدیریت</span><b>ابزارهای برنامه‌ریزی و تحلیل</b><p>استراتژی، مرور، منابع، تحلیل مباحث و سناریوهای برنامه را از یک مرکز مدیریت کن.</p></div>
+   <button class="btn p" data-a="go" data-v="strategy">ورود به مرکز ابزارها <span>←</span></button>
+  </section>
+  ${!S.courses.length?`<section class="home-v4-tools home-v4-onboarding"><div class="home-v4-tools-copy"><span class="home-v4-kicker">شروع کار</span><b>اولین درس‌هایت را اضافه کن</b><p>درس‌ها و مبحث‌ها را تعریف کن تا برنامه‌ریزی و ثبت مطالعه را شروع کنی.</p></div><button class="btn p" data-a="go" data-v="courses">افزودن درس‌ها</button></section>`:''}
  </div>`;
  return h;
 }
