@@ -49,6 +49,7 @@ try{
   await page.goto(origin+'/#options');
   await page.locator('[data-home-widget="focus"]').waitFor({state:'attached'});
   assert.equal(await page.locator('[data-home-widget="focus"]').count(),1,'dashboard preferences should render');
+  await page.locator('[data-settings-section="planning"] > summary').click();
   const dayA=await page.locator('#partDate').inputValue();
   const [dy,dm,dd]=dayA.split('-').map(Number);
   const dayB=new Date(Date.UTC(dy,dm-1,dd+1)).toISOString().slice(0,10);
