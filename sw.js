@@ -1,5 +1,5 @@
 // Update release: 2026-12-15-premium-visual-system-v3
-const CACHE='planner-pwa-v124';;
+const CACHE='planner-pwa-v126';;
 const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg','/app.css','/app-core.js','/academic-views.js','/planner-tools.js','/app-views.js','/app-actions.js','/app-events.js','/pwa-update.js','/ui-polish.css','/desktop-interactions.js','/tehran-animated.svg'];
 async function precacheCore(){
  const cache=await caches.open(CACHE);
