@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss] = await Promise.all([
+const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa] = await Promise.all([
  read('index.html'), read('app-core.js'), read('academic-views.js'), read('planner-tools.js'),
- read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css')
+ read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js')
 ]);
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
-for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
+for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw,pwa})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
 assert.match(sw,/planner-pwa-v\d{3,}/);
 assert.match(sw,/academic-views\.js/);
