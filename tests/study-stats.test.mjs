@@ -8,7 +8,7 @@ const [html, core, academicViews, plannerTools, views, actions, events, sw, css]
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"/);
-assert.match(sw,/planner-pwa-v103/);
+assert.match(sw,/planner-pwa-v105/);
 assert.match(sw,/academic-views\.js/);
 assert.match(core,/classLinksText/);
 assert.match(core,/DEFAULT_CLASS_LINKS/);
@@ -120,7 +120,7 @@ assert.match(academicViews,/openLocalLibraryFile/);
 assert.match(actions,/chooseLocalLibrary/);
 assert.match(actions,/refreshLocalLibrary/);
 assert.match(events,/initLocalLibrary\(\)/);
-assert.match(sw,/planner-pwa-v103/);
+assert.match(sw,/planner-pwa-v105/);
 assert.match(css,/local-library-file/);
 
 assert.match(core,/function parseNaturalPartTemplate/);
@@ -147,8 +147,10 @@ assert.match(views,/home-day-clock-dial/);
 assert.match(css,/home-day-clock/);
 
 assert.match(views,/home-day-focus-row/);
-assert.match(views,/viewBox="0 0 112 112"/);
-assert.match(views,/x="56" y="9">۱۲/);
-assert.match(views,/x="103" y="59">۳/);
+assert.match(views,/viewBox="0 0 140 140"/);
+assert.match(views,/x="70" y="12">۱۲/);
+assert.match(views,/x="128" y="74">۳/);
 assert.match(css,/home-day-focus-row/);
-assert.match(css,/width:132px/);
+assert.match(css,/width:190px/);
+assert.match(views,/two-ring|دوحلقه‌ای/);
+assert.match(views,/cursor<720\?0:1/);
