@@ -157,6 +157,6 @@ assert.match(css,/home-day-clock-dial b\{font-size:28px/);
 assert.match(views,/two-ring|دوحلقه‌ای/);
 assert.match(views,/cursor<720\?0:1/);
 assert.doesNotMatch(views,/function dayRing/);
-assert.doesNotMatch(core,/dayRing\\(CD\\)/);
+assert.doesNotMatch(core,/dayRing\(CD\)/);
 assert.match(views,/class=\"stats-page\"/);
 assert.match(core,/class=\"courses-page\"/);
