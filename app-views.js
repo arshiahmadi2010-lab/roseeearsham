@@ -442,6 +442,39 @@ async function makeWeekPlan(printOnly=false){
  pFooter(x,W,H,T);
  showImage(c,'week-plan-'+ws+'.png',false,printOnly,()=>makeWeekPlan(true));POSTER_PRINT_MODE=false;
 }
+
+async function makeRangePlan(from,to,printOnly=false){
+ if(!isISODate(from)||!isISODate(to)||from>to)return toast('بازهٔ تاریخ معتبر نیست.');
+ const count=diff(to,from)+1;if(count>31)return toast('برای خوانایی پوستر، بازه را حداکثر تا ۳۱ روز انتخاب کن.');
+ await fontsReady();POSTER_PRINT_MODE=!!printOnly;
+ const W=1080,days=Array.from({length:count},(_,i)=>{const d=addD(from,i),parts=dayParts(d).slice().sort((a,b)=>a.s-b.s).map((p,j)=>({p,q:asg(d,p),i:j+1})).filter(z=>z.q);return{d,parts,total:parts.reduce((n,z)=>n+z.p.e-z.p.s,0)}});
+ const cardH=d=>112+Math.max(1,d.parts.length)*92;
+ const H=Math.max(1120,360+days.reduce((n,d)=>n+cardH(d)+18,0)+120);
+ const [c,x]=cvs(W,H),T=THC();paintBg(x,W,H,T);
+ pHeader(x,'برنامهٔ بازهٔ دلخواه',fj(from,1)+' تا '+fj(to,1),W,T);
+ let y=320,rangeTotal=0,partCount=0;
+ days.forEach(day=>{
+  const h=cardH(day);pCard(x,64,y,W-128,h,T,.085);
+  tx(x,DAYS[wd(day.d)],W-108,y+43,{s:29,w:800,c:T.fg});
+  tx(x,fj(day.d,1),120,y+43,{s:21,w:600,c:T.mu,a:'left',m:260});
+  tx(x,day.parts.length?fa(day.parts.length)+' پارت':'بدون پارت',W-108,y+78,{s:18,w:500,c:T.mu});
+  tx(x,'مجموع '+fmin(day.total),120,y+78,{s:18,w:600,c:T.mu,a:'left',m:260});
+  if(!day.parts.length){tx(x,'برای این روز برنامه‌ای ثبت نشده است.',W/2,y+139,{s:21,w:500,c:T.mu,a:'center'});}
+  else day.parts.forEach((z,j)=>{
+   const yy=y+112+j*92,tp=T_(z.q.c,z.q.tp),lesson=tp&&tp.name?tp.name:'';
+   rr(x,86,yy-28,W-172,76,13);x.fillStyle=hexA(T.fg,.045);x.fill();
+   tx(x,fa(z.i),W-112,yy+1,{s:23,w:800,c:T.ac});
+   tx(x,cname(z.q.c)+(lesson?' · '+lesson:''),W-165,yy+1,{s:23,w:700,c:T.fg,m:W-370});
+   tx(x,ftime(z.p.s)+' تا '+ftime(z.p.e),135,yy+1,{s:20,w:650,c:T.mu,a:'left',m:210});
+   tx(x,fmin(z.p.e-z.p.s),135,yy+30,{s:16,w:500,c:T.mu,a:'left'});
+  });
+  rangeTotal+=day.total;partCount+=day.parts.length;y+=h+18;
+ });
+ pFooter(x,W,H,T);
+ const renderPrint=()=>makeRangePlan(from,to,true);
+ showImage(c,'plan-range-'+from+'-'+to+'.png',false,printOnly,renderPrint);
+ POSTER_PRINT_MODE=false;
+}
 function pSquareMetrics(x,items,y,T){
  const gap=14,w=(1080-144-gap*2)/3;
  items.forEach((q,i)=>{const a=72+i*(w+gap);pCard(x,a,y,w,126,T,.075);tx(x,q.v,a+w/2,y+52,{s:43,w:800,c:T.fg,a:'center',m:w-20});tx(x,q.l,a+w/2,y+91,{s:20,w:600,c:T.mu,a:'center',m:w-18})});
