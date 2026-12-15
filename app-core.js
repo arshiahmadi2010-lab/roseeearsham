@@ -82,9 +82,64 @@ let S=loadInitialState();
 let pt,SY='local',ref=null,pushing=false,pend=false;
 const SYT={local:'ذخیره روی همین دستگاه',ok:'ذخیره‌شده روی حساب',err:'همگام‌سازی با حساب ممکن نشد'};
 function syncState(s){SY=s;const e=$('#sync');if(e)e.textContent=SYT[s]}
-function save(initial=false){if(SAVE_BLOCKED){console.warn('Planner save paused to protect unreadable stored data.');return}if(typeof analyticsEnsureDay==='function')analyticsEnsureDay(today());if(!initial)S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));STORAGE_ERR=false}catch(e){STORAGE_ERR=true;console.warn('Local planner save failed:',e)}try{const o=JSON.parse(localStorage.getItem('planner-v1-autobk')||'null');if(S.courses.length&&(!o||Date.now()-o.ts>3*864e5))localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}))}catch(e){console.warn('Local auto-backup failed:',e)}if(!initial){clearTimeout(pt);pt=setTimeout(push,1500)}}
+function save(initial=false){
+ if(SAVE_BLOCKED){console.warn('Planner save paused to protect unreadable stored data.');return}
+ if(typeof analyticsEnsureDay==='function')analyticsEnsureDay(today());
+ if(!initial)S.ts=Date.now();
+ let serialized='',localSaved=false;
+ try{
+  serialized=JSON.stringify(S);
+  localStorage.setItem(KEY,serialized);
+  STORAGE_ERR=false;localSaved=true;
+ }catch(e){STORAGE_ERR=true;console.warn('Local planner save failed:',e)}
+ if(localSaved){
+  const hasData=!!(S.courses?.length||S.logs?.length||S.studyRecords?.length||S.exams?.length||Object.keys(S.dayPlans||{}).length);
+  if(hasData)saveLocalSnapshot(serialized,'auto').catch(e=>console.warn('IndexedDB safety snapshot failed:',e));
+ }
+ try{
+  const o=JSON.parse(localStorage.getItem('planner-v1-autobk')||'null');
+  if(S.courses.length&&(!o||Date.now()-o.ts>3*864e5))localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}));
+ }catch(e){console.warn('Legacy local auto-backup failed:',e)}
+ if(!initial){clearTimeout(pt);pt=setTimeout(push,1500)}
+}
 let TIMER_BG_URL='',TIMER_BG_DB=null,TIMER_DRAFT=null;
-function bgDB(){return new Promise((resolve,reject)=>{if(TIMER_BG_DB)return resolve(TIMER_BG_DB);if(!('indexedDB'in window))return reject(Error('IndexedDB در این مرورگر در دسترس نیست.'));const q=indexedDB.open('study-planner-assets',2);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('images'))q.result.createObjectStore('images');if(!q.result.objectStoreNames.contains('handles'))q.result.createObjectStore('handles')};q.onsuccess=()=>{TIMER_BG_DB=q.result;resolve(TIMER_BG_DB)};q.onerror=()=>reject(q.error||Error('خطا در باز کردن فضای تصویر'))})}
+function bgDB(){return new Promise((resolve,reject)=>{if(TIMER_BG_DB)return resolve(TIMER_BG_DB);if(!('indexedDB'in window))return reject(Error('IndexedDB در این مرورگر در دسترس نیست.'));const q=indexedDB.open('study-planner-assets',3);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('images'))q.result.createObjectStore('images');if(!q.result.objectStoreNames.contains('handles'))q.result.createObjectStore('handles');if(!q.result.objectStoreNames.contains('snapshots'))q.result.createObjectStore('snapshots',{keyPath:'id'})};q.onsuccess=()=>{TIMER_BG_DB=q.result;resolve(TIMER_BG_DB)};q.onerror=()=>reject(q.error||Error('خطا در باز کردن فضای محلی پلنر'));q.onblocked=()=>reject(Error('فضای محلی پلنر در برگهٔ دیگری باز است؛ آن برگه را ببند و دوباره تلاش کن.'))})}
+async function saveLocalSnapshot(json,reason='auto'){
+ if(typeof json!=='string'||!json)throw Error('محتوای نسخهٔ پشتیبان معتبر نیست.');
+ const db=await bgDB(),bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(json));
+ const checksum=[...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const record={id:String(Date.now()).padStart(13,'0')+'-'+uid(),ts:Date.now(),reason:String(reason||'auto').slice(0,40),json,checksum};
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');
+  store.put(record);
+  const keys=store.getAllKeys();
+  keys.onsuccess=()=>{const ordered=keys.result.map(String).sort();const excess=Math.max(0,ordered.length-25);ordered.slice(0,excess).forEach(key=>store.delete(key))};
+  tx.oncomplete=()=>resolve(record);
+  tx.onerror=()=>reject(tx.error||Error('ذخیرهٔ نسخهٔ اضطراری ناموفق بود.'));
+  tx.onabort=()=>reject(tx.error||Error('تراکنش نسخهٔ اضطراری لغو شد.'));
+ });
+}
+async function listLocalSnapshots(){
+ const db=await bgDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('snapshots','readonly'),req=tx.objectStore('snapshots').getAll();
+  req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>b.ts-a.ts).map(x=>({id:x.id,ts:x.ts,reason:x.reason,bytes:x.json?.length||0})));
+  req.onerror=()=>reject(req.error||Error('خواندن تاریخچهٔ محلی ناموفق بود.'));
+ });
+}
+async function readLocalSnapshot(id){
+ const db=await bgDB();
+ const record=await new Promise((resolve,reject)=>{
+  const tx=db.transaction('snapshots','readonly'),req=tx.objectStore('snapshots').get(id);
+  req.onsuccess=()=>resolve(req.result||null);
+  req.onerror=()=>reject(req.error||Error('خواندن نسخهٔ محلی ناموفق بود.'));
+ });
+ if(!record||typeof record.json!=='string')throw Error('نسخهٔ محلی پیدا نشد.');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(record.json));
+ const actual=[...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ if(actual!==record.checksum)throw Error('صحت نسخهٔ محلی تأیید نشد؛ از آن استفاده نکن.');
+ return record.json;
+}
 /* Local study library: directory handles stay in IndexedDB; file bytes stay on the user's computer. */
 let LOCAL_LIBRARY_HANDLE=null,LOCAL_LIBRARY_FILES=[],LOCAL_LIBRARY_URLS=[];
 function libraryHandleRequest(mode,handle){return bgDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction('handles',mode),store=tx.objectStore('handles');const req=mode==='readwrite'?store.put(handle,'root'):store.get('root');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||Error('خواندن پوشه ذخیره‌شده ناموفق بود.'));tx.onerror=()=>reject(tx.error||Error('ذخیره پوشه ناموفق بود.'))}))}
@@ -104,7 +159,29 @@ async function loadTimerBg(){try{const blob=await getTimerBg();if(blob){TIMER_BG
 function compressTimerImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{try{const max=1600,scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale)),c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{alpha:false});ctx.drawImage(img,0,0,w,h);c.toBlob(b=>{URL.revokeObjectURL(url);b?resolve(b):reject(Error('فشرده‌سازی تصویر ناموفق بود.'))},'image/webp',.78)}catch(e){URL.revokeObjectURL(url);reject(e)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('تصویر قابل خواندن نیست.'))};img.src=url})}
 async function uploadTimerBg(file){if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('فقط تصویر PNG، JPG یا WebP پشتیبانی می‌شود.');if(file.size>20*1024*1024)throw Error('حجم تصویر باید کمتر از ۲۰ مگابایت باشد.');const blob=await compressTimerImage(file);await putTimerBg(blob);TIMER_BG_URL=await blobDataURL(blob);S.timerBg='';save();render()}
 
-async function push(){const code=localStorage.getItem('planner-backup-code-v1');if(!code)return;if(pushing){pend=true;return}pushing=true;try{const payload=await encryptBackup(code,JSON.stringify(S));const r=await fetch('/api/backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error('backup '+r.status);const st=$('#cloudstatus');if(st)st.textContent='بکاپ ابری به‌روز است ✓';}catch(e){const st=$('#cloudstatus');if(st)st.textContent='اتصال برقرار نشد؛ بکاپ محلی فعال است';console.warn('Cloud backup:',e)}finally{pushing=false;if(pend){pend=false;push()}}}
+async function push(){
+ const code=localStorage.getItem('planner-backup-code-v1');if(!code)return;
+ if(pushing){pend=true;return}
+ pushing=true;
+ try{
+  const json=JSON.stringify(S),fingerprintSource=JSON.stringify({...S,ts:0});
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fingerprintSource));
+  const fingerprint=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(localStorage.getItem('planner-backup-last-fingerprint-v1')===fingerprint){
+   const st=$('#cloudstatus');if(st)st.textContent='اطلاعات ابری به‌روز است ✓';return;
+  }
+  const payload=await encryptBackup(code,json);
+  const r=await fetch('/api/backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+  if(!r.ok)throw Error('backup '+r.status);
+  const result=await r.json();
+  if(!result.ok||!result.version)throw Error('پاسخ ذخیرهٔ نسخه معتبر نیست.');
+  try{localStorage.setItem('planner-backup-last-fingerprint-v1',fingerprint)}catch(e){console.warn('Could not cache backup fingerprint:',e)}
+  const st=$('#cloudstatus');if(st)st.textContent='نسخهٔ پشتیبان جدید ثبت شد ✓';
+ }catch(e){
+  const st=$('#cloudstatus');if(st)st.textContent='بکاپ ابری انجام نشد؛ نسخهٔ محلی حفظ شده است';
+  console.warn('Cloud backup:',e);
+ }finally{pushing=false;if(pend){pend=false;push()}}
+}
 const BACKUP_SALT=new TextEncoder().encode('planner-arshia-cloud-backup-v1');
 function normCode(v){return String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/[^A-F0-9]/g,'')}
 async function backupKey(code){const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(normCode(code)),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:BACKUP_SALT,iterations:180000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -112,7 +189,7 @@ async function codeId(code){const h=await crypto.subtle.digest('SHA-256',new Tex
 function bytesToBase64(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
 async function encryptBackup(code,json){const key=await backupKey(code),iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(json));return{id:await codeId(code),iv:bytesToBase64(iv),data:bytesToBase64(new Uint8Array(data)),ts:S.ts||Date.now()}}
 async function decryptBackup(code,p){const key=await backupKey(code),iv=Uint8Array.from(atob(p.iv),x=>x.charCodeAt(0)),data=Uint8Array.from(atob(p.data),x=>x.charCodeAt(0)),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);return new TextDecoder().decode(plain)}
-async function restoreCloudBackup(code){
+async function restoreCloudBackup(code,version=null){
  const normalized=normCode(code);
  const legacy=String(code||'').toUpperCase().replace(/[^A-F0-9]/g,'');
  const candidates=[{code:normalized,id:await codeId(normalized),legacy:false}];
@@ -122,7 +199,9 @@ async function restoreCloudBackup(code){
   candidates.push({code:legacy,id:legacyId,legacy:true});
  }
  for(const candidate of candidates){
-  const r=await fetch('/api/backup?id='+candidate.id);
+  const params=new URLSearchParams({id:candidate.id});
+  if(version)params.set('version',version);
+  const r=await fetch('/api/backup?'+params.toString());
   if(r.status===404)continue;
   if(!r.ok)throw Error('دریافت بکاپ ناموفق بود (کد '+r.status+').');
   const p=await r.json();
@@ -136,14 +215,38 @@ async function restoreCloudBackup(code){
   }else json=await decryptBackup(normalized,p);
   const o=JSON.parse(json);
   if(!o||!Array.isArray(o.courses))throw Error('اطلاعات بکاپ معتبر نیست.');
-  const restored=norm(o);
-  localStorage.setItem(KEY,JSON.stringify(restored));
+  const restored=norm(o),restoredJson=JSON.stringify(restored);
+  await saveLocalSnapshot(JSON.stringify(S),'before-cloud-restore');
+  localStorage.setItem(KEY,restoredJson);
   localStorage.setItem('planner-backup-code-v1',normalized);
-  S=restored;save();render();return true;
+  S=restored;
+  save();
+  render();
+  return true;
  }
  throw Error('برای این کد بکاپی پیدا نشد. نسخهٔ قدیمی کد هم بررسی شد.');
 }
-async function initRemote(){const code=localStorage.getItem('planner-backup-code-v1'),st=$('#cloudstatus');if(!code){if(st)st.textContent='برای فعال‌سازی، کد بازیابی بساز';return}const localTs=+S.ts||0;try{const id=await codeId(code),r=await fetch('/api/backup?id='+id);if(r.status===404){if(S.ts||S.courses.length||S.logs.length||S.timeEntries.length)push();if(st)st.textContent='کد فعال است؛ اولین بکاپ در حال ایجاد است';return}if(!r.ok)throw Error('fetch '+r.status);const p=await r.json(),o=JSON.parse(await decryptBackup(code,p)),remoteTs=+p.ts||0;if(!o||!Array.isArray(o.courses))throw Error('invalid');if(remoteTs>(+S.ts||0)){if((+S.ts||0)!==localTs){await push()}else{S=norm(o);localStorage.setItem(KEY,JSON.stringify(S));render()}}else if((+S.ts||0)>remoteTs){await push()}if(st)st.textContent='بکاپ ابری متصل است ✓';}catch(e){if(st)st.textContent='بکاپ ابری در دسترس نیست؛ کد را بررسی کن';console.warn('Cloud restore:',e)}}
+async function initRemote(){
+ const code=localStorage.getItem('planner-backup-code-v1'),st=$('#cloudstatus');
+ if(!code){if(st)st.textContent='برای فعال‌سازی بکاپ ابری، کد بازیابی بساز';return}
+ try{
+  const id=await codeId(code),r=await fetch('/api/backup?id='+id+'&list=1');
+  if(!r.ok)throw Error('backup list '+r.status);
+  const data=await r.json(),items=Array.isArray(data.items)?data.items:[];
+  if(!items.length){
+   if(S.ts||S.courses.length||S.logs.length||S.timeEntries.length||S.studyRecords.length)push();
+   if(st)st.textContent='هنوز نسخهٔ ابری وجود ندارد؛ اولین نسخه در حال ایجاد است';
+   return;
+  }
+  const newest=items[0],localHasData=!!(S.courses.length||S.logs.length||S.timeEntries.length||S.studyRecords.length||Object.keys(S.dayPlans||{}).length);
+  if(st)st.textContent=localHasData&&Number(newest.ts||0)>Number(S.ts||0)
+   ?'نسخهٔ ابری جدیدتری وجود دارد؛ برای جلوگیری از جایگزینی خودکار، از تاریخچه آن را بررسی کن.'
+   :'نسخه‌های پشتیبان ابری در دسترس‌اند ✓';
+ }catch(e){
+  if(st)st.textContent='بررسی بکاپ ابری ناموفق بود؛ اطلاعات محلی دست‌نخورده است';
+  console.warn('Cloud backup history:',e);
+ }
+}
 async function initLegacyRemote(){try{const c=window.claude;if(!c||!c.use)return;const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;ref=d.doc('data/users/'+id+'/state');const snap=await ref.get();if(snap.exists){const r=snap.data();if(r.ts>S.ts){const at=S.activeTimer;S=norm(JSON.parse(r.json));if(at&&!S.activeTimer)S.activeTimer=at;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!M&&!typing&&!TSCREEN)render()}else if(r.ts<S.ts)push()}else if(S.ts)push();syncState('ok')}catch(e){syncState('err')}}
 const C=id=>S.courses.find(c=>c.id==id),cname=id=>id?(C(id)?.name||'درس حذف‌شده'):'بدون درس',ccol=id=>C(id)?.color||'#7a8591',T_=(c,t)=>C(c)?.topics.find(x=>x.id==t);
 const ICG=[['ریاضی','📐'],['هندسه','📐'],['فیزیک','⚡'],['شیمی','🧪'],['زیست','🧬'],['ادب','📖'],['عربی','🕌'],['دین','🌙'],['زبان','🌍'],['انگلیسی','🌍'],['زمین','🌋'],['تاریخ','🏛️'],['جغرافیا','🗺️'],['آمار','📊'],['فلسفه','💭'],['منطق','🧩']];
