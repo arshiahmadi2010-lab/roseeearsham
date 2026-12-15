@@ -41,7 +41,7 @@ function goalProgress(g){
  const records=(S.studyRecords||[]).filter(x=>(!g.courseId||x.courseId===g.courseId)&&(!g.topicId||x.topicId===g.topicId)&&inRange(x.date));
  if(g.kind==='minutes')return (S.logs||[]).filter(x=>(!g.courseId||x.c===g.courseId)&&(!g.topicId||x.tp===g.topicId)&&inRange(x.date)).reduce((n,x)=>n+(+x.min||0),0);
  if(g.kind==='tests')return records.reduce((n,x)=>n+(+x.tests||0),0);
- const timerSessions=(S.timeEntries||[]).filter(x=>inRange(x.date)&&(!g.courseId||asg(x.date,findPart(x.part,x.date))?.c===g.courseId)).length;
+ const timerSessions=(S.timeEntries||[]).filter(x=>{if(!inRange(x.date))return false;if(!g.courseId&&!g.topicId)return true;const p=findPart(x.part,x.date);if(!p)return false;const a=asg(x.date,p);return (!g.courseId||a?.c===g.courseId)&&(!g.topicId||a?.tp===g.topicId)}).length;
  return records.length+timerSessions;
 }
 function goalsV(){
