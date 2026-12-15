@@ -282,7 +282,7 @@ function statsV(){const rec=statsRecords(),tests=rec.reduce((n,x)=>n+x.tests,0),
 
 function optV(){
  const base=optVBase();
- const marks={plan:'<div class=card><div class=row><div class=grow><h2>برنامهٔ روزانه</h2>',look:'<div class=card><div class=row><h2 class=grow>تم برنامه</h2>',timer:'<div class=card><div class=row><h2 class=grow>پس‌زمینه اختصاصی تایمر</h2>',data:'<div class=card><h2>شروع محاسبهٔ آمار</h2>'};
+ const marks={plan:'<h1>تنظیمات</h1>',look:'<div class=card><div class=row><h2 class=grow>تم برنامه</h2>',timer:'<div class=card><div class=row><h2 class=grow>پس‌زمینه اختصاصی تایمر</h2>',data:'<div class=card><h2>شروع محاسبهٔ آمار</h2>'};
  const at=Object.fromEntries(Object.entries(marks).map(([k,v])=>[k,base.indexOf(v)]));
  if(Object.values(at).some(v=>v<0)||!(at.plan<at.look&&at.look<at.timer&&at.timer<at.data)) return base;
  const intro=base.slice(0,at.plan),plan=base.slice(at.plan,at.look),look=base.slice(at.look,at.timer),timer=base.slice(at.timer,at.data),data=base.slice(at.data);
