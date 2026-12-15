@@ -187,3 +187,8 @@ assert.match(css,/home-dashboard-v4/);
 assert.match(css,/home-v4-tools-compact/);
 assert.match(views,/class=\"stats-page\"/);
 assert.match(core,/class=\"courses-page\"/);
+
+assert.match(views,/پوستر عملکرد · نسبت ۴:۵/);
+assert.match(views,/Math\.max\(2250,Math\.min\(3200/);
+assert.match(css,/Refined poster system/);
+assert.match(css,/poster-preview-standard/);
