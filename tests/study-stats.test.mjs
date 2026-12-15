@@ -172,7 +172,7 @@ assert.match(views,/برنامهٔ روزانه/);
 
 assert.match(views,/home-dashboard-v4/);
 assert.match(views,/home-today-overview-grid/);
-assert.match(views,/home-v4-tools-compact/);
+assert.doesNotMatch(views,/home-v4-tools-compact/);
 assert.match(css,/home-dashboard-v4/);
 assert.match(css,/home-v4-tools-compact/);
 assert.match(views,/class=\"stats-page\"/);
