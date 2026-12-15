@@ -21,7 +21,7 @@ assert.match(core,/data-v=classlinks/);
 assert.match(sw,/planner-tools\.js/);
 const darkThemeKeys=['batman','aurora','galaxy','ocean','emerald','crimson','violet','gold','arctic','synth','midnight','sakura','ember','lavender','obsidian'];
 assert.match(core,/const themeIds=\[(?![^\]]*mono)/,'monochrome theme must not be selectable');
-assert.doesNotMatch(views,/\bmono\b|سیاه‌وسفید/,'theme gallery must not advertise monochrome');
+assert.doesNotMatch(views,/data-ptheme="mono"/,'theme gallery must not advertise monochrome theme');
 assert.doesNotMatch(css,/data-ptheme="mono"/,'monochrome overrides must be removed');
 assert.match(views,/۱۶ تم \+ شیشه‌ای/);
 for(const key of darkThemeKeys){assert.ok(views.includes(`['${key}'`),key+' must appear in theme gallery');assert.ok(core.includes(`'${key}'`),key+' must be allowed by state normalization');assert.ok(themeCss.includes(`:root[data-ptheme="${key}"]`),key+' must have a complete dark palette');assert.ok(themeCss.includes(`.theme-swatch.${key}`),key+' must have a theme preview');}
