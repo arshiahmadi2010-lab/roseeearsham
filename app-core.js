@@ -215,11 +215,13 @@ async function restoreCloudBackup(code,version=null){
   }else json=await decryptBackup(normalized,p);
   const o=JSON.parse(json);
   if(!o||!Array.isArray(o.courses))throw Error('اطلاعات بکاپ معتبر نیست.');
-  const restored=norm(o),restoredJson=JSON.stringify(restored);
-  await saveLocalSnapshot(JSON.stringify(S),'before-cloud-restore');
-  localStorage.setItem(KEY,restoredJson);
+  const restored=norm(o),restoredJson=JSON.stringify(restored),currentRaw=localStorage.getItem(KEY)||JSON.stringify(S);
+  await saveLocalSnapshot(currentRaw,'before-cloud-restore');
   localStorage.setItem('planner-backup-code-v1',normalized);
-  S=restored;
+  localStorage.setItem(KEY,restoredJson);
+  const check=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(!check||!Array.isArray(check.courses))throw Error('تأیید ذخیرهٔ نسخهٔ بازیابی‌شده ناموفق بود.');
+  S=restored;SAVE_BLOCKED=false;STORAGE_ERR=false;
   save();
   render();
   return true;
