@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [html, core, academicViews, plannerTools, views, actions, events, sw, css] = await Promise.all([
+const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss] = await Promise.all([
  read('index.html'), read('app-core.js'), read('academic-views.js'), read('planner-tools.js'),
- read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css')
+ read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css')
 ]);
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
@@ -19,6 +19,12 @@ assert.match(views,/classlinkschem:classLinksChemV/);
 assert.match(actions,/saveClassLinks\(\)/);
 assert.match(core,/data-v=classlinks/);
 assert.match(sw,/planner-tools\.js/);
+const darkThemeKeys=['batman','aurora','galaxy','ocean','emerald','crimson','violet','gold','arctic','synth','midnight','sakura','ember','lavender','obsidian'];
+assert.match(core,/const themeIds=\[(?![^\]]*mono)/,'monochrome theme must not be selectable');
+assert.doesNotMatch(views,/mono|سیاه‌وسفید/,'theme gallery must not advertise monochrome');
+assert.doesNotMatch(css,/data-ptheme="mono"/,'monochrome overrides must be removed');
+assert.match(views,/۱۵ تم تاریک/);
+for(const key of darkThemeKeys){assert.ok(views.includes(`['${key}'`),key+' must appear in theme gallery');assert.ok(core.includes(`'${key}'`),key+' must be allowed by state normalization');assert.ok(themeCss.includes(`:root[data-ptheme="${key}"]`),key+' must have a complete dark palette');assert.ok(themeCss.includes(`.theme-swatch.${key}`),key+' must have a theme preview');}
 assert.match(core,/s\.reviews=/);
 assert.match(core,/s\.resources=/);
 assert.match(core,/s\.milestones=/);
