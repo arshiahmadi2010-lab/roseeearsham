@@ -267,10 +267,41 @@ const wkLabel=()=>{const ws=addD(CD,-wd(CD)),we=addD(ws,6),k=Math.round(diff(ws,
 function strip(){const ws=addD(CD,-wd(CD)),t=today();return`<div class=strip>${DAYS.map((n,i)=>{const d=addD(ws,i),ps=dayParts(d),f=ps.filter(p=>asg(d,p)).length,dots=[...new Set(ps.map(p=>asg(d,p)?.c).filter(Boolean))].slice(0,3);return`<button class="sd${d==CD?' on':''}${d==t?' td':''}" data-a=pday data-d=${d} aria-label="${n}"><small>${DS[i]}</small><b>${fa(J(d)[2])}</b><span class=dots>${dots.map(c=>`<i style="--c:${ccol(c)}"></i>`).join('')||'<i class=e></i>'}</span><small>${ps.length?fa(f)+'/'+fa(ps.length):'—'}</small></button>`}).join('')}</div>`}
 function board(){const ws=addD(CD,-wd(CD)),all=S.parts.flat();if(!all.length)return'';const lo=Math.floor(Math.min(...all.map(p=>p.s))/60),hi=Math.ceil(Math.max(...all.map(p=>p.e))/60),H=hi-lo,u=Math.max(12,Math.min(26,Math.floor(200/H)));let hrs='';for(let h=lo;h<=hi;h++)hrs+=`<span style="top:${(h-lo)*u}px">${fa(h)}</span>`;
 return`<div class=card><h2>نمای کلی هفته</h2><div class=bh><span></span>${DS.map((x,i)=>`<small class="${addD(ws,i)==CD?'on':''}">${x}</small>`).join('')}</div><div class=bb style="height:${H*u}px"><div class=bx>${hrs}</div>${DAYS.map((n,i)=>{const d=addD(ws,i);return`<div class="bc${d==CD?' on':''}" data-a=pday data-d=${d}>${dayParts(d).map(p=>{const a=asg(d,p);return`<i style="--c:${a?ccol(a.c):'var(--muted)'};top:${(p.s-lo*60)/60*u}px;height:${Math.max(4,(p.e-p.s)/60*u-2)}px;${a?'':'opacity:.35'}"></i>`}).join('')}</div>`}).join('')}</div><p class="muted sm">هر ستون یک روز و هر رنگ یک درس است؛ کم‌رنگ یعنی پارت خالی.</p></div>`}
-function weekV(){const w=wkLabel(),ps=dayParts(CD),tot=planOn(CD),fl=ps.filter(p=>asg(CD,p)).length;
-return`${startCard()}<div class=wkb><button class=btn data-a=wk data-k="-1" aria-label="هفته‌ی قبل">${ico('cr')}</button><div class=grow style="text-align:center"><b>${w.t}</b><div class="muted sm">${w.r}</div></div><button class=btn data-a=wk data-k="1" aria-label="هفته‌ی بعد">${ico('cl')}</button></div>${strip()}${CD!=today()?'<div class=row style="margin-bottom:8px"><button class=chip data-a=tod>برگرد به امروز</button></div>':''}<div class=card><div class=row><div class=grow><h2 style=margin:0>${DAYS[wd(CD)]} ${fj(CD,1)}</h2><div class="muted sm">${ps.length?fa(fl)+' از '+fa(ps.length)+' پارت پر است · '+fmin(tot):'بدون پارت'}</div></div><button class=btn data-a=go data-v=options>پارت‌بندی</button></div><div style="margin-top:14px">${dayList(CD)}</div><div class=row style="margin-top:12px"><button class="btn d grow" data-a=clearPlanDay>پاک‌کردن برنامهٔ این روز</button><button class="btn d grow" data-a=clearPlanWeek>پاک‌کردن برنامهٔ این هفته</button></div></div>${board()}<div class=card><h2>پوسترهای برنامه‌ریزی</h2><p class="muted sm">فقط درس‌ها و ساعت پارت‌ها؛ بدون آمار و زمان‌های ثبت‌شده.</p><div class=row><button class="btn p grow" data-a=planImgToday>پوستر برنامهٔ امروز</button><button class="btn p grow" data-a=planImgWeek>پوستر برنامهٔ هفته</button></div></div><p class="muted sm">برای جابه‌جایی، دستگیره‌ی نقطه‌ها را بگیر و روی پارت دیگر رها کن. برای ویرایش روی کارت بزن. به چپ و راست بکش تا روز عوض شود.</p>`}
-function planV(){return`<div class=row style="margin:12px 0 0">${[['w','هفتگی'],['m','ماهانه'],['y','سالانه']].map(([k,n])=>`<button class="chip${PS==k?' on':''}" data-a=pv data-k=${k}>${n}</button>`).join('')}</div>`+(PS=='w'?weekV():PS=='m'?monthV():yearV())}
-function monthV(){if(!PMo){const j=J(today());PMo=[j[0],j[1]]}const[y,m]=PMo,n=jml(y,m),f=isoJ(y,m,1),t=today(),off=wd(f),cj=J(t),maxDay=Math.max(1,...Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))));
+function weekV(){
+ const w=wkLabel(),ps=dayParts(CD),tot=planOn(CD),filled=ps.filter(p=>asg(CD,p)).length;
+ const ws=addD(CD,-wd(CD)),weekPs=Array.from({length:7},(_,i)=>dayParts(addD(ws,i))).flat();
+ const weekMinutes=weekPs.reduce((n,p)=>n+p.e-p.s,0),weekFilled=weekPs.filter(p=>asg(addD(ws,0),p)).length;
+ const dayName=DAYS[wd(CD)],dayDate=fj(CD,1);
+ return `${startCard()}<div class="planner-page planner-week">
+  <header class="planner-heading">
+   <div><span class="planner-eyebrow">برنامه‌ریزی تحصیلی</span><h1>برنامهٔ مطالعه</h1><p>برنامهٔ هفتگی‌ات را ببین، مدیریت کن و پیشرفت هر روز را ثبت کن.</p></div>
+   <div class="planner-heading-date"><span>${dayName}</span><b>${dayDate}</b></div>
+  </header>
+  <div class="planner-week-nav">
+   <button class="planner-nav-btn" data-a="wk" data-k="-1" aria-label="هفتهٔ قبل">${ico('cr',18)}</button>
+   <div class="planner-week-label"><b>${w.t}</b><span>${w.r}</span></div>
+   <button class="planner-nav-btn" data-a="wk" data-k="1" aria-label="هفتهٔ بعد">${ico('cl',18)}</button>
+   ${CD!==today()?'<button class="planner-today-btn" data-a="tod">بازگشت به امروز</button>':''}
+  </div>
+  <section class="planner-day-section"><div class="planner-section-label"><b>روزهای هفته</b><span>برای مشاهدهٔ برنامه، یک روز را انتخاب کن</span></div><div class="planner-day-rail">${strip()}</div></section>
+  <div class="planner-layout">
+   <main class="planner-main">
+    <section class="planner-panel">
+     <div class="planner-panel-head"><div><span class="planner-eyebrow">برنامهٔ روزانه</span><h2>${dayName}، ${dayDate}</h2><p>${ps.length?`از ${fa(ps.length)} پارت، ${fa(filled)} پارت به درس اختصاص داده شده`:'برای این روز هنوز پارت تعریف نشده است'}</p></div><button class="btn p planner-edit-parts" data-a="go" data-v="options">${ico('calendar',16)} مدیریت پارت‌ها</button></div>
+     <div class="planner-metrics"><div><span>تعداد پارت‌ها</span><b>${fa(ps.length)}</b></div><div><span>زمان برنامه‌ریزی‌شده</span><b>${fmin(tot)}</b></div><div><span>پارت‌های تکمیل‌شده</span><b>${fa(ps.filter(p=>doneLog(CD,p.id)).length)}</b></div></div>
+     <div class="planner-schedule">${dayList(CD)}</div>
+     <div class="planner-clear-actions"><button class="btn d" data-a="clearPlanDay">پاک‌کردن برنامهٔ این روز</button><button class="btn d" data-a="clearPlanWeek">پاک‌کردن برنامهٔ این هفته</button></div>
+    </section>
+   </main>
+   <aside class="planner-aside">
+    <section class="planner-aside-card planner-week-overview"><div class="planner-aside-heading"><div><span class="planner-eyebrow">نمای کلی</span><h2>ترکیب هفته</h2></div><span class="planner-aside-icon">${ico('calendar-days',19)}</span></div><div class="planner-aside-stats"><div><b>${fa(weekPs.length)}</b><span>پارت در هفته</span></div><div><b>${fmin(weekMinutes)}</b><span>زمان برنامه‌ریزی</span></div></div>${board()}</section>
+    <section class="planner-aside-card planner-poster-card"><span class="planner-eyebrow">خروجی برنامه</span><h2>پوستر برنامه</h2><p>برنامهٔ روز یا هفته را به شکل یک تصویر مرتب ذخیره کن.</p><div class="planner-poster-actions"><button class="btn p" data-a="planImgToday">${ico('image',16)} پوستر امروز</button><button class="btn" data-a="planImgWeek">${ico('images',16)} پوستر هفته</button></div></section>
+    <p class="planner-hint">${ico('info',15)} برای ویرایش هر پارت روی آن بزن؛ برای جابه‌جایی از دستگیرهٔ کنار پارت استفاده کن.</p>
+   </aside>
+  </div>
+ </div>`;
+}
+function planV(){return `<div class="planner-view-tabs" role="tablist" aria-label="نمای برنامه">${[['w','هفتگی'],['m','ماهانه'],['y','سالانه']].map(([k,n])=>`<button class="planner-view-tab${PS==k?' is-active':''}" data-a="pv" data-k=${k}" role="tab" aria-selected="${PS==k?'true':'false'}">${n}</button>`).join('')}</div>`+(PS=='w'?weekV():PS=='m'?monthV():yearV())}function monthV(){if(!PMo){const j=J(today());PMo=[j[0],j[1]]}const[y,m]=PMo,n=jml(y,m),f=isoJ(y,m,1),t=today(),off=wd(f),cj=J(t),maxDay=Math.max(1,...Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))));
 if(!SD||J(SD)[0]!=y||J(SD)[1]!=m)SD=cj[0]==y&&cj[1]==m?t:f;
 let cells='<span></span>'.repeat(off),tot=0,pl=0;
 for(let d=1;d<=n;d++){const dt=isoJ(y,m,d),dn=minOn(dt),pp=planOn(dt);tot+=dn;pl+=pp;cells+=`<button class="mc${dt==t?' td':''}${dt==SD?' sel':''}" data-a=sday data-d=${dt} style="--r:${Math.round(Math.min(1,dn/maxDay)*45)}%"><b>${fa(d)}</b><small>${dn?fh(dn):pp?'·':''}</small></button>`}
