@@ -199,7 +199,7 @@ assert.match(views,/Math\.max\(2250,Math\.min\(3200/);
 assert.match(css,/Refined poster system/);
 assert.match(css,/poster-preview-standard/);
 
-assert.match(sw,/planner-pwa-v124/);
+assert.match(sw,/planner-pwa-v127/);
 assert.match(sw,/cache:'reload'/);
 assert.ok(pwa.includes("VERSION='1.0.27'"));
 assert.match(pwa,/بررسی آپدیت/);
