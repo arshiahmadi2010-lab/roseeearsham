@@ -108,7 +108,7 @@ assert.match(views,/data-stats-range/);
 assert.match(views,/آمار هفتگی/);
 assert.match(views,/خروجی CSV گزارش‌ها/);
 assert.match(views,/data-a=resetStatsStart/);
-assert.match(actions,/تأیید \\\$\\\{step\\\} از ۳/);
+assert.ok(actions.includes('تأیید ${step} از ۳'));
 assert.match(actions,/S\.logs=\[\]/);
 assert.match(actions,/S\.timeEntries=\[\]/);
 assert.match(actions,/S\.studyRecords=\[\]/);
