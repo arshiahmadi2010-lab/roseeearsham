@@ -28,7 +28,7 @@ if(s){if(s==='goal'){S.goal=Math.max(.5,Math.min(24,+nd(t.value)||.5));save();if
 if(t.id=='backupFile'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{$('#imp').value=String(r.result||'')};r.readAsText(t.files[0]);t.value='';return}
 if(t.dataset.a=='cchg'){const x=$('#'+t.dataset.t);if(x)x.innerHTML=topicOpts(t.value,'')}
 if(t.dataset.a=='mvchg'){$('#mvp').innerHTML=partOpts(t.value,t.value==M.date?M.pid:'')}
-if(t.dataset.pf){const date=t.dataset.date||SPD,p=findPart(t.dataset.pid,date);if(!p)return;const f=t.dataset.pf;if(f=='name'){p.name=t.value.trim()||p.name;save();return}
+if(t.dataset.pf){const date=t.closest('.prow')?.dataset.date||SPD,p=findPart(t.dataset.pid,date);if(!p)return;const f=t.dataset.pf;if(f=='name'){p.name=t.value.trim()||p.name;save();return}
 const row=t.closest('.prow'),toMin=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||'');return m?+m[1]*60+ +m[2]:null},sEl=row.querySelector('[data-pf=s]'),eEl=row.querySelector('[data-pf=e]'),ns=toMin(sEl.value);let ne=toMin(eEl.value);
 if(ns==null||ne==null)return;
 const day=date,parts=ensureDayPlan(day);
