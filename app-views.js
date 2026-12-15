@@ -433,12 +433,12 @@ function pSquareMetrics(x,items,y,T){
 function pCompactCourseRows(x,items,y,W,T,max=4){
  const rows=items.slice(0,max),mx=Math.max(1,...rows.map(q=>q.v));
  if(!rows.length){tx(x,'هنوز زمان مطالعه‌ای ثبت نشده است',W/2,y+42,{s:24,c:T.mu,a:'center'});return y+58}
- rows.forEach((q,i)=>{const yy=y+i*66;pCard(x,72,yy,W-144,54,T,.05);tx(x,cic(q.k)+' '+cname(q.k),W-104,yy+25,{s:23,w:700,c:T.fg,m:W-340});tx(x,fh(q.v),104,yy+25,{s:20,w:600,c:T.mu,a:'left'});pBar(x,104,yy+36,W-208,7,q.v/mx,ccol(q.k),T)});
- return y+rows.length*66;
+ rows.forEach((q,i)=>{const yy=y+i*52;pCard(x,72,yy,W-144,44,T,.05);tx(x,cic(q.k)+' '+cname(q.k),W-104,yy+21,{s:20,w:700,c:T.fg,m:W-340});tx(x,fh(q.v),104,yy+21,{s:18,w:600,c:T.mu,a:'left'});pBar(x,104,yy+29,W-208,6,q.v/mx,ccol(q.k),T)});
+ return y+rows.length*52;
 }
 function pMiniDayRows(x,items,y,W,T){
  const mx=Math.max(1,...items.map(q=>q.v));
- items.forEach((q,i)=>{const yy=y+i*39;tx(x,q.label,W-86,yy+22,{s:20,w:650,c:T.fg,m:150});pBar(x,260,yy+7,570,13,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',220,yy+22,{s:18,w:600,c:T.mu,a:'left'})});
+ items.forEach((q,i)=>{const yy=y+i*31;tx(x,q.label,W-86,yy+18,{s:17,w:650,c:T.fg,m:150});pBar(x,260,yy+4,570,10,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',220,yy+18,{s:16,w:600,c:T.mu,a:'left'})});
 }
 async function makeToday(){
  await fontsReady();const W=1080,H=1080,d=today(),m=minOn(d),target=plannedOn(d),pr=target?m/target:0,courses=pCourses(d,d),ps=dayParts(d).filter(p=>asg(d,p)),completed=ps.filter(p=>doneLog(d,p.id)).length,[c,x]=cvs(W,H),T=THC();
@@ -462,9 +462,9 @@ async function makeMonth(y,m){
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در این ماه',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف ماهانه':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
  pSquareMetrics(x,[{v:fa(act)+' روز',l:'روزهای دارای مطالعه'},{v:fh(avg)+' ساعت',l:'میانگین روزانه'},{v:fa(n)+' روز',l:'روزهای ماه'}],530,T);
  tx(x,'تقویم فعالیت ماه',W-72,730,{s:30,w:800,c:T.fg});
- const cellW=118,gap=8,cellH=38,left=72,top=760,max=Math.max(1,...days);
- DS.forEach((q,i)=>tx(x,q,left+i*(cellW+gap)+cellW/2,752,{s:15,w:600,c:T.mu,a:'center'}));
- for(let day=1;day<=n;day++){const k=off+day-1,col=k%7,row=~~(k/7),xx=left+col*(cellW+gap),yy=top+row*(cellH+7),v=days[day-1],ratio=v?Math.min(1,v/max):0;rr(x,xx,yy,cellW,cellH,10);x.fillStyle=v?hexA(T.ac,.16+.68*ratio):hexA(T.fg,.055);x.fill();if(isoJ(y,m,day)===today()){x.lineWidth=2;x.strokeStyle=T.fg;x.stroke()}tx(x,fa(day),xx+cellW/2,yy+25,{s:19,w:700,c:T.fg,a:'center'})}
+ const cellW=118,gap=8,cellH=29,left=72,top=755,max=Math.max(1,...days);
+ DS.forEach((q,i)=>tx(x,q,left+i*(cellW+gap)+cellW/2,748,{s:15,w:600,c:T.mu,a:'center'}));
+ for(let day=1;day<=n;day++){const k=off+day-1,col=k%7,row=~~(k/7),xx=left+col*(cellW+gap),yy=top+row*(cellH+5),v=days[day-1],ratio=v?Math.min(1,v/max):0;rr(x,xx,yy,cellW,cellH,10);x.fillStyle=v?hexA(T.ac,.16+.68*ratio):hexA(T.fg,.055);x.fill();if(isoJ(y,m,day)===today()){x.lineWidth=2;x.strokeStyle=T.fg;x.stroke()}tx(x,fa(day),xx+cellW/2,yy+20,{s:18,w:700,c:T.fg,a:'center'})}
  pFooter(x,W,H,T);showImage(c,'study-month-'+y+'-'+p2(m)+'.png',true);
 }
 async function makeYear(y){
@@ -473,7 +473,7 @@ async function makeYear(y){
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در سال',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف سالانه':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
  pSquareMetrics(x,[{v:fa(active)+' روز',l:'روزهای فعال'},{v:fh(avg)+' ساعت',l:'میانگین روز فعال'},{v:best.v?MONTHS[best.m-1]:'—',l:'پرمطالعه‌ترین ماه'}],530,T);
  tx(x,'مقایسهٔ ماه‌های سال',W-72,730,{s:30,w:800,c:T.fg});
- months.forEach((q,i)=>{const yy=755+i*21;tx(x,MONTHS[i],W-88,yy+15,{s:17,w:600,c:T.mu,m:95});pBar(x,190,yy+3,620,11,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',150,yy+16,{s:16,w:600,c:T.mu,a:'left'})});
+ months.forEach((q,i)=>{const yy=750+i*18;tx(x,MONTHS[i],W-88,yy+14,{s:16,w:600,c:T.mu,m:95});pBar(x,190,yy+3,620,8,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',150,yy+14,{s:15,w:600,c:T.mu,a:'left'})});
  pFooter(x,W,H,T);showImage(c,'study-year-'+y+'.png',true);
 }
 async function makeRangeReport(from,to){
