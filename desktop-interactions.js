@@ -1,47 +1,38 @@
-/* Desktop pointer interactions: visual-only, no changes to planner data. */
+/* Refined desktop pointer layer: subtle magnetic response, local spotlight and clean click feedback. */
 (()=>{
- if(window.__plannerMouseUX)return;
- window.__plannerMouseUX=true;
- const fine=matchMedia('(hover:hover) and (pointer:fine)');
- if(!fine.matches)return;
+ if(window.__plannerMouseUXv2)return;
+ window.__plannerMouseUXv2=true;
+ if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
  const aura=document.createElement('div');aura.id='mouse-aura';aura.setAttribute('aria-hidden','true');document.body.appendChild(aura);
- let raf=0,lastX=0,lastY=0;
+ let frame=0,x=0,y=0,target=null,active=null;
+ const cards='.card,.home-v4-panel,.home-v4-stat,.home-v4-action,.planner-panel,.stats-section,.goal-card,.home-today-overview,.home-focus-premium';
  document.addEventListener('pointermove',e=>{
-  lastX=e.clientX;lastY=e.clientY;
-  if(raf)return;
-  raf=requestAnimationFrame(()=>{
-   raf=0;aura.style.left=lastX+'px';aura.style.top=lastY+'px';aura.classList.add('is-visible');
-   const card=e.target.closest('.card,.home-v4-panel,.home-v4-stat,.home-v4-action,.planner-panel,.stats-section,.goal-card,.home-today-overview');
-   document.querySelectorAll('.is-pointer-active').forEach(n=>{if(n!==card)n.classList.remove('is-pointer-active')});
+  x=e.clientX;y=e.clientY;target=e.target;
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+   frame=0;aura.style.left=x+'px';aura.style.top=y+'px';aura.classList.add('is-visible');
+   const card=target instanceof Element?target.closest(cards+',nav button,.home-focus-button'):null;
+   if(active&&active!==card){active.classList.remove('is-pointer-active');active.style.removeProperty('--mouse-x');active.style.removeProperty('--mouse-y');active.style.removeProperty('--mouse-rx');active.style.removeProperty('--mouse-ry')}
+   active=card;
    if(card){
-    const b=card.getBoundingClientRect(),x=(lastX-b.left)/Math.max(1,b.width),y=(lastY-b.top)/Math.max(1,b.height);
-    card.classList.add('is-pointer-active','mouse-spot');
-    card.style.setProperty('--mouse-x',(x*100)+'%');card.style.setProperty('--mouse-y',(y*100)+'%');
-    if(card.matches('.home-v4-stat,.home-v4-action,.goal-card')){
-     card.classList.add('mouse-tilt');
-     card.style.setProperty('--mouse-rx',((.5-y)*2.2)+'deg');
-     card.style.setProperty('--mouse-ry',((x-.5)*2.8)+'deg');
-    }
+    const b=card.getBoundingClientRect(),px=Math.max(0,Math.min(1,(x-b.left)/Math.max(1,b.width))),py=Math.max(0,Math.min(1,(y-b.top)/Math.max(1,b.height)));
+    card.classList.add('is-pointer-active');card.style.setProperty('--mouse-x',(px*100)+'%');card.style.setProperty('--mouse-y',(py*100)+'%');
+    if(card.matches('.home-v4-stat,.home-v4-action,.goal-card')){card.style.setProperty('--mouse-rx',((.5-py)*1.5)+'deg');card.style.setProperty('--mouse-ry',((px-.5)*1.8)+'deg')}
    }
   });
  },{passive:true});
- document.addEventListener('pointerleave',()=>aura.classList.remove('is-visible'));
+ document.addEventListener('pointerleave',()=>{aura.classList.remove('is-visible');if(active)active.classList.remove('is-pointer-active')});
  document.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
-  const target=e.target.closest('.btn,.chip,.home-agenda-item,.planner-nav-btn,.planner-today-btn,.timer-tool');
-  if(!target||target.disabled)return;
-  const b=target.getBoundingClientRect(),r=document.createElement('i');
-  r.className='mouse-ripple';r.style.left=(e.clientX-b.left)+'px';r.style.top=(e.clientY-b.top)+'px';
-  if(getComputedStyle(target).position==='static')target.style.position='relative';
-  target.style.overflow='hidden';target.appendChild(r);setTimeout(()=>r.remove(),620);
+  const el=e.target instanceof Element?e.target.closest('button,.btn,.chip'):null;
+  if(!el||el.disabled)return;
+  el.classList.remove('mouse-click-feedback');void el.offsetWidth;el.classList.add('mouse-click-feedback');
+  const clear=()=>{el.classList.remove('mouse-click-feedback');el.removeEventListener('animationend',clear)};
+  el.addEventListener('animationend',clear,{once:true});
  },{passive:true});
- document.addEventListener('pointerout',e=>{
-  const card=e.target.closest('.card,.home-v4-panel,.home-v4-stat,.home-v4-action,.planner-panel,.stats-section,.goal-card');
-  if(card&&!card.contains(e.relatedTarget)){card.classList.remove('is-pointer-active');card.style.removeProperty('--mouse-rx');card.style.removeProperty('--mouse-ry')}
- });
  document.addEventListener('wheel',e=>{
-  const rail=e.target.closest('.planner-day-rail,.strip,.theme-grid');
-  if(!rail||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
-  if(rail.scrollWidth>rail.clientWidth){rail.scrollLeft+=e.deltaY;e.preventDefault()}
+  const rail=e.target instanceof Element?e.target.closest('.planner-day-rail,.strip,.theme-grid'):null;
+  if(!rail||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||rail.scrollWidth<=rail.clientWidth)return;
+  rail.scrollLeft+=e.deltaY;e.preventDefault();
  },{passive:false});
 })();
