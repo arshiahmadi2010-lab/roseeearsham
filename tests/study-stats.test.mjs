@@ -140,22 +140,10 @@ assert.match(core,/subjectText/);
 assert.match(actions,/g.courseId=found.id/);
 assert.match(actions,/S.tpl\[created.id\]/);
 
-assert.match(views,/function homeDayClock/);
-assert.match(views,/homeDayClock\(parts,assigned,now,completed\)/);
-assert.match(views,/home-day-clock-dial/);
-assert.match(css,/home-day-clock/);
-
-assert.match(views,/home-day-focus-row/);
-assert.match(views,/viewBox="0 0 140 140"/);
-assert.match(views,/x="70" y="12">۱۲/);
-assert.match(views,/x="128" y="74">۳/);
-assert.match(css,/home-day-focus-row/);
-assert.match(css,/width:190px/);
-assert.match(css,/width:236px/);
-assert.match(css,/home-day-clock-dial b\{font-size:28px/);
-assert.match(views,/two-ring|دوحلقه‌ای/);
-assert.match(views,/cursor<720\?0:1/);
-assert.doesNotMatch(views,/function dayRing/);
-assert.doesNotMatch(core,/dayRing\(CD\)/);
+assert.match(views,/home-dashboard-v4/);
+assert.match(views,/home-today-overview-grid/);
+assert.match(views,/home-v4-tools-compact/);
+assert.match(css,/home-dashboard-v4/);
+assert.match(css,/home-v4-tools-compact/);
 assert.match(views,/class=\"stats-page\"/);
 assert.match(core,/class=\"courses-page\"/);
