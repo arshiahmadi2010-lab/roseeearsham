@@ -109,7 +109,7 @@ assert.match(academicViews,/openLocalLibraryFile/);
 assert.match(actions,/chooseLocalLibrary/);
 assert.match(actions,/refreshLocalLibrary/);
 assert.match(events,/initLocalLibrary\(\)/);
-assert.match(sw,/planner-pwa-v98/);
+assert.match(sw,/planner-pwa-v99/);
 assert.match(css,/local-library-file/);
 
 assert.match(core,/function parseNaturalPartTemplate/);
