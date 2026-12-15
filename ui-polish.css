@@ -142,6 +142,24 @@ nav button.on svg{background:color-mix(in srgb,var(--accent) 13%,transparent)}
 
 
 
+/* Interaction polish: page transitions, completion feedback, skeleton boot and focus UI */
+#app:empty{min-height:70vh;position:relative;overflow:hidden}
+#app:empty:before{content:'';display:block;width:min(92%,680px);height:250px;margin:18px auto;border-radius:22px;background:linear-gradient(90deg,var(--surface,#151c2a) 25%,var(--surface2,#202a3b) 38%,var(--surface,#151c2a) 62%);background-size:400% 100%;animation:planner-skeleton 1.35s ease infinite}
+#app:empty:after{content:'';position:absolute;top:290px;right:4%;width:92%;height:160px;border-radius:18px;background:linear-gradient(90deg,var(--surface,#151c2a) 25%,var(--surface2,#202a3b) 38%,var(--surface,#151c2a) 62%);background-size:400% 100%;animation:planner-skeleton 1.35s ease infinite}
+@keyframes planner-skeleton{0%{background-position:100% 0}100%{background-position:0 0}}
+#app main{animation:planner-view-in .22s ease both}
+@keyframes planner-view-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.pc.done,.home-agenda-item.is-done{animation:planner-complete .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes planner-complete{0%{transform:scale(.985);box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 0%,transparent)}45%{transform:scale(1.012);box-shadow:0 0 0 5px color-mix(in srgb,var(--good) 14%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+html[data-focus-ui="true"] .top,html[data-focus-ui="true"] nav{display:none!important}
+html[data-focus-ui="true"] body{padding-bottom:18px!important}
+html[data-focus-ui="true"] .wrap{padding-top:12px}
+.focus-ui-exit{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));left:12px;border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:var(--surface);color:var(--fg);font:inherit;box-shadow:0 5px 18px #0003}
+.settings-order-list{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.settings-order-row,.settings-focus-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.settings-order-row:last-child{border:0}.settings-order-row .btn{min-width:36px;padding:5px 10px}.settings-focus-row{margin-top:12px}.settings-focus-row>div{display:flex;flex-direction:column;gap:3px}.settings-focus-row small{color:var(--muted);font-size:11px}
+.goals-page{display:flex;flex-direction:column;gap:14px;padding-bottom:24px}.goals-heading h1{margin:5px 0;font-size:26px}.goals-heading p{margin:0}.goals-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.goals-summary>div{padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.goals-summary small,.goal-card small{display:block;color:var(--muted);font-size:11px}.goals-summary b{display:block;font-size:23px;margin-top:4px}.goal-card{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:10px 0}.goal-card.is-complete{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}.goal-card-head,.goal-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.goal-card-head b{font-size:14px}.goal-percent{font-weight:850;color:var(--accent);font-size:18px}.goal-progress{height:8px;margin:12px 0;border-radius:20px;background:var(--surface2);overflow:hidden}.goal-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)));transition:width .35s ease}.goal-card-foot{font-size:11px;color:var(--muted);flex-wrap:wrap}.goal-actions{display:flex;gap:6px}.home-live-clock{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.home-v4-action>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-size:17px;font-weight:800}
 /* Homepage refresh v2 — clearer hierarchy, calmer spacing, consistent surfaces */
 .home-page{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
 .home-page>.home-hero{margin:2px 0 0;min-height:148px;padding:20px 19px;border:0;border-radius:25px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 17%,transparent)}
