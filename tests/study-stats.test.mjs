@@ -66,7 +66,7 @@ assert.ok(core.includes('s.backlog=arr(s.backlog)'));
 assert.match(core,/const plannedOn=d=>/);
 assert.match(core,/const minOn=d=>/);
 assert.match(core,/const planOn=d=>/);
-assert.match(views,/مرکز برنامه‌ریزی و ابزارهای پیشرفته/);
+assert.match(views,/مرکز ابزارهای برنامه‌ریزی/);
 assert.match(views,/settings-dashboard/);
 assert.match(views,/settings-sections/);
 assert.match(views,/اطلاعات و پشتیبان‌گیری/);
