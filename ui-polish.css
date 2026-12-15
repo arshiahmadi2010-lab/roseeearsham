@@ -609,3 +609,16 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 .home-day-focus-row .home-focus-empty h2{font-size:16px}
 @media(max-width:520px){.home-day-focus-row{gap:8px}.home-day-clock{width:116px;flex-basis:116px}.home-day-clock-dial{width:112px;height:112px}.home-day-focus-row>.home-focus-card{padding:11px;border-radius:18px}.home-day-focus-row .home-focus-top{align-items:flex-start;flex-direction:column;gap:3px}.home-day-focus-row .home-focus-name{font-size:18px;margin-top:6px}.home-day-focus-row .home-focus-foot{margin-top:8px}.home-day-focus-row .home-focus-button{min-height:38px;margin-top:8px}}
 @media(max-width:370px){.home-day-clock{width:102px;flex-basis:102px}.home-day-clock-dial{width:100px;height:100px}.home-day-focus-row{gap:6px}.home-day-focus-row>.home-focus-card{padding:9px}.home-day-focus-row .home-focus-name{font-size:16px}.home-day-focus-row .home-focus-button{font-size:11px}}
+
+
+/* True wall-clock schedule: two 12-hour rings, both aligned to 12/3/6/9 */
+.home-day-clock{width:204px;flex:0 0 204px;gap:4px}
+.home-day-clock-dial{width:190px;height:190px}
+.home-day-clock-dial b{font-size:17px}
+.home-day-clock-copy>span{font-size:11px}
+.home-day-clock-copy strong{font-size:12px}
+.home-day-clock-copy small{font-size:11px}
+.home-day-focus-row>.home-focus-card{padding:16px}
+@media(max-width:900px){.home-day-clock{width:178px;flex-basis:178px}.home-day-clock-dial{width:166px;height:166px}}
+@media(max-width:520px){.home-day-clock{width:116px;flex-basis:116px;gap:2px}.home-day-clock-dial{width:112px;height:112px}.home-day-clock-dial b{font-size:12px}.home-day-focus-row>.home-focus-card{padding:11px}}
+@media(max-width:370px){.home-day-clock{width:102px;flex-basis:102px}.home-day-clock-dial{width:100px;height:100px}}
