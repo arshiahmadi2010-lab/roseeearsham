@@ -49,6 +49,11 @@ export async function onRequest({ request, env }) {
     const list = url.searchParams.get("list") === "1";
     const version = url.searchParams.get("version") || "";
 
+    if (version === "legacy") {
+      const legacy = await legacyRead(id);
+      return legacy ? reply(legacy) : reply({ error: "Legacy backup not found" }, 404);
+    }
+
     if (env.BACKUP_DB) {
       if (list) {
         const result = await env.BACKUP_DB.prepare(
@@ -62,9 +67,10 @@ export async function onRequest({ request, env }) {
           schemaVersion: row.schema_version,
           legacy: false
         }));
-        if (items.length) return reply({ items });
         const legacy = await legacyRead(id);
-        return reply({ items: legacy ? [{ version: "legacy", createdAt: legacy.ts, ts: legacy.ts, legacy: true }] : [] });
+        if (legacy) items.push({ version: "legacy", createdAt: legacy.ts, ts: legacy.ts, legacy: true });
+        items.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        return reply({ items });
       }
 
       if (version && version !== "legacy") {
