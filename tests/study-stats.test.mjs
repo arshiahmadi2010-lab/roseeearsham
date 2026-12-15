@@ -201,3 +201,8 @@ assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
 assert.match(css,/planner-version-tools/);
 assert.match(css,/planner-update-dialog/);
+
+assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
+assert.match(views,/v1\.0\.25/);
+assert.match(pwa,/planner-update-controls/);
+assert.doesNotMatch(pwa,/planner-version-tools/);
