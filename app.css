@@ -156,8 +156,8 @@ main{padding-bottom:8px}
 /* Original style block boundary */
 
 /* فونت: برای کم‌حجم ماندن فایل، از نسخهٔ نصب‌شده یا CDN استفاده می‌شود؛ در نبود اینترنت Tahoma جایگزین است. */
-@font-face{font-family:'Vazirmatn';font-weight:100 900;font-display:swap;src:local('Vazirmatn'),url(https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2) format('woff2')}
-:root{--font:'Vazirmatn',Tahoma,system-ui,sans-serif;--bg:#f2f5f4;--surface:#fff;--surface2:#e7eeec;--fg:#1b2224;--muted:#66716f;--line:#d6dfdc;--accent:#1f7a6b;--accent-fg:#fff;--good:#2e7d4f;--warn:#b7791f;--bad:#c0392b}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2) format('woff2')}
+:root{--font:'Vazirmatn','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,Arial,sans-serif;--bg:#f2f5f4;--surface:#fff;--surface2:#e7eeec;--fg:#1b2224;--muted:#66716f;--line:#d6dfdc;--accent:#1f7a6b;--accent-fg:#fff;--good:#2e7d4f;--warn:#b7791f;--bad:#c0392b}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-ptheme]){--bg:#121618;--surface:#1b2124;--surface2:#252c30;--fg:#e8ecec;--muted:#98a3a3;--line:#2e373b;--accent:#6cc4ae;--accent-fg:#0e1a17;--good:#5fc88a;--warn:#e0b25a;--bad:#ef7a6b;color-scheme:dark}}
 :root[data-theme="dark"]:not([data-ptheme]),:root[data-ptheme="dark"]{--bg:#121618;--surface:#1b2124;--surface2:#252c30;--fg:#e8ecec;--muted:#98a3a3;--line:#2e373b;--accent:#6cc4ae;--accent-fg:#0e1a17;--good:#5fc88a;--warn:#e0b25a;--bad:#ef7a6b;color-scheme:dark}
 :root[data-ptheme="light"]{color-scheme:light}
