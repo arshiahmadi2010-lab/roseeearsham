@@ -1,26 +1,22 @@
-// Fast automatic update release: 2026-12-15 · v1.0.32
-const CACHE = 'planner-pwa-v132';
+// Fast network-first PWA release: 2026-12-15 · v1.0.33
+const CACHE = 'planner-pwa-v133';
+const CACHE_PREFIX = 'planner-pwa-v';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/app.css', '/app-core.js', '/academic-views.js', '/planner-tools.js', '/app-views.js', '/app-actions.js', '/app-events.js', '/pwa-update.js', '/ui-polish.css', '/desktop-interactions.js', '/tehran-animated.svg'];
 
-async function precacheCore() {
- const cache = await caches.open(CACHE);
- await Promise.all(CORE.map(async path => {
-  const response = await fetch(new Request(path, { cache: 'reload' }));
-  if (!response.ok) throw new Error('Precache failed: ' + path + ' (' + response.status + ')');
-  await cache.put(path, response);
- }));
-}
-
 self.addEventListener('install', event => {
- event.waitUntil(precacheCore().then(() => self.skipWaiting()));
+ // Do not block activation on downloading the entire app bundle.
+ event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', event => {
- event.waitUntil(
-  caches.keys()
-   .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
-   .then(() => self.clients.claim())
- );
+ event.waitUntil((async () => {
+  await self.clients.claim();
+  // Keep the newest previous cache as an offline fallback while assets refresh.
+  const keys = (await caches.keys())
+   .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+   .sort((a, b) => Number(b.slice(CACHE_PREFIX.length)) - Number(a.slice(CACHE_PREFIX.length)));
+  await Promise.all(keys.slice(1).map(key => caches.delete(key)));
+ })());
 });
 
 self.addEventListener('fetch', event => {
@@ -28,16 +24,30 @@ self.addEventListener('fetch', event => {
  if (request.method !== 'GET') return;
  const url = new URL(request.url);
  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
- const isPage = request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';
- if (isPage) {
-  event.respondWith(fetch(request).then(response => {
-   if (response.ok) caches.open(CACHE).then(cache => cache.put('/index.html', response.clone()));
+ event.respondWith((async () => {
+  try {
+   // Always ask the network for the current release; bypass the browser HTTP cache.
+   const response = await fetch(new Request(request, { cache: 'no-cache' }));
+   if (response.ok) {
+    const cache = await caches.open(CACHE);
+    await cache.put(request, response.clone());
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+     await cache.put('/index.html', response.clone());
+     await cache.put('/', response.clone());
+    }
+   }
    return response;
-  }).catch(() => caches.match(request).then(cached => cached || caches.match('/index.html'))));
-  return;
- }
- event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-  if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
-  return response;
- }).catch(() => new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }))));
+  } catch (error) {
+   const cached = await caches.match(request);
+   if (cached) return cached;
+   if (request.mode === 'navigate') {
+    const shell = await caches.match('/index.html');
+    if (shell) return shell;
+   }
+   return new Response('Offline', {
+    status: 503,
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+   });
+  }
+ })());
 });
