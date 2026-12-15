@@ -387,11 +387,36 @@ function showImage(c,name,square=false){try{
  px.drawImage(c,(outW-dw)/2,(outH-dh)/2,dw,dh);
  page.toBlob(b=>{if(!b){toast('ساخت فایل تصویر ناموفق بود؛ دوباره تلاش کن.');return}
  if(IMG)try{URL.revokeObjectURL(IMG.url)}catch(e){}
- IMG={blob:b,name,url:URL.createObjectURL(b),square};
+ IMG={blob:b,name,url:URL.createObjectURL(b),square,canvas:page};
  const meta=square?'پوستر عملکرد · نسبت ۴:۵ · ۱۸۰۰ × ۲۲۵۰':'پوستر برنامه · عمودی متناسب · ۱۸۰۰ پیکسل عرض';
- M={kind:'img',t:square?'پیش‌نمایش پوستر عملکرد':'پیش‌نمایش پوستر برنامه',b:'<div class="poster-preview-meta">'+meta+'</div><img id="imgprev" class="poster-preview-standard" src="'+IMG.url+'" alt="پیش‌نمایش پوستر"><div class="row poster-preview-actions"><button class="btn p grow" data-a="imgshare">اشتراک‌گذاری</button><button class="btn grow" data-a="imgdl">ذخیره تصویر</button></div>'};
+ M={kind:'img',t:square?'پیش‌نمایش پوستر عملکرد':'پیش‌نمایش پوستر برنامه',b:'<div class="poster-preview-meta">'+meta+'</div><img id="imgprev" class="poster-preview-standard" src="'+IMG.url+'" alt="پیش‌نمایش پوستر"><div class="row poster-preview-actions"><button class="btn p grow" data-a="imgdl">ذخیره رنگی</button><button class="btn grow" data-a="imgdlPrint">ذخیره سیاه‌وسفید A4</button><button class="btn grow" data-a="imgshare">اشتراک‌گذاری رنگی</button></div>'};
  render()},'image/png')
  }catch(e){console.error('Poster:',e);toast('مرورگر نتوانست پوستر را آماده کند.')}}
+
+
+function downloadPosterBW(){
+ if(!IMG||!IMG.canvas)return toast('تصویر پوستر در دسترس نیست.');
+ try{
+  const W=2480,H=3508,page=document.createElement('canvas');page.width=W;page.height=H;
+  const x=page.getContext('2d',{willReadFrequently:true});if(!x)throw new Error('ساخت فایل چاپ ممکن نیست.');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  const scale=Math.min(W/IMG.canvas.width,H/IMG.canvas.height),dw=IMG.canvas.width*scale,dh=IMG.canvas.height*scale;
+  x.drawImage(IMG.canvas,(W-dw)/2,(H-dh)/2,dw,dh);
+  const pixels=x.getImageData(0,0,W,H),d=pixels.data;
+  for(let i=0;i<d.length;i+=4){
+   const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+   const gray=lum<=72?255:Math.max(0,Math.min(255,Math.round(255-(lum-72)*255/183)));
+   d[i]=d[i+1]=d[i+2]=gray;d[i+3]=255;
+  }
+  x.putImageData(pixels,0,0);
+  page.toBlob(blob=>{
+   if(!blob)return toast('ساخت نسخهٔ چاپ ناموفق بود.');
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=IMG.name.replace(/\.png$/i,'')+'-A4-سیاه-سفید.png';
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  },'image/png');
+ }catch(e){console.error('A4 poster:',e);toast('ساخت نسخهٔ چاپ A4 ناموفق بود.')}
+}
 
 function posterRow(x,y,left,right,W,T,sub){pCard(x,72,y,W-144,76,T,.05);tx(x,left,W-105,y+32,{s:26,w:700,c:T.fg,m:W-330});tx(x,right,105,y+32,{s:24,w:600,c:T.mu,a:'left',m:210});if(sub)tx(x,sub,W-105,y+61,{s:18,w:400,c:T.mu,m:W-190})}
 function posterEmpty(x,y,W,T,msg){tx(x,msg,W/2,y+34,{s:25,w:500,c:T.mu,a:'center',m:W-160});return y+70}
