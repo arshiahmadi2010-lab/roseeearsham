@@ -1,7 +1,7 @@
 /* Planner PWA update manager · fast silent updates */
 if ('serviceWorker' in navigator) {
  (() => {
-  const VERSION = '1.0.33';
+  const VERSION = '1.0.34';
   let reg = null, reloading = false, checking = false, lastCheck = 0;
   let hadController = !!navigator.serviceWorker.controller;
   const $ = s => document.querySelector(s);
@@ -11,6 +11,26 @@ if ('serviceWorker' in navigator) {
    if (!el) return;
    el.textContent = message;
    el.dataset.state = kind;
+  }
+
+  function showUpdatedNotice() {
+   let updated = false;
+   try {
+    updated = sessionStorage.getItem('planner-update-complete') === '1';
+    if (updated) sessionStorage.removeItem('planner-update-complete');
+   } catch (error) { console.warn('Update notice storage:', error); }
+   if (!updated || document.querySelector('.planner-update-toast')) return;
+   const toast = document.createElement('div');
+   toast.className = 'planner-update-toast';
+   toast.setAttribute('role', 'status');
+   toast.setAttribute('aria-live', 'polite');
+   toast.innerHTML = '<span class="planner-update-toast-icon" aria-hidden="true">✓</span><span><b>برنامه به‌روز شد</b><small>آخرین نسخه با موفقیت بارگذاری شد.</small></span>';
+   document.body.appendChild(toast);
+   requestAnimationFrame(() => toast.classList.add('is-visible'));
+   window.setTimeout(() => {
+    toast.classList.remove('is-visible');
+    window.setTimeout(() => toast.remove(), 300);
+   }, 4500);
   }
   function mountVersionTools() {
    const box = $('.planner-update-controls');
@@ -49,6 +69,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', async () => {
    if (!hadController || reloading) return;
    reloading = true;
+   try { sessionStorage.setItem('planner-update-complete', '1'); } catch (error) { console.warn('Update notice marker:', error); }
    try { if (typeof save === 'function') await Promise.resolve(save()); }
    catch (error) { console.warn('Save before automatic update:', error); }
    location.reload();
@@ -67,6 +88,7 @@ if ('serviceWorker' in navigator) {
      });
     });
     mountVersionTools();
+    showUpdatedNotice();
     await checkForUpdate(false);
     if (window.MutationObserver && $('#app')) {
      new MutationObserver(mountVersionTools).observe($('#app'), { childList: true, subtree: true });
