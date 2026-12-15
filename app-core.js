@@ -301,7 +301,19 @@ function weekV(){
   </div>
  </div>`;
 }
-function planV(){return `<div class="planner-view-tabs" role="tablist" aria-label="نمای برنامه">${[['w','هفتگی'],['m','ماهانه'],['y','سالانه']].map(([k,n])=>`<button class="planner-view-tab${PS==k?' is-active':''}" data-a="pv" data-k="${k}" role="tab" aria-selected="${PS==k?'true':'false'}">${n}</button>`).join('')}</div>`+(PS=='w'?weekV():PS=='m'?monthV():yearV())}function monthV(){if(!PMo){const j=J(today());PMo=[j[0],j[1]]}const[y,m]=PMo,n=jml(y,m),f=isoJ(y,m,1),t=today(),off=wd(f),cj=J(t),maxDay=Math.max(1,...Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))));
+function planV(){return `<div class="planner-view-tabs" role="tablist" aria-label="نمای برنامه">${[['w','هفتگی'],['m','ماهانه'],['y','سالانه']].map(([k,n])=>`<button class="planner-view-tab${PS==k?' is-active':''}" data-a="pv" data-k="${k}" role="tab" aria-selected="${PS==k?'true':'false'}">${n}</button>`).join('')}</div>`+(PS=='w'?weekV():PS=='m'?monthV():yearV())}function monthV(){
+ if(!PMo){const j=J(today());PMo=[j[0],j[1]]}
+ const[y,m]=PMo,n=jml(y,m),first=isoJ(y,m,1),t=today(),off=wd(first),cj=J(t);
+ if(!SD||J(SD)[0]!==y||J(SD)[1]!==m)SD=cj[0]===y&&cj[1]===m?t:first;
+ let cells='<span></span>'.repeat(off),planned=0,active=0,partsCount=0,maxDay=1;
+ for(let day=1;day<=n;day++)maxDay=Math.max(maxDay,planOn(isoJ(y,m,day)));
+ for(let day=1;day<=n;day++){const dt=isoJ(y,m,day),mins=planOn(dt),ps=dayParts(dt).filter(p=>asg(dt,p));planned+=mins;if(mins>0)active++;partsCount+=ps.length;cells+='<button class="mc'+(dt===t?' td':'')+(dt===SD?' sel':'')+'" data-a="sday" data-d="'+dt+'" style="--r:'+Math.round(Math.min(1,mins/maxDay)*45)+'%"><b>'+fa(day)+'</b><small>'+(mins?fmin(mins):'—')+'</small></button>'}
+ const selectedParts=dayParts(SD).filter(p=>asg(SD,p)).slice().sort((a,b)=>a.s-b.s);
+ return '<div class="planner-period-head"><button class="btn" data-a="mnav" data-k="-1">ماه قبل</button><div><span>تقویم برنامه‌ریزی</span><b>'+MONTHS[m-1]+' '+fa(y)+'</b></div><button class="btn" data-a="mnav" data-k="1">ماه بعد</button></div>'+
+ '<section class="planner-period-summary"><div><small>زمان برنامه‌ریزی‌شده</small><b>'+fmin(planned)+'</b></div><div><small>روزهای دارای برنامه</small><b>'+fa(active)+' روز</b></div><div><small>مجموع پارت‌ها</small><b>'+fa(partsCount)+'</b></div></section>'+
+ '<section class="card planner-month-calendar"><div class="mg">'+DS.map(x=>'<span class=mh>'+x+'</span>').join('')+cells+'</div><p class="muted sm">خانه‌های پررنگ‌تر، روزهایی با زمان برنامه‌ریزی‌شدهٔ بیشتر را نشان می‌دهند. برای دیدن برنامهٔ یک روز، روی تاریخ آن بزن.</p></section>'+
+ '<section class="card planner-selected-day"><div class="row"><div class="grow"><span class="planner-eyebrow">برنامهٔ انتخاب‌شده</span><h2>'+DAYS[wd(SD)]+' · '+fj(SD,1)+'</h2><p class="muted sm">'+(selectedParts.length?fa(selectedParts.length)+' پارت · '+fmin(planOn(SD)):'برای این روز هنوز برنامه‌ای چیده نشده است.')+'</p></div><button class="btn p" data-a="go" data-v="options">مدیریت پارت‌ها</button></div>'+(selectedParts.length?dayList(SD):'<div class="planner-empty-day">برای این روز پارت تعریف کن تا در تقویم ماهانه نمایش داده شود.</div>')+'</section>';
+}
 if(!SD||J(SD)[0]!=y||J(SD)[1]!=m)SD=cj[0]==y&&cj[1]==m?t:f;
 let cells='<span></span>'.repeat(off),tot=0,pl=0;
 for(let d=1;d<=n;d++){const dt=isoJ(y,m,d),dn=minOn(dt),pp=planOn(dt);tot+=dn;pl+=pp;cells+=`<button class="mc${dt==t?' td':''}${dt==SD?' sel':''}" data-a=sday data-d=${dt} style="--r:${Math.round(Math.min(1,dn/maxDay)*45)}%"><b>${fa(d)}</b><small>${dn?fh(dn):pp?'·':''}</small></button>`}
