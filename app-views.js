@@ -454,7 +454,7 @@ async function makeToday(){
  paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد امروز',DAYS[wd(d)]+' · '+fj(d,1),W,T);
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(m),W-112,420,{s:104,w:800,c:T.fg});tx(x,'زمان مطالعهٔ ثبت‌شده',W-112,463,{s:26,c:T.mu});tx(x,target?'تحقق برنامهٔ امروز':'برای امروز هدف زمانی ثبت نشده',112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pr,T.ac,T);
  pSquareMetrics(x,[{v:target?fa(Math.round(pr*100))+'٪':'—',l:'تحقق برنامه'},{v:fa(completed)+' از '+fa(ps.length),l:'پارت تکمیل‌شده'},{v:fa(streak())+' روز',l:'تداوم مطالعه'}],530,T);
- tx(x,'سهم درس‌ها در عملکرد امروز',W-72,790,{s:30,w:800,c:T.fg});pCompactCourseRows(x,courses,758,W,T,4);
+ tx(x,'سهم درس‌ها در عملکرد امروز',W-72,790,{s:30,w:800,c:T.fg});pCompactCourseRows(x,courses,818,W,T,4);
  pFooter(x,W,H,T);showImage(c,'study-daily-'+d+'.png',true);
 }
 async function makeWeek(){
@@ -472,7 +472,7 @@ async function makeMonth(y,m){
  pSquareMetrics(x,[{v:fa(act)+' روز',l:'روزهای دارای مطالعه'},{v:fh(avg)+' ساعت',l:'میانگین روزانه'},{v:fa(n)+' روز',l:'روزهای ماه'}],530,T);
  tx(x,'تقویم فعالیت ماه',W-72,790,{s:30,w:800,c:T.fg});
  const cellW=118,gap=8,cellH=29,left=72,top=820,max=Math.max(1,...days);
- DS.forEach((q,i)=>tx(x,q,left+i*(cellW+gap)+cellW/2,748,{s:15,w:600,c:T.mu,a:'center'}));
+ DS.forEach((q,i)=>tx(x,q,left+i*(cellW+gap)+cellW/2,813,{s:15,w:600,c:T.mu,a:'center'}));
  for(let day=1;day<=n;day++){const k=off+day-1,col=k%7,row=~~(k/7),xx=left+col*(cellW+gap),yy=top+row*(cellH+5),v=days[day-1],ratio=v?Math.min(1,v/max):0;rr(x,xx,yy,cellW,cellH,10);x.fillStyle=v?hexA(T.ac,.16+.68*ratio):hexA(T.fg,.055);x.fill();if(isoJ(y,m,day)===today()){x.lineWidth=2;x.strokeStyle=T.fg;x.stroke()}tx(x,fa(day),xx+cellW/2,yy+20,{s:18,w:700,c:T.fg,a:'center'})}
  pFooter(x,W,H,T);showImage(c,'study-month-'+y+'-'+p2(m)+'.png',true);
 }
