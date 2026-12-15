@@ -220,7 +220,7 @@ assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
 assert.match(sw,/planner-pwa-v132/);
-assert.match(sw,/cache:'reload'/);
+assert.match(sw,/cache:\s*'reload'/);
 assert.ok(pwa.includes("VERSION = '1.0.32'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
