@@ -8,3 +8,8 @@ id = "e9474d619d2c4fda9ebf15fd7cc180ee"
 
 [ai]
 binding = "AI"
+
+[[d1_databases]]
+binding = "BACKUP_DB"
+database_name = "planner-backups-v1"
+database_id = "4f178ad5-8743-48a9-88a7-1b38b3794361"
