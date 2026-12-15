@@ -64,15 +64,27 @@ function selectTehranQuote(){
 }
 function tehranPoster(){return `<section class="tehran-poster" aria-label="تهران؛ هدف من"><img class="tehran-poster-bg" src="/tehran-animated.svg" alt="نمای متحرک تهران و برج میلاد در غروب و شب" loading="eager" decoding="async"><div class="tehran-poster-haze"></div><div class="tehran-poster-light"></div><div class="tehran-poster-copy"><div class="tehran-poster-kicker" dir="ltr">TEHRAN IS THE GOAL</div><div class="tehran-poster-quote">${esc(TEHRAN_ACTIVE_QUOTE)}</div><div class="tehran-poster-footer">دندان‌پزشکی • تهران</div></div></section>`;}
 function homeDayClock(parts,assigned,now,completed){
- const cx=56,cy=56,r=41,point=m=>{const a=m/1440*Math.PI*2-Math.PI/2;return{x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}};
- const arc=(start,end)=>{const a=point(start),b=point(end),large=end-start>720?1:0;return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`};
- const segments=assigned.map(({p,a})=>{const color=(C(a.c)?.color||'').match(/^#[0-9a-f]{3,8}$/i)?.[0]||'var(--accent)';const done=doneLog(today(),p.id);return `<path d="${arc(p.s,p.e)}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" opacity="${done?.42:'.96'}"><title>${esc(cname(a.c))} · ${ftime(p.s)} تا ${ftime(p.e)}</title></path>`}).join('');
- const ticks=[0,360,720,1080].map(m=>{const a=m/1440*Math.PI*2-Math.PI/2,x1=cx+46*Math.cos(a),y1=cy+46*Math.sin(a),x2=cx+49*Math.cos(a),y2=cy+49*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="currentColor" stroke-opacity=".48" stroke-width="1.8"/>`}).join('');
- const p=point(Math.max(0,Math.min(1439,now)));
+ const cx=70,cy=70;
+ const point=(m,r)=>{const a=m/720*Math.PI*2-Math.PI/2;return{x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}};
+ const arc=(start,end,r)=>{const a=point(start,r),b=point(end,r),large=end-start>360?1:0;return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`};
+ const segments=assigned.map(({p,a})=>{
+  const color=(C(a.c)?.color||'').match(/^#[0-9a-f]{3,8}$/i)?.[0]||'var(--accent)';
+  const done=doneLog(today(),p.id),paths=[];
+  let cursor=p.s;
+  while(cursor<p.e){
+   const half=cursor<720?0:1,limit=half?1440:720,finish=Math.min(p.e,limit);
+   const from=cursor-half*720,to=finish-half*720,r=half?43:54;
+   if(to>from)paths.push(`<path d="${arc(from,to,r)}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" opacity="${done?.42:'.96'}"><title>${esc(cname(a.c))} · ${ftime(cursor)} تا ${ftime(finish)}</title></path>`);
+   cursor=finish;
+  }
+  return paths.join('');
+ }).join('');
+ const ticks=[0,180,360,540].map(m=>{const a=m/720*Math.PI*2-Math.PI/2,x1=cx+57*Math.cos(a),y1=cy+57*Math.sin(a),x2=cx+60*Math.cos(a),y2=cy+60*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="currentColor" stroke-opacity=".48" stroke-width="1.8"/>`}).join('');
+ const half=now<720?0:1,minute=now-half*720,r=half?43:54,p=point(Math.max(0,Math.min(719,minute)),r);
  const active=assigned.find(x=>now>=x.p.s&&now<x.p.e),next=assigned.find(x=>x.p.s>now&&!doneLog(today(),x.p.id)),focus=active||next;
  const line=focus?`${cname(focus.a.c)} · ${ftime(focus.p.s)}–${ftime(focus.p.e)}`:assigned.length?'برنامهٔ امروز تمام شده':'هنوز پارت درسی نداری';
- const labels=`<g class="home-clock-labels" fill="currentColor" font-size="8" font-weight="700" text-anchor="middle"><text x="56" y="9">۱۲</text><text x="103" y="59">۳</text><text x="56" y="108">۶</text><text x="9" y="59">۹</text></g>`;
- return `<section class="home-day-clock" aria-label="نمای ساعت‌محور برنامهٔ امروز"><div class="home-day-clock-dial"><svg viewBox="0 0 112 112" role="img" aria-label="ساعت ۲۴ ساعته؛ ۱۲ بالا، ۳ راست، ۶ پایین و ۹ چپ">${ticks}<circle cx="56" cy="56" r="41" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="7"/>${segments}<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="3.8" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/><circle cx="56" cy="56" r="2.4" fill="currentColor"/>${labels}</svg><b>${ftime(now)}</b></div><div class="home-day-clock-copy"><span>نقشهٔ امروز</span><strong>${fa(assigned.length)} پارت <i>·</i> ${fa(completed)} انجام‌شده</strong><small>${esc(line)}</small></div></section>`;
+ const labels=`<g class="home-clock-labels" fill="currentColor" font-size="9" font-weight="800" text-anchor="middle"><text x="70" y="12">۱۲</text><text x="128" y="74">۳</text><text x="70" y="136">۶</text><text x="12" y="74">۹</text></g>`;
+ return `<section class="home-day-clock" aria-label="ساعت دیواری ۲۴ ساعتهٔ برنامهٔ امروز"><div class="home-day-clock-dial"><svg viewBox="0 0 140 140" role="img" aria-label="ساعت ۱۲ ساعتهٔ دوحلقه‌ای؛ حلقهٔ بیرونی از نیمه‌شب تا ظهر و حلقهٔ داخلی از ظهر تا نیمه‌شب"><circle cx="70" cy="70" r="54" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="7"/><circle cx="70" cy="70" r="43" fill="none" stroke="currentColor" stroke-opacity=".10" stroke-width="7"/>${ticks}${segments}<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/><circle cx="70" cy="70" r="2.5" fill="currentColor"/>${labels}</svg><b>${ftime(now)}</b></div><div class="home-day-clock-copy"><span>نقشهٔ ۲۴ساعتهٔ امروز</span><strong>${fa(assigned.length)} پارت <i>·</i> ${fa(completed)} انجام‌شده</strong><small>${esc(line)}</small></div></section>`;
 }
 function homeV(){
  const t=today(),now=nowMin(),dw=wd(t),[jy,jm,jd]=J(t);
