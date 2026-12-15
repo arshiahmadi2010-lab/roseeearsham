@@ -270,7 +270,7 @@ return`<div class=card><h2>نمای کلی هفته</h2><div class=bh><span></sp
 function weekV(){
  const w=wkLabel(),ps=dayParts(CD),tot=planOn(CD),filled=ps.filter(p=>asg(CD,p)).length;
  const ws=addD(CD,-wd(CD)),weekPs=Array.from({length:7},(_,i)=>dayParts(addD(ws,i))).flat();
- const weekMinutes=weekPs.reduce((n,p)=>n+p.e-p.s,0),weekFilled=weekPs.filter(p=>asg(addD(ws,0),p)).length;
+ const weekMinutes=weekPs.reduce((n,p)=>n+p.e-p.s,0),weekFilled=Array.from({length:7},(_,i)=>{const d=addD(ws,i);return dayParts(d).filter(p=>asg(d,p)).length}).reduce((a,b)=>a+b,0);
  const dayName=DAYS[wd(CD)],dayDate=fj(CD,1);
  return `${startCard()}<div class="planner-page planner-week">
   <header class="planner-heading">
