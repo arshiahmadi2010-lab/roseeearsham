@@ -1,6 +1,6 @@
 /* Visual cleanup v1 — presentation only; application logic and data untouched */
 :root{
- --font:'Vazirmatn',Tahoma,system-ui,sans-serif;
+ --font:'Vazirmatn','Noto Sans Arabic','Noto Naskh Arabic',Tahoma,Arial,sans-serif;
  --radius-card:20px;
  --shadow:0 8px 26px rgba(0,0,0,.10);
 }
