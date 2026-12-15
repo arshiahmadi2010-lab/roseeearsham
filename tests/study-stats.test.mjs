@@ -195,7 +195,7 @@ assert.match(css,/poster-preview-standard/);
 
 assert.match(sw,/planner-pwa-v124/);
 assert.match(sw,/cache:'reload'/);
-assert.match(pwa,/VERSION='1\\.0\\.24'/);
+assert.ok(pwa.includes("VERSION='1.0.24'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
