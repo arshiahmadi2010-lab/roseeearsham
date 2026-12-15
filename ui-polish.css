@@ -195,7 +195,6 @@ nav button.on svg{background:color-mix(in srgb,var(--accent) 13%,transparent)}
  .home-plan-card .cp{font-size:9px;padding:4px 6px}
  .home-page>.home-overdue{align-items:flex-start;flex-wrap:wrap}
 }
-:root[data-ptheme="mono"] .home-page>.home-advice{background:#f7f7f7;border-color:#e7e7e7}
 
 /* ===== Statistics redesign ===== */
 .stats-page{display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
