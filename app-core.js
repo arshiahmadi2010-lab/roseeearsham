@@ -37,7 +37,7 @@ const OKCOL=x=>typeof x==='string'&&/^#[0-9a-f]{3,8}$/i.test(x);
 const cut=(x,n)=>String(x==null?'':x).slice(0,n);
 function clean(s){
 const arr=a=>Array.isArray(a)?a:[],fin=x=>x!=null&&x!==''&&Number.isFinite(+x);
-s.goal=Math.max(.5,Math.min(24,+s.goal||4));s.deskFace=[0,1,2].includes(+s.deskFace)?+s.deskFace:0;s.fx=s.fx!==false;s.prefs=s.prefs&&typeof s.prefs==='object'?s.prefs:{};s.prefs={density:['compact','comfortable','spacious'].includes(s.prefs.density)?s.prefs.density:'comfortable',fontScale:Math.max(90,Math.min(115,+s.prefs.fontScale||100)),defaultPart:[45,60,75,90,120,150,180].includes(+s.prefs.defaultPart)?+s.prefs.defaultPart:90,homeWidgets:Array.isArray(s.prefs.homeWidgets)?[...new Set(s.prefs.homeWidgets.filter(x=>['focus','progress','summary','shortcuts'].includes(x)))]:['focus','progress','summary','shortcuts']};s.timerDim=Math.max(15,Math.min(85,fin(s.timerDim)?+s.timerDim:48));
+s.goal=Math.max(.5,Math.min(24,+s.goal||4));s.deskFace=[0,1,2].includes(+s.deskFace)?+s.deskFace:0;s.fx=s.fx!==false;s.prefs=s.prefs&&typeof s.prefs==='object'?s.prefs:{};s.prefs={density:['compact','comfortable','spacious'].includes(s.prefs.density)?s.prefs.density:'comfortable',fontScale:Math.max(90,Math.min(115,+s.prefs.fontScale||100)),defaultPart:[45,60,75,90,120,150,180].includes(+s.prefs.defaultPart)?+s.prefs.defaultPart:90,defaultBreak:[0,5,10,15,20,30,45].includes(+s.prefs.defaultBreak)?+s.prefs.defaultBreak:15,partTemplateText:cut(s.prefs.partTemplateText,6000),homeWidgets:Array.isArray(s.prefs.homeWidgets)?[...new Set(s.prefs.homeWidgets.filter(x=>['focus','progress','summary','shortcuts'].includes(x)))]:['focus','progress','summary','shortcuts']};s.timerDim=Math.max(15,Math.min(85,fin(s.timerDim)?+s.timerDim:48));
 s.courses=arr(s.courses).filter(c=>c&&OKID(c.id)).map(c=>({id:c.id,name:cut(c.name,100),color:OKCOL(c.color)?c.color:'#7a8591',w:+c.w||3,ic:cut(c.ic,8).replace(/[<>&"'`]/g,''),topics:arr(c.topics).filter(t=>t&&OKID(t.id)).map(t=>({id:t.id,name:cut(t.name,200),w:[1,2,3].includes(+t.w)?+t.w:2,st:[0,1,2].includes(+t.st)?+t.st:0}))}));
 s.parts=s.parts.map(a=>arr(a).filter(p=>p&&OKID(p.id)&&fin(p.s)&&fin(p.e)&&+p.s>=0&&+p.e<=1440&&+p.e>+p.s).map(p=>({id:p.id,name:cut(p.name,60),s:+p.s,e:+p.e})));
 const pids=new Set(s.parts.flat().map(p=>p.id)),cids=new Set(s.courses.map(c=>c.id)),as=v=>({c:v.c,tp:OKID(v.tp)?v.tp:'',n:cut(v.n,300)});
@@ -174,11 +174,34 @@ const noParts=()=>S.parts.every(a=>!a.length);
 const purgeCourse=id=>{Object.keys(S.tpl).forEach(k=>{if(S.tpl[k].c==id)delete S.tpl[k]});Object.keys(S.ov).forEach(k=>{if(S.ov[k]&&S.ov[k].c==id)S.ov[k]=0})};
 const purgeParts=i=>{S.parts[i].forEach(p=>{delete S.tpl[p.id];Object.keys(S.ov).forEach(k=>{if(k.endsWith('|'+p.id))delete S.ov[k]})})};
 function fillParts(){S.parts=S.parts.map(a=>a.length?a:[['پارت ۱',480,600],['پارت ۲',630,750],['پارت ۳',960,1080]].map(([name,s,e])=>({id:uid(),name,s,e})))}
+function parseNaturalPartTemplate(raw,defaultPart=90,defaultBreak=15){
+ const digits=String(raw||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const words={'یک':'1','دو':'2','سه':'3','چهار':'4','پنج':'5','شش':'6','هفت':'7','هشت':'8','نه':'9','ده':'10'};
+ const lines=digits.split(/[\n؛]+/).map(x=>x.trim()).filter(Boolean),groups=[];
+ const clock=x=>{const a=x.split(':').map(Number),h=a[0],m=a.length>1?a[1]:0;if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||h>24||m<0||m>59||(h===24&&m!==0))return null;return h*60+m};
+ for(let i=0;i<lines.length;i++){
+  let line=lines[i];for(const [w,n] of Object.entries(words))line=line.replace(new RegExp('(^|\\s)'+w+'(?=\\s*پارت)','g'),'$1'+n);
+  const cm=line.match(/(\d+)\s*پارت/),rm=line.match(/(?:از\s*)?(?:ساعت\s*)?(\d{1,2}(?::\d{1,2})?)\s*تا\s*(\d{1,2}(?::\d{1,2})?)/);
+  if(!cm||!rm)throw Error('خط '+(i+1)+' باید تعداد پارت و بازهٔ ساعت را مشخص کند.');
+  const count=+cm[1],start=clock(rm[1]),end=clock(rm[2]);
+  if(!Number.isInteger(count)||count<1||count>12||start==null||end==null||end<=start)throw Error('تعداد پارت یا ساعت‌های خط '+(i+1)+' معتبر نیست.');
+  let rest=defaultBreak;const br=line.match(/(\d+)\s*دقیقه\s*استراحت|استراحت\s*(\d+)\s*دقیقه/);
+  if(br)rest=+(br[1]||br[2]);else if(/بدون\s*استراحت/.test(line))rest=0;
+  if(rest<0||rest>180)throw Error('مدت استراحت خط '+(i+1)+' معتبر نیست.');
+  const available=end-start-rest*(count-1),last=available-defaultPart*(count-1);
+  if(available<=0||last<=0)throw Error('زمان خط '+(i+1)+' برای '+count+' پارت با پیش‌فرض فعلی کافی نیست.');
+  const parts=[];let cursor=start;
+  for(let j=0;j<count;j++){const duration=j===count-1?last:defaultPart;parts.push({s:cursor,e:cursor+duration,name:'پارت '+(j+1)});cursor+=duration+(j<count-1?rest:0)}
+  groups.push({start,end,count,rest,parts});
+ }
+ for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++)if(groups[i].start<groups[j].end&&groups[j].start<groups[i].end)throw Error('بازه‌های زمانی با یکدیگر هم‌پوشانی دارند.');
+ return {groups,parts:groups.flatMap(g=>g.parts),total:groups.reduce((n,g)=>n+g.parts.length,0)};
+}
 function swapAcross(dA,a,dB,b){const A=asg(dA,findPart(a)),B=asg(dB,findPart(b));S.ov[dA+'|'+a]=B||0;S.ov[dB+'|'+b]=A||0;
 const sw=o=>{if(o.date==dA&&o.part==a){o.date=dB;o.part=b}else if(o.date==dB&&o.part==b){o.date=dA;o.part=a}};
 S.logs.forEach(sw);S.timeEntries.forEach(sw);
 [[dA,a],[dB,b]].forEach(([d,pid])=>{const p=findPart(pid),n=p&&asg(d,p);S.logs.forEach(l=>{if(l.date==d&&l.part==pid){l.c=n?n.c:'';l.tp=n?n.tp:'';if(l.src=='part'||l.src=='manual-time')l.h=~~(p.s/60)}});syncPartLog(d,pid)})}
-let M=null,D={},V='home',OC=null,CD=today(),ST_DATE=today(),ST_RANGE_FROM=addD(today(),-29),ST_RANGE_TO=today(),PS='w',PMo=null,PYr=null,SD=null,SPD=wd(today()),PERR='',PVm='l',TSCREEN=false,TIMER_FOCUS=false,WL=null,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
+let PART_PREVIEW=null,M=null,D={},V='home',OC=null,CD=today(),ST_DATE=today(),ST_RANGE_FROM=addD(today(),-29),ST_RANGE_TO=today(),PS='w',PMo=null,PYr=null,SD=null,SPD=wd(today()),PERR='',PVm='l',TSCREEN=false,TIMER_FOCUS=false,WL=null,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
 const err=m=>{const e=$('#merr');if(e)e.textContent=m;return false};
 async function wake(){try{if(!WL&&(DESK||(TSCREEN&&S.activeTimer&&S.activeTimer.running))&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){WL=null}}
 function relWake(){try{if(WL){WL.release();WL=null}}catch(e){WL=null}}
