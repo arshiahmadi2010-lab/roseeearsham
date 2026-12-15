@@ -1474,3 +1474,11 @@ nav .navgo{display:none!important}
 @keyframes stats-reset-in{from{opacity:0}to{opacity:1}}@keyframes stats-reset-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:440px){.stats-reset-dialog{padding:21px 17px}.stats-reset-actions{grid-template-columns:1fr}.stats-reset-actions button:first-child{order:2}}
 @media(prefers-reduced-motion:reduce){.stats-reset-backdrop,.stats-reset-dialog{animation:none}}
+
+/* Refined poster system: balanced 4:5 reports and adaptive plan sheets */
+.image-sheet{width:min(94vw,900px);max-width:900px;max-height:94dvh;display:flex;flex-direction:column;gap:10px}
+.image-sheet #imgprev{width:auto;max-width:100%;height:auto;max-height:calc(94dvh - 150px);object-fit:contain;align-self:center;border-radius:18px;background:var(--surface);box-shadow:0 16px 42px rgba(0,0,0,.24);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line))}
+.poster-preview-standard{display:block;width:auto;height:auto;max-width:100%;max-height:calc(94dvh - 150px);object-fit:contain;margin:0 auto;border-radius:18px}
+.poster-preview-meta{padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));width:max-content;max-width:100%;margin:0 auto 4px}
+.poster-preview-actions{display:flex;justify-content:center;gap:12px;flex-shrink:0}
+@media(max-width:640px){.image-sheet{width:100%;max-width:none;max-height:96dvh;gap:8px}.poster-preview-standard{max-height:calc(96dvh - 170px);max-width:100%}.image-sheet #imgprev{max-height:calc(96dvh - 170px)}}
