@@ -140,3 +140,8 @@ assert.match(css,/natural-part-preview/);
 assert.match(core,/subjectText/);
 assert.match(actions,/g.courseId=found.id/);
 assert.match(actions,/S.tpl\[created.id\]/);
+
+assert.match(views,/function homeDayClock/);
+assert.match(views,/homeDayClock\(parts,assigned,now,completed\)/);
+assert.match(views,/home-day-clock-dial/);
+assert.match(css,/home-day-clock/);
