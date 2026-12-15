@@ -36,3 +36,33 @@
   rail.scrollLeft+=e.deltaY;e.preventDefault();
  },{passive:false});
 })();
+/* Anchor the fixed navigation to the actual app content center, not the viewport. */
+(()=>{
+ const root=document.documentElement;
+ let observer=null,resizeObserver=null,scheduled=false;
+ const align=()=>{
+  scheduled=false;
+  const nav=document.querySelector('#app nav'),wrap=document.querySelector('#app .wrap');
+  if(!nav||!wrap)return;
+  const rect=wrap.getBoundingClientRect();
+  const center=rect.left+rect.width/2;
+  root.style.setProperty('--planner-app-center',center+'px');
+  nav.style.setProperty('left',center+'px','important');
+  nav.style.setProperty('right','auto','important');
+  nav.style.setProperty('transform','translateX(-50%)','important');
+ };
+ const queue=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(align)};
+ const start=()=>{
+  queue();
+  if(observer)observer.disconnect();
+  observer=new MutationObserver(queue);
+  observer.observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+  if(resizeObserver)resizeObserver.disconnect();
+  resizeObserver=new ResizeObserver(queue);
+  const wrap=document.querySelector('#app .wrap');
+  if(wrap)resizeObserver.observe(wrap);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ window.addEventListener('resize',queue,{passive:true});
+ window.addEventListener('orientationchange',queue,{passive:true});
+})();
