@@ -1503,3 +1503,17 @@ nav .navgo{display:none!important}
 .planner-update-actions button{flex:1;min-height:44px}
 @media(max-width:520px){.planner-version-tools{gap:5px}.planner-version-label{font-size:8px}.planner-update-check{font-size:9px;padding-inline:7px}.planner-update-status{display:none}.top{gap:7px}.brand-lockup{min-width:0}.brand-lockup small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.planner-update-check{transition:none}}
+
+/* Update controls live inside a dedicated, collapsed settings accordion */
+.planner-update-card{display:grid;gap:12px}
+.planner-update-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.planner-update-card-head>div{display:grid;gap:4px}
+.planner-update-card-head b{font-size:13px}
+.planner-update-card-head small{font-size:11px;color:var(--muted)}
+.planner-update-card .planner-version-label{font-size:10px;padding:6px 9px;border-radius:8px;background:var(--accent-wash);color:var(--accent);border:1px solid var(--accent-border)}
+.planner-update-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.planner-update-controls .planner-update-check{min-height:40px;padding:9px 15px;font-size:12px}
+.planner-update-controls .planner-update-status{font-size:11px;color:var(--muted);max-width:100%;white-space:normal}
+.planner-update-controls .planner-update-status[data-state=ok]{color:var(--good)}
+.planner-update-controls .planner-update-status[data-state=ready]{color:var(--accent)}
+.planner-update-controls .planner-update-status[data-state=error]{color:var(--danger)}
