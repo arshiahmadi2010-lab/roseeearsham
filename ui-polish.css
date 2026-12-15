@@ -956,3 +956,19 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 .stats-poster-range{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.stats-poster-range>div{flex:1 1 100%;margin-bottom:2px}.stats-poster-range>div b{font-size:12px}.stats-poster-range label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:var(--muted)}.stats-poster-range input{min-width:145px}
 @media(max-width:700px){.planner-period-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.planner-period-head>div b{font-size:15px}.planner-month-calendar .mc{min-height:54px}.planner-year-days{gap:2px}.planner-year-day{height:20px;font-size:7px}.stats-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-poster-range{display:grid;grid-template-columns:1fr 1fr}.stats-poster-range>div{grid-column:1/-1}.stats-poster-range label input{min-width:0;width:100%;box-sizing:border-box}.stats-poster-range>.btn{grid-column:1/-1;width:100%}}
 @media(max-width:390px){.planner-year-days{gap:1px}.planner-year-day{height:17px;font-size:6px;border-radius:3px}.planner-period-summary>div{padding:10px}.planner-period-summary b{font-size:12px}}
+
+
+/* Large, readable poster preview */
+.back:has(.image-sheet){align-items:center;padding:14px}
+.image-sheet{width:min(94vw,920px);max-width:920px;max-height:94vh;border-radius:22px;padding:20px;overflow:auto}
+.poster-preview-meta{font-size:13px;color:var(--muted);margin:0 0 12px;text-align:center;font-weight:600}
+.poster-preview-square{display:block;width:min(100%,80vh);max-width:100%;height:auto;max-height:80vh;aspect-ratio:1/1;object-fit:contain;margin:0 auto;border-radius:18px;background:#101827;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.poster-preview-page{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;margin:0 auto;border-radius:16px;background:#101827}
+.poster-preview-actions{margin-top:14px}
+@media(max-width:640px){
+ .back:has(.image-sheet){align-items:flex-end;padding:0}
+ .image-sheet{width:100%;max-width:none;max-height:96vh;border-radius:22px 22px 0 0;padding:14px max(14px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px))}
+ .poster-preview-square{width:100%;max-height:76vh}
+ .poster-preview-page{max-height:70vh}
+ .poster-preview-meta{font-size:12px;margin-bottom:8px}
+}
