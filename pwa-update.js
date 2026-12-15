@@ -1,7 +1,7 @@
 /* Planner PWA update manager · release v1.0.26 */
 if('serviceWorker' in navigator){
  (()=> {
-  const VERSION='1.0.26';
+  const VERSION='1.0.27';
   let reg=null,accepted=false,reloading=false,promptShown=false,deferred=false,checking=false,lastCheck=0;
   let uiObserver=null;
   const $=s=>document.querySelector(s);
