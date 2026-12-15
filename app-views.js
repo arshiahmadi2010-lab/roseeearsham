@@ -376,7 +376,20 @@ function pCourseRows(x,items,y,W,T,max=5){const rows=items.slice(0,max),mx=Math.
 function pCourses(a,b){const o={};S.logs.filter(l=>l.date>=a&&l.date<=b&&l.min>0).forEach(l=>o[l.c]=(o[l.c]||0)+l.min);return Object.keys(o).map(k=>({k,v:o[k]})).sort((u,v)=>v.v-u.v)}
 function pTry(fn){Promise.resolve().then(fn).catch(e=>{console.error('Poster generation:',e);toast(e&&e.message?e.message:'ساخت پوستر انجام نشد؛ دوباره تلاش کن.')})}
 let IMG=null;
-function showImage(c,name,square=false){try{const outW=square?1800:2480,outH=square?1800:3508,page=document.createElement('canvas');page.width=outW;page.height=outH;const px=page.getContext('2d');if(!px)throw new Error('امکان ساخت تصویر فراهم نیست.');const T=THC();paintBg(px,outW,outH,T);px.imageSmoothingEnabled=true;px.imageSmoothingQuality='high';if(square){px.drawImage(c,0,0,outW,outH)}else{const scale=Math.min(outW/c.width,outH/c.height),dw=c.width*scale,dh=c.height*scale;px.drawImage(c,(outW-dw)/2,(outH-dh)/2,dw,dh)}page.toBlob(b=>{if(!b){toast('ساخت فایل تصویر ناموفق بود؛ دوباره تلاش کن.');return}if(IMG)try{URL.revokeObjectURL(IMG.url)}catch(e){}IMG={blob:b,name,url:URL.createObjectURL(b),square};M={kind:'img',t:square?'پیش‌نمایش پوستر عملکرد':'پیش‌نمایش پوستر برنامه',b:'<div class="poster-preview-meta">'+(square?'مربع ۱:۱ · ۱۸۰۰ × ۱۸۰۰ پیکسل':'A4 عمودی · ۲۴۸۰ × ۳۵۰۸ پیکسل')+'</div><img id="imgprev" class="'+(square?'poster-preview-square':'poster-preview-page')+'" src="'+IMG.url+'" alt="پیش‌نمایش پوستر"><div class="row poster-preview-actions"><button class="btn p grow" data-a="imgshare">اشتراک‌گذاری</button><button class="btn grow" data-a="imgdl">ذخیره تصویر</button></div>'};render()},'image/png')}catch(e){console.error('Poster:',e);toast('مرورگر نتوانست پوستر را آماده کند.')}}
+function showImage(c,name,square=false){try{
+ const outW=1800,outH=square?2250:Math.max(2250,Math.min(3200,Math.round(1800*c.height/c.width))),page=document.createElement('canvas');
+ page.width=outW;page.height=outH;
+ const px=page.getContext('2d');if(!px)throw new Error('امکان ساخت تصویر فراهم نیست.');
+ const T=THC();paintBg(px,outW,outH,T);px.imageSmoothingEnabled=true;px.imageSmoothingQuality='high';
+ const scale=Math.min(outW/c.width,outH/c.height),dw=c.width*scale,dh=c.height*scale;
+ px.drawImage(c,(outW-dw)/2,(outH-dh)/2,dw,dh);
+ page.toBlob(b=>{if(!b){toast('ساخت فایل تصویر ناموفق بود؛ دوباره تلاش کن.');return}
+ if(IMG)try{URL.revokeObjectURL(IMG.url)}catch(e){}
+ IMG={blob:b,name,url:URL.createObjectURL(b),square};
+ const meta=square?'پوستر عملکرد · نسبت ۴:۵ · ۱۸۰۰ × ۲۲۵۰':'پوستر برنامه · عمودی متناسب · ۱۸۰۰ پیکسل عرض';
+ M={kind:'img',t:square?'پیش‌نمایش پوستر عملکرد':'پیش‌نمایش پوستر برنامه',b:'<div class="poster-preview-meta">'+meta+'</div><img id="imgprev" class="poster-preview-standard" src="'+IMG.url+'" alt="پیش‌نمایش پوستر"><div class="row poster-preview-actions"><button class="btn p grow" data-a="imgshare">اشتراک‌گذاری</button><button class="btn grow" data-a="imgdl">ذخیره تصویر</button></div>'};
+ render()},'image/png')
+ }catch(e){console.error('Poster:',e);toast('مرورگر نتوانست پوستر را آماده کند.')}}
 
 function posterRow(x,y,left,right,W,T,sub){pCard(x,72,y,W-144,76,T,.05);tx(x,left,W-105,y+32,{s:26,w:700,c:T.fg,m:W-330});tx(x,right,105,y+32,{s:24,w:600,c:T.mu,a:'left',m:210});if(sub)tx(x,sub,W-105,y+61,{s:18,w:400,c:T.mu,m:W-190})}
 function posterEmpty(x,y,W,T,msg){tx(x,msg,W/2,y+34,{s:25,w:500,c:T.mu,a:'center',m:W-160});return y+70}
@@ -437,49 +450,49 @@ function pMiniDayRows(x,items,y,W,T){
  items.forEach((q,i)=>{const yy=y+i*31;tx(x,q.label,W-86,yy+18,{s:17,w:650,c:T.fg,m:150});pBar(x,260,yy+4,570,10,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',220,yy+18,{s:16,w:600,c:T.mu,a:'left'})});
 }
 async function makeToday(){
- await fontsReady();const W=1080,H=1080,d=today(),m=minOn(d),target=plannedOn(d),pr=target?m/target:0,courses=pCourses(d,d),ps=dayParts(d).filter(p=>asg(d,p)),completed=ps.filter(p=>doneLog(d,p.id)).length,[c,x]=cvs(W,H),T=THC();
+ await fontsReady();const W=1080,H=1350,d=today(),m=minOn(d),target=plannedOn(d),pr=target?m/target:0,courses=pCourses(d,d),ps=dayParts(d).filter(p=>asg(d,p)),completed=ps.filter(p=>doneLog(d,p.id)).length,[c,x]=cvs(W,H),T=THC();
  paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد امروز',DAYS[wd(d)]+' · '+fj(d,1),W,T);
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(m),W-112,420,{s:104,w:800,c:T.fg});tx(x,'زمان مطالعهٔ ثبت‌شده',W-112,463,{s:26,c:T.mu});tx(x,target?'تحقق برنامهٔ امروز':'برای امروز هدف زمانی ثبت نشده',112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pr,T.ac,T);
  pSquareMetrics(x,[{v:target?fa(Math.round(pr*100))+'٪':'—',l:'تحقق برنامه'},{v:fa(completed)+' از '+fa(ps.length),l:'پارت تکمیل‌شده'},{v:fa(streak())+' روز',l:'تداوم مطالعه'}],530,T);
- tx(x,'سهم درس‌ها در عملکرد امروز',W-72,730,{s:30,w:800,c:T.fg});pCompactCourseRows(x,courses,758,W,T,4);
+ tx(x,'سهم درس‌ها در عملکرد امروز',W-72,790,{s:30,w:800,c:T.fg});pCompactCourseRows(x,courses,758,W,T,4);
  pFooter(x,W,H,T);showImage(c,'study-daily-'+d+'.png',true);
 }
 async function makeWeek(){
- await fontsReady();const W=1080,H=1080,ws=addD(CD,-wd(CD)),we=addD(ws,6),tot=rangeMin(ws,we),days=Array.from({length:7},(_,i)=>{const d=addD(ws,i);return{d,v:minOn(d)}}),active=days.filter(q=>q.v>0).length,avg=active?tot/active:0,planned=days.reduce((n,q)=>n+plannedOn(q.d),0),pct=planned?tot/planned:null,[c,x]=cvs(W,H),T=THC();
+ await fontsReady();const W=1080,H=1350,ws=addD(CD,-wd(CD)),we=addD(ws,6),tot=rangeMin(ws,we),days=Array.from({length:7},(_,i)=>{const d=addD(ws,i);return{d,v:minOn(d)}}),active=days.filter(q=>q.v>0).length,avg=active?tot/active:0,planned=days.reduce((n,q)=>n+plannedOn(q.d),0),pct=planned?tot/planned:null,[c,x]=cvs(W,H),T=THC();
  paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد هفتگی',fj(ws,1)+' تا '+fj(we,1),W,T);
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در این هفته',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف هفتگی':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
  pSquareMetrics(x,[{v:fa(active)+' روز',l:'روزهای فعال'},{v:fh(avg)+' ساعت',l:'میانگین روز فعال'},{v:fa(days.reduce((n,q)=>n+dayParts(q.d).filter(p=>asg(q.d,p)).length,0)),l:'پارت‌های برنامه‌ریزی‌شده'}],530,T);
- tx(x,'روند مطالعه در روزهای هفته',W-72,730,{s:30,w:800,c:T.fg});pMiniDayRows(x,days.map(q=>({label:DAYS[wd(q.d)]+' · '+fj(q.d,1),v:q.v})),750,W,T);
+ tx(x,'روند مطالعه در روزهای هفته',W-72,790,{s:30,w:800,c:T.fg});pMiniDayRows(x,days.map(q=>({label:DAYS[wd(q.d)]+' · '+fj(q.d,1),v:q.v})),810,W,T);
  pFooter(x,W,H,T);showImage(c,'study-week-'+ws+'.png',true);
 }
 async function makeMonth(y,m){
- await fontsReady();const W=1080,H=1080,n=jml(y,m),a=isoJ(y,m,1),b=isoJ(y,m,n),tot=monthMin(y,m),days=Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))),planned=Array.from({length:n},(_,i)=>plannedOn(isoJ(y,m,i+1))).reduce((u,v)=>u+v,0),pct=planned?tot/planned:null,act=days.filter(v=>v>0).length,avg=tot/Math.max(1,n),off=wd(a),weeks=Math.ceil((off+n)/7),[c,x]=cvs(W,H),T=THC();
+ await fontsReady();const W=1080,H=1350,n=jml(y,m),a=isoJ(y,m,1),b=isoJ(y,m,n),tot=monthMin(y,m),days=Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))),planned=Array.from({length:n},(_,i)=>plannedOn(isoJ(y,m,i+1))).reduce((u,v)=>u+v,0),pct=planned?tot/planned:null,act=days.filter(v=>v>0).length,avg=tot/Math.max(1,n),off=wd(a),weeks=Math.ceil((off+n)/7),[c,x]=cvs(W,H),T=THC();
  paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد ماهانه',MONTHS[m-1]+' '+fa(y),W,T);
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در این ماه',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف ماهانه':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
  pSquareMetrics(x,[{v:fa(act)+' روز',l:'روزهای دارای مطالعه'},{v:fh(avg)+' ساعت',l:'میانگین روزانه'},{v:fa(n)+' روز',l:'روزهای ماه'}],530,T);
- tx(x,'تقویم فعالیت ماه',W-72,730,{s:30,w:800,c:T.fg});
- const cellW=118,gap=8,cellH=29,left=72,top=755,max=Math.max(1,...days);
+ tx(x,'تقویم فعالیت ماه',W-72,790,{s:30,w:800,c:T.fg});
+ const cellW=118,gap=8,cellH=29,left=72,top=820,max=Math.max(1,...days);
  DS.forEach((q,i)=>tx(x,q,left+i*(cellW+gap)+cellW/2,748,{s:15,w:600,c:T.mu,a:'center'}));
  for(let day=1;day<=n;day++){const k=off+day-1,col=k%7,row=~~(k/7),xx=left+col*(cellW+gap),yy=top+row*(cellH+5),v=days[day-1],ratio=v?Math.min(1,v/max):0;rr(x,xx,yy,cellW,cellH,10);x.fillStyle=v?hexA(T.ac,.16+.68*ratio):hexA(T.fg,.055);x.fill();if(isoJ(y,m,day)===today()){x.lineWidth=2;x.strokeStyle=T.fg;x.stroke()}tx(x,fa(day),xx+cellW/2,yy+20,{s:18,w:700,c:T.fg,a:'center'})}
  pFooter(x,W,H,T);showImage(c,'study-month-'+y+'-'+p2(m)+'.png',true);
 }
 async function makeYear(y){
- await fontsReady();const W=1080,H=1080,a=isoJ(y,1,1),b=isoJ(y,12,jml(y,12)),tot=yearMin(y),months=Array.from({length:12},(_,i)=>({m:i+1,v:monthMin(y,i+1)})),activeDates=new Set(S.logs.filter(l=>l.date>=a&&l.date<=b&&l.min>0).map(l=>l.date)),active=activeDates.size,best=months.reduce((p,q)=>q.v>p.v?q:p,{m:0,v:0}),planned=Array.from({length:yearDays(y)},(_,i)=>plannedOn(addD(a,i))).reduce((p,v)=>p+v,0),pct=planned?tot/planned:null,avg=tot/Math.max(1,active),mx=Math.max(1,...months.map(q=>q.v)),[c,x]=cvs(W,H),T=THC();
+ await fontsReady();const W=1080,H=1350,a=isoJ(y,1,1),b=isoJ(y,12,jml(y,12)),tot=yearMin(y),months=Array.from({length:12},(_,i)=>({m:i+1,v:monthMin(y,i+1)})),activeDates=new Set(S.logs.filter(l=>l.date>=a&&l.date<=b&&l.min>0).map(l=>l.date)),active=activeDates.size,best=months.reduce((p,q)=>q.v>p.v?q:p,{m:0,v:0}),planned=Array.from({length:yearDays(y)},(_,i)=>plannedOn(addD(a,i))).reduce((p,v)=>p+v,0),pct=planned?tot/planned:null,avg=tot/Math.max(1,active),mx=Math.max(1,...months.map(q=>q.v)),[c,x]=cvs(W,H),T=THC();
  paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد سالانه','سال '+fa(y)+' · مرور مسیر مطالعه',W,T);
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در سال',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف سالانه':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
  pSquareMetrics(x,[{v:fa(active)+' روز',l:'روزهای فعال'},{v:fh(avg)+' ساعت',l:'میانگین روز فعال'},{v:best.v?MONTHS[best.m-1]:'—',l:'پرمطالعه‌ترین ماه'}],530,T);
- tx(x,'مقایسهٔ ماه‌های سال',W-72,730,{s:30,w:800,c:T.fg});
- months.forEach((q,i)=>{const yy=750+i*18;tx(x,MONTHS[i],W-88,yy+14,{s:16,w:600,c:T.mu,m:95});pBar(x,190,yy+3,620,8,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',150,yy+14,{s:15,w:600,c:T.mu,a:'left'})});
+ tx(x,'مقایسهٔ ماه‌های سال',W-72,790,{s:30,w:800,c:T.fg});
+ months.forEach((q,i)=>{const yy=810+i*18;tx(x,MONTHS[i],W-88,yy+14,{s:16,w:600,c:T.mu,m:95});pBar(x,190,yy+3,620,8,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',150,yy+14,{s:15,w:600,c:T.mu,a:'left'})});
  pFooter(x,W,H,T);showImage(c,'study-year-'+y+'.png',true);
 }
 async function makeRangeReport(from,to){
- await fontsReady();const W=1080,H=1080,days=diff(to,from)+1,vals=Array.from({length:days},(_,i)=>minOn(addD(from,i))),total=vals.reduce((u,v)=>u+v,0),active=vals.filter(v=>v>0).length,courses=pCourses(from,to),avg=total/Math.max(1,days),[c,x]=cvs(W,H),T=THC();
+ await fontsReady();const W=1080,H=1350,days=diff(to,from)+1,vals=Array.from({length:days},(_,i)=>minOn(addD(from,i))),total=vals.reduce((u,v)=>u+v,0),active=vals.filter(v=>v>0).length,courses=pCourses(from,to),avg=total/Math.max(1,days),[c,x]=cvs(W,H),T=THC();
  paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد بازه','از '+fj(from,1)+' تا '+fj(to,1),W,T);
  pCard(x,72,310,W-144,184,T,.09);tx(x,fh(total),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در بازه',W-112,463,{s:26,c:T.mu});tx(x,fa(days)+' روز بررسی‌شده',112,463,{s:22,w:600,c:T.mu,a:'left'});
  pSquareMetrics(x,[{v:fa(active)+' روز',l:'روزهای فعال'},{v:fh(avg)+' ساعت',l:'میانگین روزانه'},{v:fa(courses.length),l:'درس‌های مطالعه‌شده'}],530,T);
- tx(x,'توزیع مطالعه در بازه',W-72,730,{s:30,w:800,c:T.fg});
+ tx(x,'توزیع مطالعه در بازه',W-72,790,{s:30,w:800,c:T.fg});
  const step=Math.max(1,Math.ceil(days/7)),buckets=[];for(let i=0;i<days;i+=step){const j=Math.min(days,i+step),v=vals.slice(i,j).reduce((u,z)=>u+z,0);buckets.push({label:step===1?fj(addD(from,i),1):(fj(addD(from,i),1)+' تا '+fj(addD(from,j-1),1)),v})}
- pMiniDayRows(x,buckets.slice(0,7).map(q=>({label:q.label,v:q.v})),750,W,T);
+ pMiniDayRows(x,buckets.slice(0,7).map(q=>({label:q.label,v:q.v})),810,W,T);
  pFooter(x,W,H,T);showImage(c,'study-range-'+from+'-'+to+'.png',true);
 }
 function recordV(){const total=S.studyRecords.reduce((n,x)=>n+x.minutes,0),tests=S.studyRecords.reduce((n,x)=>n+x.tests,0);return `<h1>ثبت عملکرد</h1><p class="muted sm">ثبت دقیق جلسه، روش مطالعه، تست‌ها و یادداشت‌ها؛ داده‌ها به آمار واقعی اضافه می‌شوند.</p><div class=row><button class=btn data-a=go data-v=courses>مدیریت درس‌ها و مباحث</button><button class=btn data-a=go data-v=exams>ثبت آزمون</button></div><div class=metric-grid><div class=metric><small>جلسات</small><b>${fa(S.studyRecords.length)}</b></div><div class=metric><small>زمان ثبت‌شده</small><b>${fh(total)}</b></div><div class=metric><small>تست‌ها</small><b>${fa(tests)}</b></div></div><div class=card><h2>ثبت جلسهٔ جدید</h2><div class=record-form><label>تاریخ</label><input id=recDate type=date value=${today()}><label>درس</label><select id=recCourse><option value="">بدون درس</option>${S.courses.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><label>مبحث</label><select id=recTopic><option value="">انتخاب مبحث</option>${S.courses.flatMap(c=>c.topics.map(t=>`<option value="${t.id}" data-course="${c.id}">${esc(c.name)} · ${esc(t.name)}</option>`)).join('')}</select><label>نوع مطالعه</label><select id=recMethod><option value=textbook>کتاب درسی</option><option value=learn>آموزش</option><option value=test>تست‌زنی</option><option value=review>مرور</option><option value=summary>جمع‌بندی</option><option value=homework>تمرین و تکلیف</option></select><label>مدت مطالعه (دقیقه)</label><input id=recMinutes type=number min=0 max=1440 placeholder="مثلاً ۹۰"><div class=record-four><div><label>کل تست</label><input id=recTests type=number min=0 value=0></div><div><label>درست</label><input id=recCorrect type=number min=0 value=0></div><div><label>غلط</label><input id=recWrong type=number min=0 value=0></div><div><label>نزده</label><input id=recBlank type=number min=0 value=0></div></div><label>یادداشت و اشکال‌ها</label><textarea id=recNote rows=3 placeholder="چه چیزی یاد گرفتی؟ کجا مشکل داشتی؟"></textarea><label class="record-review-option"><input id=recordAddReview type=checkbox checked> افزودن خودکار این مبحث به صف مرور</label><button class="btn p block" data-a=saveRecord>ثبت جلسه و افزودن به آمار</button></div></div><div class=card><h2>سوابق ثبت‌شده</h2>${S.studyRecords.slice().reverse().slice(0,40).map(x=>{const c=S.courses.find(z=>z.id===x.courseId),tp=c?.topics.find(z=>z.id===x.topicId);return `<div class=record-row><div class=grow><b>${esc(c?.name||'بدون درس')} · ${esc(tp?.name||'بدون مبحث')}</b><small>${fj(x.date,1)} · ${fa(x.minutes)} دقیقه · ${fa(x.tests)} تست</small><small>درست ${fa(x.correct)} / غلط ${fa(x.wrong)} / نزده ${fa(x.blank)}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><button class="btn d" data-a=deleteRecord data-id=${x.id}>حذف</button></div>`}).join('')||'<p class=muted>هنوز جلسه‌ای ثبت نشده.</p>'}</div>`}
