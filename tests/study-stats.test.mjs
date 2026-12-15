@@ -138,7 +138,7 @@ assert.match(css,/natural-part-preview/);
 
 assert.match(core,/subjectText/);
 assert.match(actions,/g.courseId=found.id/);
-assert.match(actions,/S.tpl\[created.id\]/);
+assert.match(actions,/S\.ov\[day\+'\|'\+created\.id\]/);\nassert.match(core,/const dayParts=d=>/);\nassert.match(core,/dayPlans/);\nassert.match(views,/برنامهٔ روزانه/);
 
 assert.match(views,/home-dashboard-v4/);
 assert.match(views,/home-today-overview-grid/);
