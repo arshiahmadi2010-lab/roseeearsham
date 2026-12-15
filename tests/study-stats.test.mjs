@@ -200,7 +200,7 @@ assert.match(css,/Refined poster system/);
 assert.match(css,/poster-preview-standard/);
 assert.match(views,/ذخیره رنگی/);
 assert.match(views,/ذخیره سیاه‌وسفید A4/);
-assert.match(views,/width=2480,H=3508/);
+assert.match(views,/W=2480,H=3508/);
 assert.match(views,/POSTER_PRINT_MODE/);
 assert.match(views,/bg:'#fff',sf:'#fff',fg:'#111'/);
 assert.match(views,/printRenderer/);
