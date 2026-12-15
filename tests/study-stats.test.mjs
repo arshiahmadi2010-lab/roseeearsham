@@ -206,3 +206,9 @@ assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
 assert.match(views,/v1\.0\.25/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
+
+assert.match(core,/\x27liquid\x27/);
+assert.match(views,/لیکویید گلس/);
+assert.match(app,/data-ptheme=\"liquid\"/);
+assert.match(ui,/LIQUID GLASS/);
+assert.match(sw,/planner-pwa-v126/);
