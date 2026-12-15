@@ -624,75 +624,69 @@ body{font-size:calc(15px * var(--ui-font-scale,1))}
 @media(max-width:370px){.home-day-clock{width:102px;flex-basis:102px}.home-day-clock-dial{width:100px;height:100px}}
 
 
-/* Desktop-first layout pass */
+/* Desktop layout v2 — controlled content width and page-specific hierarchy */
 @media(min-width:1000px){
- .wrap{width:min(94vw,1280px);max-width:1280px;padding-bottom:38px}
- .wrap.wide{width:min(95vw,1420px);max-width:1420px}
- .top{padding:20px 4px 12px}
- .top b{font-size:19px}
- .wrap h1{font-size:30px;margin:22px 4px 18px}
- .wrap h2{font-size:17px}
+ .wrap{width:100%;max-width:1120px;margin-inline:auto;padding:0 0 34px}
+ .wrap.wide{width:100%;max-width:1240px;margin-inline:auto}
+ .top{padding:18px 0 10px}
+ .top b{font-size:18px}
+ .wrap h1{font-size:28px;line-height:1.35;margin:18px 0 14px}
+ .wrap h2{font-size:16px}
  main{min-width:0}
- .card{padding:21px;margin-bottom:16px;border-radius:20px}
- .btn{min-height:44px;padding:10px 16px}
- nav{max-width:1080px;width:min(82vw,1080px);inset-inline:50%;transform:translateX(50%);bottom:18px;padding:8px 14px;border-radius:20px}
- nav div{gap:7px}
- nav button{min-height:48px;font-size:12px}
- .mini{max-width:920px;bottom:104px}
- .home-page{max-width:1240px;margin-inline:auto;gap:17px}
- .home-welcome{margin-bottom:4px}
- .home-day-focus-row{align-items:center;gap:20px;justify-content:flex-start;min-height:260px}
- .home-day-clock{width:252px;flex:0 0 252px;gap:7px;padding:0}
- .home-day-clock-dial{width:236px;height:236px}
- .home-day-clock-dial b{font-size:28px;letter-spacing:.5px;font-weight:900}
+ .card{padding:18px;margin-bottom:14px;border-radius:18px}
+ .btn{min-height:42px;padding:9px 14px}
+ nav{left:50%;right:auto;transform:translateX(-50%);width:min(88vw,720px);max-width:720px;bottom:16px;padding:7px 10px;border-radius:18px}
+ nav div{max-width:none;gap:6px}
+ nav button{min-height:44px;font-size:12px}
+ .mini{max-width:760px;bottom:96px}
+ .home-page{width:100%;max-width:1080px;margin-inline:auto;gap:15px}
+ .home-welcome{margin-bottom:2px}
+ .home-day-focus-row{align-items:center;justify-content:flex-start;gap:22px;min-height:242px}
+ .home-day-clock{width:244px;flex:0 0 244px;gap:7px;padding:0}
+ .home-day-clock-dial{width:228px;height:228px}
+ .home-day-clock-dial b{font-size:28px;letter-spacing:.3px;font-weight:900}
  .home-day-clock-copy>span{font-size:12px}
  .home-day-clock-copy strong{font-size:13px}
  .home-day-clock-copy small{font-size:11px}
- .home-day-focus-row>.home-focus-card{flex:0 1 390px;max-width:390px;padding:14px 16px;min-height:0}
- .home-day-focus-row .home-focus-name{font-size:21px;margin-top:5px}
+ .home-day-focus-row>.home-focus-card{flex:0 1 340px;width:340px;max-width:340px;padding:14px 16px;min-height:0}
+ .home-day-focus-row .home-focus-name{font-size:20px;margin-top:5px}
  .home-day-focus-row .home-focus-detail{font-size:12px}
  .home-day-focus-row .home-focus-foot{font-size:11px;margin-top:8px}
  .home-day-focus-row .home-focus-button{min-height:38px;margin-top:8px}
- .home-progress-card{padding:20px 22px}
- .home-summary-grid{gap:14px}
- .home-summary-item{padding:18px 20px}
- .home-shortcut-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
- .home-shortcut{min-height:88px}
- .settings-page{max-width:1240px;margin-inline:auto}
- .settings-intro{margin:8px 2px 18px}
- .settings-sections{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
- .settings-section>summary{min-height:82px;padding:18px 58px 18px 20px!important}
- .settings-summary-copy b{font-size:16px}
- .settings-section-body{padding:0 16px 16px}
- .settings-section-body>.card{padding:17px}
- [data-settings-section="planning"] .settings-section-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- [data-settings-section="planning"] .settings-section-body>.card{margin:0!important;min-width:0}
- .courses-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
- .courses-page>.row,.courses-page>.card:first-of-type{grid-column:1/-1}
- .courses-page>.card{margin:0;min-width:0}
- .courses-page>.card[data-a="opc"]{padding:19px 21px}
- .stats-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
- .stats-page>.card{margin:0;min-width:0}
- .stats-page>.card:nth-child(1),.stats-page>.card:nth-child(2),.stats-page>.card:last-child{grid-column:1/-1}
- .stats-page .metric-grid{gap:14px}
- .stats-page .metric{padding:18px}
- .wrap.wide .strip{gap:9px}
- .wrap.wide .strip .sd{min-height:78px;border-radius:16px}
- .wrap.wide .wkb{margin:14px 0 8px}
- .wrap.wide .card .pc{padding:16px}
- .natural-part-card textarea{min-height:145px}
- .natural-range{padding:15px}
+ .home-progress-card{padding:18px 20px}
+ .home-summary-grid{gap:12px}
+ .home-summary-item{padding:15px 17px}
+ .settings-page{max-width:960px;margin-inline:auto}
+ .settings-sections{grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
+ .settings-section>summary{min-height:72px;padding:15px 54px 15px 18px!important}
+ .settings-summary-copy b{font-size:15px}
+ .settings-section-body{padding:0 14px 14px}
+ .settings-section-body>.card{padding:15px}
+ [data-settings-section="planning"] .settings-section-body{display:block}
+ [data-settings-section="planning"] .settings-section-body>.card{margin:12px 0 0!important;min-width:0}
+ .courses-page{display:flex;flex-direction:column;gap:0;max-width:900px;margin-inline:auto}
+ .courses-page>.row{width:100%}
+ .courses-page>.card{width:100%;margin:0 0 13px;min-width:0}
+ .courses-page>.card[data-a="opc"]{padding:16px 18px}
+ .stats-page{display:flex;flex-direction:column;gap:14px;max-width:1040px;margin-inline:auto}
+ .stats-page>.card{width:100%;margin:0}
+ .stats-page .metric-grid{gap:12px}
+ .stats-page .metric{padding:15px}
+ .wrap.wide .strip{gap:7px}
+ .wrap.wide .strip .sd{min-height:70px;border-radius:14px}
+ .wrap.wide .wkb{margin:10px 0 6px}
+ .wrap.wide .card .pc{padding:14px}
+ .natural-part-card textarea{min-height:120px}
+ .natural-range{padding:12px}
 }
 @media(min-width:1400px){
- .wrap{width:min(92vw,1380px);max-width:1380px}
- .wrap.wide{width:min(94vw,1500px);max-width:1500px}
- .home-day-clock{width:270px;flex-basis:270px}
- .home-day-clock-dial{width:252px;height:252px}
- .home-day-clock-dial b{font-size:30px}
+ .wrap{max-width:1160px}
+ .wrap.wide{max-width:1280px}
+ .home-page{max-width:1100px}
+ .home-day-clock{width:252px;flex-basis:252px}
+ .home-day-clock-dial{width:236px;height:236px}
+ .home-day-clock-dial b{font-size:29px}
  .home-day-focus-row{gap:24px}
 }
-@media(max-width:999px){
- .home-day-clock-dial b{font-size:20px}
-}
-
+@media(max-width:999px){.home-day-clock-dial b{font-size:20px}}
 @media(max-width:520px){.home-day-clock-dial b{font-size:13px}}
