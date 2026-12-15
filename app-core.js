@@ -181,7 +181,7 @@ function parseNaturalPartTemplate(raw,defaultPart=90,defaultBreak=15){
  const clock=x=>{const a=x.split(':').map(Number),h=a[0],m=a.length>1?a[1]:0;if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||h>24||m<0||m>59||(h===24&&m!==0))return null;return h*60+m};
  for(let i=0;i<lines.length;i++){
   let line=lines[i];for(const [w,n] of Object.entries(words))line=line.replace(new RegExp('(^|\\s)'+w+'(?=\\s*پارت)','g'),'$1'+n);
-  const cm=line.match(/(\d+)\s*پارت/),rm=line.match(/(?:از\s*)?(?:ساعت\s*)?(\d{1,2}(?::\d{1,2})?)\s*تا\s*(\d{1,2}(?::\d{1,2})?)/);
+  const cm=line.match(/(\d+)\s*پارت/),rm=line.match(/(?:از\s*)?(?:ساعت\s*)?(\d{1,2}(?::\d{1,2})?)\s*تا\s*(\d{1,2}(?::\d{1,2})?)/);let subjectText='';if(cm){subjectText=line.slice(cm.index+cm[0].length,rm?rm.index:line.length).replace(/^(?:از\s*)?(?:ساعت\s*)?/,'').replace(/\bبا\b.*$/,'').replace(/\bو\b.*$/,'').trim()}
   if(!cm||!rm)throw Error('خط '+(i+1)+' باید تعداد پارت و بازهٔ ساعت را مشخص کند.');
   const count=+cm[1],start=clock(rm[1]),end=clock(rm[2]);
   if(!Number.isInteger(count)||count<1||count>12||start==null||end==null||end<=start)throw Error('تعداد پارت یا ساعت‌های خط '+(i+1)+' معتبر نیست.');
@@ -192,7 +192,7 @@ function parseNaturalPartTemplate(raw,defaultPart=90,defaultBreak=15){
   if(available<=0||last<=0)throw Error('زمان خط '+(i+1)+' برای '+count+' پارت با پیش‌فرض فعلی کافی نیست.');
   const parts=[];let cursor=start;
   for(let j=0;j<count;j++){const duration=j===count-1?last:defaultPart;parts.push({s:cursor,e:cursor+duration,name:'پارت '+(j+1)});cursor+=duration+(j<count-1?rest:0)}
-  groups.push({start,end,count,rest,parts});
+  groups.push({start,end,count,rest,subjectText,parts});
  }
  for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++)if(groups[i].start<groups[j].end&&groups[j].start<groups[i].end)throw Error('بازه‌های زمانی با یکدیگر هم‌پوشانی دارند.');
  return {groups,parts:groups.flatMap(g=>g.parts),total:groups.reduce((n,g)=>n+g.parts.length,0)};
