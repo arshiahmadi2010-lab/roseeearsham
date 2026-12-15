@@ -1,5 +1,5 @@
-// Update release: 2026-12-15-recover-blank-screen
-const CACHE='planner-pwa-v111';
+// Update release: 2026-12-15-square-performance-posters
+const CACHE='planner-pwa-v112';
 const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg','/app.css','/app-core.js','/academic-views.js','/planner-tools.js','/app-views.js','/app-actions.js','/app-events.js','/pwa-update.js','/ui-polish.css','/tehran-animated.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();});
