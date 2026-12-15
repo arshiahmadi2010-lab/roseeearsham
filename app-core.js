@@ -203,10 +203,10 @@ function parseNaturalPartTemplate(raw,defaultPart=90,defaultBreak=15){
  for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++)if(groups[i].start<groups[j].end&&groups[j].start<groups[i].end)throw Error('بازه‌های زمانی با یکدیگر هم‌پوشانی دارند.');
  return {groups,parts:groups.flatMap(g=>g.parts),total:groups.reduce((n,g)=>n+g.parts.length,0)};
 }
-function swapAcross(dA,a,dB,b){const A=asg(dA,findPart(a)),B=asg(dB,findPart(b));S.ov[dA+'|'+a]=B||0;S.ov[dB+'|'+b]=A||0;
+function swapAcross(dA,a,dB,b){const A=asg(dA,findPart(a,dA)),B=asg(dB,findPart(b,dB));S.ov[dA+'|'+a]=B||0;S.ov[dB+'|'+b]=A||0;
 const sw=o=>{if(o.date==dA&&o.part==a){o.date=dB;o.part=b}else if(o.date==dB&&o.part==b){o.date=dA;o.part=a}};
 S.logs.forEach(sw);S.timeEntries.forEach(sw);
-[[dA,a],[dB,b]].forEach(([d,pid])=>{const p=findPart(pid),n=p&&asg(d,p);S.logs.forEach(l=>{if(l.date==d&&l.part==pid){l.c=n?n.c:'';l.tp=n?n.tp:'';if(l.src=='part'||l.src=='manual-time')l.h=~~(p.s/60)}});syncPartLog(d,pid)})}
+[[dA,a],[dB,b]].forEach(([d,pid])=>{const p=findPart(pid,d),n=p&&asg(d,p);S.logs.forEach(l=>{if(l.date==d&&l.part==pid){l.c=n?n.c:'';l.tp=n?n.tp:'';if(l.src=='part'||l.src=='manual-time')l.h=~~(p.s/60)}});syncPartLog(d,pid)})}
 let PART_PREVIEW=null,M=null,D={},V='home',OC=null,CD=today(),ST_DATE=today(),ST_RANGE_FROM=addD(today(),-29),ST_RANGE_TO=today(),PS='w',PMo=null,PYr=null,SD=null,SPD=today(),PERR='',PVm='l',TSCREEN=false,TIMER_FOCUS=false,WL=null,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
 const err=m=>{const e=$('#merr');if(e)e.textContent=m;return false};
 async function wake(){try{if(!WL&&(DESK||(TSCREEN&&S.activeTimer&&S.activeTimer.running))&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){WL=null}}
