@@ -1596,3 +1596,12 @@ nav .navgo{display:none!important}
 .planner-update-toast b{font-size:13px;font-weight:850}
 .planner-update-toast small{font-size:11px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.planner-update-toast{transition:none}}
+
+/* Backup history: compact, readable rows in the security center. */
+.backup-history-list{display:grid;gap:8px;margin-top:10px}
+.backup-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:14px;background:var(--surface,rgba(148,163,184,.06))}
+.backup-history-info{display:grid;gap:4px;min-width:0}
+.backup-history-info b{font-size:.9rem}
+.backup-history-info small{font-size:.76rem;opacity:.72}
+.backup-history-row .btn{flex:0 0 auto;white-space:nowrap}
+@media(max-width:520px){.backup-history-row{align-items:flex-start;flex-direction:column}.backup-history-row .btn{width:100%}}
