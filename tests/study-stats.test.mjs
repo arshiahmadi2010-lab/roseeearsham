@@ -216,5 +216,5 @@ assert.doesNotMatch(pwa,/planner-version-tools/);
 assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
-assert.match(themeCss,/LIQUID GLASS/);
+assert.match(css,/LIQUID GLASS/);
 assert.match(sw,/planner-pwa-v127/);
