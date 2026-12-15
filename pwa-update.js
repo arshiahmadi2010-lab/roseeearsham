@@ -1,18 +1,15 @@
-/* Planner PWA update manager · release v1.0.24 */
+/* Planner PWA update manager · release v1.0.25 */
 if('serviceWorker' in navigator){
  (()=> {
-  const VERSION='1.0.24';
+  const VERSION='1.0.25';
   let reg=null,accepted=false,reloading=false,promptShown=false,deferred=false,checking=false,lastCheck=0;
   let uiObserver=null;
   const $=s=>document.querySelector(s);
   function mountVersionTools(){
-   const top=$('#app .top');
-   if(!top||top.querySelector('.planner-version-tools'))return;
-   const box=document.createElement('div');
-   box.className='planner-version-tools';
-   box.innerHTML='<span class="planner-version-label" title="نسخهٔ فعلی برنامه">v'+VERSION+'</span><button class="planner-update-check" type="button" aria-label="بررسی به‌روزرسانی" title="بررسی و دریافت نسخهٔ جدید">بررسی آپدیت</button><span class="planner-update-status" aria-live="polite"></span>';
-   top.appendChild(box);
-   box.querySelector('button').addEventListener('click',()=>checkForUpdate(true));
+   const box=$('.planner-update-controls');
+   if(!box)return;
+   const btn=box.querySelector('.planner-update-check');
+   if(btn&&!btn.dataset.bound){btn.dataset.bound='1';btn.addEventListener('click',()=>checkForUpdate(true))}
   }
   function status(message,kind=''){
    mountVersionTools();
