@@ -308,9 +308,9 @@ function syncPartLog(d,pid){const logs=S.logs.filter(x=>(x.src==='part'||x.src==
 const timerSeconds=()=>{const t=S.activeTimer;if(!t)return 0;return Math.max(0,Math.floor((+t.elapsedSec||0)+(t.running&&t.startedAt?(Date.now()-t.startedAt)/1000:0)))};
 const clockText=n=>{n=Math.max(0,Math.floor(n));return [~~(n/3600),~~(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')};
 const timerPart=()=>{const t=S.activeTimer||TIMER_DRAFT;return t?dayParts(t.date).find(p=>p.id===t.part)||null:null};
-const timerCourse=()=>{const t=S.activeTimer||TIMER_DRAFT,p=t&&dayParts(t.date).find(x=>x.id===t.part),a=t&&p&&asg(t.date,p),slot=t?.slot===2&&a?.c2?2:1;return a?cname(slot===2?a.c2:a.c):cname(t?.courseId)||'مطالعه آزاد'};
+const timerCourse=()=>{const t=S.activeTimer||TIMER_DRAFT,p=t&&dayParts(t.date).find(x=>x.id===t.part),a=t&&p&&asg(t.date,p),slot=t?.slot===2&&a?.c2?2:1;return a?cname(slot===2?a.c2:a.c):(t?.courseId?cname(t.courseId):'مطالعه آزاد')};
 const noParts=()=>!Object.values(S.dayPlans||{}).some(a=>Array.isArray(a)&&a.length);
-const purgeCourse=id=>{Object.keys(S.tpl).forEach(k=>{if(S.tpl[k].c==id||S.tpl[k].c2==id)delete S.tpl[k]});Object.keys(S.ov).forEach(k=>{if(S.ov[k]&&(S.ov[k].c==id||S.ov[k].c2==id))S.ov[k]=0})};
+const purgeCourse=id=>{const strip=a=>{if(!a)return a;if(a.c===id){if(a.c2){a.c=a.c2;a.tp=a.tp2||'';a.n=a.n2||'';delete a.c2;delete a.tp2;delete a.n2;return a}return null}if(a.c2===id){delete a.c2;delete a.tp2;delete a.n2}return a};Object.keys(S.tpl).forEach(k=>{S.tpl[k]=strip(S.tpl[k]);if(!S.tpl[k])delete S.tpl[k]});Object.keys(S.ov).forEach(k=>{S.ov[k]=strip(S.ov[k])||0})};
 const purgeParts=date=>{
  const removed=new Set((S.dayPlans?.[date]||[]).map(p=>p.id));
  if(!removed.size)return;
@@ -354,7 +354,7 @@ function parseNaturalPartTemplate(raw,defaultPart=90,defaultBreak=15){
 function swapAcross(dA,a,dB,b){const A=asg(dA,findPart(a,dA)),B=asg(dB,findPart(b,dB));S.ov[dA+'|'+a]=B||0;S.ov[dB+'|'+b]=A||0;
 const sw=o=>{if(o.date==dA&&o.part==a){o.date=dB;o.part=b}else if(o.date==dB&&o.part==b){o.date=dA;o.part=a}};
 S.logs.forEach(sw);S.timeEntries.forEach(sw);
-[[dA,a],[dB,b]].forEach(([d,pid])=>{const p=findPart(pid,d),n=p&&asg(d,p);S.logs.forEach(l=>{if(l.date==d&&l.part==pid){l.c=n?n.c:'';l.tp=n?n.tp:'';if(l.src=='part'||l.src=='manual-time')l.h=~~(p.s/60)}});syncPartLog(d,pid)})}
+[[dA,a],[dB,b]].forEach(([d,pid])=>{const p=findPart(pid,d),n=p&&asg(d,p);S.logs.forEach(l=>{if(l.date==d&&l.part==pid){const slot=l.slot===2&&n?.c2?2:1;l.c=n?(slot===2?n.c2:n.c):'';l.tp=n?(slot===2?n.tp2:n.tp):'';if(l.src=='part'||l.src=='part-half'||l.src=='manual-time')l.h=~~(p.s/60)}});syncPartLog(d,pid)})}
 let PART_PREVIEW=null,M=null,D={},V='home',OC=null,CD=today(),ST_DATE=today(),ST_RANGE_FROM=addD(today(),-29),ST_RANGE_TO=today(),PS='w',PMo=null,PYr=null,SD=null,SPD=today(),PERR='',PVm='l',TSCREEN=false,TIMER_FOCUS=false,WL=null,WAKE_PENDING=false,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
 const err=m=>{const e=$('#merr');if(e)e.textContent=m;return false};
 async function wake(){
