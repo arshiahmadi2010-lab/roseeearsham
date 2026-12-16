@@ -304,10 +304,11 @@ const doneLog=(d,pid)=>S.logs.find(l=>l.src=='part'&&l.part==pid&&l.date==d);
 const partTimeEntries=(d,pid)=>S.timeEntries.filter(x=>x.date==d&&x.part==pid);
 const partTimeSeconds=(d,pid)=>partTimeEntries(d,pid).reduce((n,x)=>n+(+x.seconds||0),0);
 /* جلوگیری از شمارش دوباره: دقایق لاگ «انجام شد» = طول پارت منهای زمان‌های ثبت‌شده */
-function syncPartLog(d,pid){const l=S.logs.find(x=>x.src=='part'&&x.part==pid&&x.date==d),p=findPart(pid,d);if(!l||!p)return;l.min=l.mode==='actual'?0:Math.max(0,(p.e-p.s)-partTimeSeconds(d,pid)/60)}
+function syncPartLog(d,pid){const l=S.logs.find(x=>x.src=='part'&&x.part==pid&&x.date==d),p=dayParts(d).find(x=>x.id==pid);if(!l||!p)return;l.min=l.mode==='actual'?0:Math.max(0,(p.e-p.s)-partTimeSeconds(d,pid)/60)}
 const timerSeconds=()=>{const t=S.activeTimer;if(!t)return 0;return Math.max(0,Math.floor((+t.elapsedSec||0)+(t.running&&t.startedAt?(Date.now()-t.startedAt)/1000:0)))};
 const clockText=n=>{n=Math.max(0,Math.floor(n));return [~~(n/3600),~~(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')};
-const timerCourse=()=>{const t=S.activeTimer,p=t&&findPart(t.part,t.date),a=t&&p&&asg(t.date,p);return a?cname(a.c):'مطالعه آزاد'};
+const timerPart=()=>{const t=S.activeTimer||TIMER_DRAFT;return t?dayParts(t.date).find(p=>p.id===t.part)||null:null};
+const timerCourse=()=>{const t=S.activeTimer,p=t&&dayParts(t.date).find(x=>x.id===t.part),a=t&&p&&asg(t.date,p);return a?cname(a.c):'مطالعه آزاد'};
 const noParts=()=>!Object.values(S.dayPlans||{}).some(a=>Array.isArray(a)&&a.length);
 const purgeCourse=id=>{Object.keys(S.tpl).forEach(k=>{if(S.tpl[k].c==id)delete S.tpl[k]});Object.keys(S.ov).forEach(k=>{if(S.ov[k]&&S.ov[k].c==id)S.ov[k]=0})};
 const purgeParts=date=>{
