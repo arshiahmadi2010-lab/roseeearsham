@@ -98,7 +98,8 @@ try{
     TIMER_DRAFT=null;TSCREEN=true;TIMER_FOCUS=false;render();
   });
   await timerPage.locator('#timerRingProgress').waitFor({state:'attached'});
-  const mobileTimerLayout=await timerPage.evaluate(()=>({viewport:innerWidth,scroll:document.querySelector('.timer-v2').scrollWidth,aside:getComputedStyle(document.querySelector('.timer-v2-aside')).display}));
+  const mobileTimerLayout=await timerPage.evaluate(()=>{const screen=document.querySelector('#timerRingProgress')?.closest('.time-screen'),aside=screen?.querySelector('.timer-v2-aside');return {viewport:innerWidth,scroll:screen?.scrollWidth??Infinity,classes:screen?.className||'',aside:aside?getComputedStyle(aside).display:'missing'}});
+  assert.ok(mobileTimerLayout.classes.includes('timer-v2'),'redesigned timer root must render on mobile: '+JSON.stringify(mobileTimerLayout));
   assert.ok(mobileTimerLayout.scroll<=mobileTimerLayout.viewport+2,'timer must not overflow horizontally on mobile: '+JSON.stringify(mobileTimerLayout));
   assert.equal(mobileTimerLayout.aside,'flex','mobile timer summary should remain visible');
   assert.ok((await timerPage.locator('.timer-part').innerText()).includes('پارت امروز'),'timer must resolve the part using its own date');
@@ -132,8 +133,8 @@ try{
   });
   await desktopTimer.locator('.timer-v2-layout').waitFor({state:'attached'});
   const desktopTimerLayout=await desktopTimer.evaluate(()=>{
-    const layout=document.querySelector('.timer-v2-layout'),screen=document.querySelector('.timer-v2');
-    return {viewport:innerWidth,scroll:screen.scrollWidth,columns:getComputedStyle(layout).gridTemplateColumns.split(' ').length,aside:getComputedStyle(document.querySelector('.timer-v2-aside')).display};
+    const layout=document.querySelector('.timer-v2-layout'),screen=layout?.closest('.time-screen'),aside=screen?.querySelector('.timer-v2-aside');
+    return {viewport:innerWidth,scroll:screen?.scrollWidth??Infinity,classes:screen?.className||'',columns:getComputedStyle(layout).gridTemplateColumns.split(' ').length,aside:aside?getComputedStyle(aside).display:'missing'};
   });
   assert.ok(desktopTimerLayout.scroll<=desktopTimerLayout.viewport+2,'desktop timer must not overflow horizontally: '+JSON.stringify(desktopTimerLayout));
   assert.ok(desktopTimerLayout.columns>=2,'desktop timer must use a true multi-column workspace: '+JSON.stringify(desktopTimerLayout));
