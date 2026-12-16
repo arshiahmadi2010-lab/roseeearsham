@@ -354,10 +354,20 @@ function swapAcross(dA,a,dB,b){const A=asg(dA,findPart(a,dA)),B=asg(dB,findPart(
 const sw=o=>{if(o.date==dA&&o.part==a){o.date=dB;o.part=b}else if(o.date==dB&&o.part==b){o.date=dA;o.part=a}};
 S.logs.forEach(sw);S.timeEntries.forEach(sw);
 [[dA,a],[dB,b]].forEach(([d,pid])=>{const p=findPart(pid,d),n=p&&asg(d,p);S.logs.forEach(l=>{if(l.date==d&&l.part==pid){l.c=n?n.c:'';l.tp=n?n.tp:'';if(l.src=='part'||l.src=='manual-time')l.h=~~(p.s/60)}});syncPartLog(d,pid)})}
-let PART_PREVIEW=null,M=null,D={},V='home',OC=null,CD=today(),ST_DATE=today(),ST_RANGE_FROM=addD(today(),-29),ST_RANGE_TO=today(),PS='w',PMo=null,PYr=null,SD=null,SPD=today(),PERR='',PVm='l',TSCREEN=false,TIMER_FOCUS=false,WL=null,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
+let PART_PREVIEW=null,M=null,D={},V='home',OC=null,CD=today(),ST_DATE=today(),ST_RANGE_FROM=addD(today(),-29),ST_RANGE_TO=today(),PS='w',PMo=null,PYr=null,SD=null,SPD=today(),PERR='',PVm='l',TSCREEN=false,TIMER_FOCUS=false,WL=null,WAKE_PENDING=false,LT='',ANIM=true,FIRST=true,CEL='',DESK=false,DESKN=0,FOCUS_PID=null;
 const err=m=>{const e=$('#merr');if(e)e.textContent=m;return false};
-async function wake(){try{if(!WL&&(DESK||(TSCREEN&&S.activeTimer&&S.activeTimer.running))&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){WL=null}}
-function relWake(){try{if(WL){WL.release();WL=null}}catch(e){WL=null}}
+async function wake(){
+ const eligible=()=>DESK||!!(TSCREEN&&S.activeTimer&&S.activeTimer.running);
+ if(WL||WAKE_PENDING||!eligible()||!navigator.wakeLock)return;
+ WAKE_PENDING=true;
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(eligible()){WL=lock;WL.addEventListener('release',()=>{if(WL===lock)WL=null})}
+  else await lock.release();
+ }catch(e){WL=null}
+ finally{WAKE_PENDING=false}
+}
+function relWake(){const lock=WL;WL=null;try{if(lock)lock.release()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();timerUpdate()}});
 const modalH=()=>M?`<div class=back data-a=mback><div class="sheet${M.kind=='time'?' time-sheet':''}${M.kind=='img'?' image-sheet':''}" role=dialog aria-modal=true><div class=row><h2 class=grow>${M.t}</h2><button class=btn data-a=mclose>بستن</button></div>${M.b}<div id=merr class=err></div><div class=row style="margin-top:12px">${M.s?'<button class="btn p grow" data-a=msave>ذخیره</button>':''}${M.d?`<button class="btn d" data-a=mdel>${M.dl||'حذف'}</button>`:''}</div></div></div>`:'';
 const PRESETS={'پایه یازدهم تجربی':[
