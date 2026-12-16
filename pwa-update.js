@@ -1,7 +1,7 @@
 /* Planner PWA update manager · fast silent updates */
 if ('serviceWorker' in navigator) {
  (() => {
-  const VERSION = '1.0.37';
+  const VERSION = '1.0.38';
   let reg = null, reloading = false, checking = false, lastCheck = 0;
   let hadController = !!navigator.serviceWorker.controller;
   const $ = s => document.querySelector(s);
