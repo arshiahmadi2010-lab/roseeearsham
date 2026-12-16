@@ -93,11 +93,16 @@ try{
     const d=today(),previous=addD(d,-1),pid='timer-smoke-id';
     S.dayPlans={};
     S.dayPlans[previous]=[{id:pid,s:600,e:660,name:'پارت روز قبل'}];
-    S.dayPlans[d]=[{id:pid,s:480,e:540,name:'پارت امروز'}];
+    const start=nowMin()-15,end=nowMin()+45;
+    S.dayPlans[d]=[{id:pid,s:start,e:end,name:'پارت امروز'}];
     S.activeTimer={date:d,part:pid,elapsedSec:0,startedAt:Date.now()-1250,running:true,h:12};
     TIMER_DRAFT=null;TSCREEN=true;TIMER_FOCUS=false;render();
   });
   await timerPage.locator('#timerRingProgress').waitFor({state:'attached'});
+  const scheduledSummary=await timerPage.evaluate(()=>({progress:document.querySelector('#timerProgressValue')?.textContent,elapsed:document.querySelector('#timerElapsedMeta')?.textContent,remaining:document.querySelector('#timerProgressText')?.textContent,stopwatch:document.querySelector('#timerDigits')?.textContent}));
+  assert.ok(scheduledSummary.progress.includes('۲۵')||scheduledSummary.progress.includes('25'),'summary progress must follow the schedule clock, not stopwatch elapsed time: '+JSON.stringify(scheduledSummary));
+  assert.ok(scheduledSummary.elapsed.includes('۱۵')||scheduledSummary.elapsed.includes('15'),'summary elapsed must follow scheduled part start: '+JSON.stringify(scheduledSummary));
+  assert.ok(scheduledSummary.remaining.includes('۴۵')||scheduledSummary.remaining.includes('45'),'summary remaining must be based on scheduled part end: '+JSON.stringify(scheduledSummary));
   const mobileTimerLayout=await timerPage.evaluate(()=>{const screen=document.querySelector('#timerRingProgress')?.closest('.time-screen'),aside=screen?.querySelector('.timer-v2-aside');return {viewport:innerWidth,scroll:screen?.scrollWidth??Infinity,classes:screen?.className||'',aside:aside?getComputedStyle(aside).display:'missing'}});
   assert.ok(mobileTimerLayout.classes.includes('timer-v2'),'redesigned timer root must render on mobile: '+JSON.stringify(mobileTimerLayout));
   assert.ok(mobileTimerLayout.scroll<=mobileTimerLayout.viewport+2,'timer must not overflow horizontally on mobile: '+JSON.stringify(mobileTimerLayout));
