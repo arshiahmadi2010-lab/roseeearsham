@@ -98,6 +98,9 @@ try{
     TIMER_DRAFT=null;TSCREEN=true;TIMER_FOCUS=false;render();
   });
   await timerPage.locator('#timerRingProgress').waitFor({state:'attached'});
+  const mobileTimerLayout=await timerPage.evaluate(()=>({viewport:innerWidth,scroll:document.querySelector('.timer-v2').scrollWidth,aside:getComputedStyle(document.querySelector('.timer-v2-aside')).display}));
+  assert.ok(mobileTimerLayout.scroll<=mobileTimerLayout.viewport+2,'timer must not overflow horizontally on mobile: '+JSON.stringify(mobileTimerLayout));
+  assert.equal(mobileTimerLayout.aside,'flex','mobile timer summary should remain visible');
   assert.ok((await timerPage.locator('.timer-part').innerText()).includes('پارت امروز'),'timer must resolve the part using its own date');
   const clockSeconds=value=>value.split(':').reduce((n,x)=>n*60+Number(x),0);
   const clockBefore=clockSeconds(await timerPage.locator('#timerDigits').innerText());
@@ -114,9 +117,6 @@ try{
   const timerResult=await timerPage.evaluate(()=>({active:S.activeTimer,entry:S.timeEntries.find(x=>x.method==='timer'&&x.part==='timer-smoke-id')}));
   assert.equal(timerResult.active,null,'finishing a timer should clear the active session');
   assert.ok(timerResult.entry&&timerResult.entry.seconds>0,'finishing a timer should save one positive-duration study entry');
-  const mobileTimerLayout=await timerPage.evaluate(()=>({viewport:innerWidth,scroll:document.querySelector('.timer-v2').scrollWidth,aside:getComputedStyle(document.querySelector('.timer-v2-aside')).display}));
-  assert.ok(mobileTimerLayout.scroll<=mobileTimerLayout.viewport+2,'timer must not overflow horizontally on mobile: '+JSON.stringify(mobileTimerLayout));
-  assert.equal(mobileTimerLayout.aside,'flex','mobile timer summary should remain visible');
   await timerContext.close();
 
   const desktopTimerContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
