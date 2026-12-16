@@ -114,7 +114,31 @@ try{
   const timerResult=await timerPage.evaluate(()=>({active:S.activeTimer,entry:S.timeEntries.find(x=>x.method==='timer'&&x.part==='timer-smoke-id')}));
   assert.equal(timerResult.active,null,'finishing a timer should clear the active session');
   assert.ok(timerResult.entry&&timerResult.entry.seconds>0,'finishing a timer should save one positive-duration study entry');
+  const mobileTimerLayout=await timerPage.evaluate(()=>({viewport:innerWidth,scroll:document.querySelector('.timer-v2').scrollWidth,aside:getComputedStyle(document.querySelector('.timer-v2-aside')).display}));
+  assert.ok(mobileTimerLayout.scroll<=mobileTimerLayout.viewport+2,'timer must not overflow horizontally on mobile: '+JSON.stringify(mobileTimerLayout));
+  assert.equal(mobileTimerLayout.aside,'flex','mobile timer summary should remain visible');
   await timerContext.close();
+
+  const desktopTimerContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+  const desktopTimer=await desktopTimerContext.newPage();
+  desktopTimer.setDefaultTimeout(6000);
+  desktopTimer.on('pageerror',e=>errors.push('desktop timer: '+e.message));
+  await desktopTimer.goto(origin+'/#home',{waitUntil:'domcontentloaded'});
+  await desktopTimer.evaluate(()=>{
+    const d=today(),pid='desktop-timer-smoke';
+    S.dayPlans[d]=[{id:pid,s:540,e:600,name:'جلسهٔ دسکتاپ'}];
+    S.activeTimer={date:d,part:pid,elapsedSec:0,startedAt:null,running:false,h:10};
+    TIMER_DRAFT=null;TSCREEN=true;TIMER_FOCUS=false;render();
+  });
+  await desktopTimer.locator('.timer-v2-layout').waitFor({state:'attached'});
+  const desktopTimerLayout=await desktopTimer.evaluate(()=>{
+    const layout=document.querySelector('.timer-v2-layout'),screen=document.querySelector('.timer-v2');
+    return {viewport:innerWidth,scroll:screen.scrollWidth,columns:getComputedStyle(layout).gridTemplateColumns.split(' ').length,aside:getComputedStyle(document.querySelector('.timer-v2-aside')).display};
+  });
+  assert.ok(desktopTimerLayout.scroll<=desktopTimerLayout.viewport+2,'desktop timer must not overflow horizontally: '+JSON.stringify(desktopTimerLayout));
+  assert.ok(desktopTimerLayout.columns>=2,'desktop timer must use a true multi-column workspace: '+JSON.stringify(desktopTimerLayout));
+  assert.notEqual(desktopTimerLayout.aside,'none','desktop timer summary must be visible');
+  await desktopTimerContext.close();
   const mobileContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   const mobile=await mobileContext.newPage();
   mobile.setDefaultTimeout(6000);
