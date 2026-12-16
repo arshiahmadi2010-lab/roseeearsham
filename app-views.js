@@ -639,12 +639,19 @@ const hv=location.hash.slice(1);if(VIEWS[hv])V=hv;
 
 function timeMenu(date,pid){const p=findPart(pid);if(!p)return;if(date>today())return toast('برای روزهای آینده نمی‌شود زمان ثبت کرد.');const entries=partTimeEntries(date,pid),sum=partTimeSeconds(date,pid),past=date!==today();M={kind:'time',date,pid,t:'ثبت زمان · '+esc(p.name),b:`<div class="muted sm">${DAYS[wd(date)]} · ${fj(date,1)} ${past?'· ثبت دستی برای این تاریخ':''}</div><div class=time-choice>${!past?`<button data-a=chooseTimer><span class=tc-icon>◷</span><b>تایمر زنده</b><small>صفحه‌ی تمام‌صفحه با شمارنده‌ی زنده و پس‌زمینه‌ی اختصاصی</small></button>`:''}<button data-a=chooseManual><span class=tc-icon>⌁</span><b>ثبت دستی</b><small>مدت مطالعه را خودت وارد کن؛ مناسب امروز و تاریخ‌های گذشته</small></button></div><div class="time-record"><div class=grow><div class="muted sm">مجموع زمان این پارت در این روز</div><b>${fsec(sum)}</b></div></div>${entries.length?`<h3 style="margin:18px 0 6px">ثبت‌های قبلی</h3>${entries.map(x=>`<div class=time-record><div class=grow><b>${clockText(x.seconds)}</b><div class="muted sm">${x.method=='timer'?'تایمر زنده':'ثبت دستی'}</div></div><button data-a=editTime data-id=${x.id} aria-label="ویرایش">✎</button><button data-a=deleteTime data-id=${x.id} aria-label="حذف">×</button></div>`).join('')}`:''}`};render()}
 function manualTimeForm(date,pid,id){const old=id?S.timeEntries.find(x=>x.id==id):null,p=findPart(pid);if(!p)return;const sec=old?old.seconds:0;M={kind:'time',date,pid,t:old?'ویرایش ثبت زمان':'ثبت دستی زمان',b:`<div class="muted sm">${esc(p.name)} · ${fj(date,1)}</div><div class=row style="margin-top:16px"><div class=grow><label>ساعت</label><input id=timeHours type=text data-num=1 inputmode=numeric value=${~~(sec/3600)}></div><div class=grow><label>دقیقه</label><input id=timeMinutes type=text data-num=1 inputmode=numeric value=${~~(sec%3600/60)}></div></div><div class=row style="margin-top:10px">${[15,30,45,60].map(m=>`<button type=button class=chip data-a=qadd data-m=${m}>+${fa(m)} دقیقه</button>`).join('')}</div><p class="muted sm">با دکمه‌ها زمان را سریع اضافه کن؛ مقدار نهایی به مجموع ثبت‌های همین پارت افزوده می‌شود.</p>`,s(){const h=+nd($('#timeHours').value)||0,m=+nd($('#timeMinutes').value)||0;if(h<0||m<0||m>59||h>99||h*3600+m*60<=0)return err('مدت زمان را درست وارد کن.');const seconds=h*3600+m*60;if(old){old.seconds=seconds;const l=S.logs.find(x=>x.id==old.logId);if(l)l.min=seconds/60}else{const a=asg(date,p),eid=uid(),logId=uid();S.timeEntries.push({id:eid,date,part:pid,seconds,method:'manual',createdAt:Date.now(),logId});S.logs.push({id:logId,date,c:a?.c||'',tp:a?.tp||'',min:seconds/60,src:'manual-time',part:pid,h:~~(p.s/60)})}syncPartLog(date,pid);return true}};render()}
+function timerScheduleState(t,p){
+ if(!p)return{progress:0,elapsed:0,remaining:0,overrun:0};
+ const now=t.date===today()?nowMin():(t.date<today()?1440:0);
+ const duration=Math.max(1,p.e-p.s),elapsed=Math.max(0,Math.min(duration,now-p.s));
+ return{progress:Math.min(100,Math.round(elapsed/duration*100)),elapsed,remaining:Math.max(0,p.e-now),overrun:Math.max(0,now-p.e)};
+}
 function timerScreenV(){
  const t=S.activeTimer||TIMER_DRAFT;
  if(!t)return '<section class="time-screen timer-redesign timer-v2"><div class="timer-v2-empty"><b>جلسه‌ای برای نمایش وجود ندارد</b><button class="timer-v2-button" data-a="timerBack">بازگشت</button></div></section>';
  const p=dayParts(t.date).find(x=>x.id===t.part)||null,a=p&&asg(t.date,p),total=partTimeSeconds(t.date,t.part);
  const running=!!(S.activeTimer&&S.activeTimer.running),planned=p?Math.max(1,(p.e-p.s)*60):0;
  const elapsed=timerSeconds(),progress=planned?Math.min(100,Math.round(elapsed/planned*100)):0;
+ const scheduleState=timerScheduleState(t,p),summaryProgress=scheduleState.progress;
  const ringLength=967.61,ringOffset=(ringLength*(1-progress/100)).toFixed(2);
  const dim=Math.max(0,Math.min(85,S.timerDim))/100;
  const bg=TIMER_BG_URL?'background-image:linear-gradient(rgba(7,12,24,'+dim+'),rgba(7,12,24,'+dim+')),url("'+TIMER_BG_URL+'");background-position:center;background-size:cover;background-repeat:no-repeat;':'';
@@ -678,8 +685,8 @@ function timerScreenV(){
     '</section>'+
     '<aside class="timer-v2-aside">'+
      '<div class="timer-v2-aside-heading"><div><span class="timer-v2-eyebrow">SESSION OVERVIEW</span><h2>خلاصهٔ جلسه</h2></div><span class="timer-v2-aside-mark">◷</span></div>'+
-     '<section class="timer-v2-progress-card"><div class="timer-v2-card-top"><div><span class="timer-v2-card-label" id="timerProgressLabel">'+(p?'پیشرفت پارت برنامه‌ریزی‌شده':'زمان جلسهٔ آزاد')+'</span><b class="timer-v2-progress-value" id="timerProgressValue">'+(p?fa(progress)+'٪':'آزاد')+'</b></div><span class="timer-v2-progress-symbol">↗</span></div><div class="timer-progress timer-v2-progress"><div class="bar"><i id="timerProgress" style="width:'+progress+'%"></i></div><small id="timerProgressText">'+(p?(elapsed>=planned?'از زمان برنامه عبور کرده‌ای':'زمان باقی‌مانده تا پایان پارت'):'جلسهٔ آزاد · بدون محدودیت زمانی')+'</small></div></section>'+
-     '<div class="timer-v2-metrics"><div class="timer-v2-metric"><span class="timer-v2-metric-icon">◷</span><small>زمان این جلسه</small><b id="timerElapsedMeta">'+fsec(elapsed)+'</b><em>در حال ثبت</em></div><div class="timer-v2-metric"><span class="timer-v2-metric-icon">✓</span><small>ثبت‌شدهٔ قبلی</small><b>'+fsec(total)+'</b><em>جلسه‌های قبلی این پارت</em></div></div>'+
+     '<section class="timer-v2-progress-card"><div class="timer-v2-card-top"><div><span class="timer-v2-card-label" id="timerProgressLabel">'+(p?'پیشرفت پارت برنامه‌ریزی‌شده':'زمان جلسهٔ آزاد')+'</span><b class="timer-v2-progress-value" id="timerProgressValue">'+(p?fa(summaryProgress)+'٪':'آزاد')+'</b></div><span class="timer-v2-progress-symbol">↗</span></div><div class="timer-progress timer-v2-progress"><div class="bar"><i id="timerProgress" style="width:'+summaryProgress+'%"></i></div><small id="timerProgressText">'+(p?(scheduleState.overrun>0?'از پایان پارت '+fmin(scheduleState.overrun)+' گذشته':'تا پایان پارت '+fmin(scheduleState.remaining)+' باقی مانده'):'جلسهٔ آزاد · بدون محدودیت زمانی')+'</small></div></section>'+
+     '<div class="timer-v2-metrics"><div class="timer-v2-metric"><span class="timer-v2-metric-icon">◷</span><small>زمان سپری‌شده از پارت</small><b id="timerElapsedMeta">'+fmin(scheduleState.elapsed)+'</b><em>بر اساس ساعت برنامه</em></div><div class="timer-v2-metric"><span class="timer-v2-metric-icon">✓</span><small>ثبت‌شدهٔ قبلی</small><b>'+fsec(total)+'</b><em>جلسه‌های قبلی این پارت</em></div></div>'+
      '<section class="timer-v2-plan-card"><div class="timer-v2-plan-heading"><span>برنامهٔ این پارت</span><span class="timer-v2-plan-dot"></span></div><div class="timer-v2-plan-row"><small>بازهٔ زمانی</small><b>'+schedule+'</b></div><div class="timer-v2-plan-row"><small>مدت برنامه</small><b>'+duration+'</b></div><div class="timer-v2-plan-row"><small>تاریخ</small><b>'+fj(t.date,1)+'</b></div></section>'+
      '<div class="timer-v2-quote"><span>✦</span><p>هر جلسهٔ متمرکز، یک قدم واقعی به جلوست.</p></div>'+
     '</aside>'+
@@ -689,15 +696,17 @@ function timerScreenV(){
 }
 function timerUpdate(){
  const sec=timerSeconds(),clock=clockText(sec),digits=$('#timerDigits');if(digits)digits.textContent=clock;
- const meta=$('#timerElapsedMeta');if(meta)meta.textContent=fsec(sec);
  ['#miniClock','#barClock'].forEach(sel=>{const el=$(sel);if(el)el.textContent=clock});
- const t=S.activeTimer||TIMER_DRAFT,p=timerPart(),planned=p?Math.max(1,(p.e-p.s)*60):0,pct=planned?Math.min(100,Math.round(sec/planned*100)):0;
- const bar=$('#timerProgress'),label=$('#timerProgressText'),ring=$('#timerRingProgress'),value=$('#timerProgressValue'),heading=$('#timerProgressLabel');
- if(bar)bar.style.width=pct+'%';
- if(ring)ring.style.strokeDashoffset=(967.61*(1-pct/100)).toFixed(2);
- if(value)value.textContent=planned?fa(pct)+'٪':'آزاد';
+ const t=S.activeTimer||TIMER_DRAFT,p=timerPart(),planned=p?Math.max(1,(p.e-p.s)*60):0;
+ const stopwatchProgress=planned?Math.min(100,Math.round(sec/planned*100)):0;
+ const scheduleState=timerScheduleState(t,p),summaryProgress=scheduleState.progress;
+ const bar=$('#timerProgress'),label=$('#timerProgressText'),ring=$('#timerRingProgress'),value=$('#timerProgressValue'),heading=$('#timerProgressLabel'),meta=$('#timerElapsedMeta');
+ if(bar)bar.style.width=summaryProgress+'%';
+ if(ring)ring.style.strokeDashoffset=(967.61*(1-stopwatchProgress/100)).toFixed(2);
+ if(value)value.textContent=planned?fa(summaryProgress)+'٪':'آزاد';
  if(heading)heading.textContent=planned?'پیشرفت پارت برنامه‌ریزی‌شده':'زمان جلسهٔ آزاد';
- if(label)label.textContent=planned?(sec>=planned?'از زمان برنامه '+fsec(sec-planned)+' گذشته':'تا پایان زمان برنامه '+fsec(planned-sec)):'جلسهٔ آزاد · بدون محدودیت زمانی';
+ if(meta)meta.textContent=planned?fmin(scheduleState.elapsed):fsec(sec);
+ if(label)label.textContent=planned?(scheduleState.overrun>0?'از پایان پارت '+fmin(scheduleState.overrun)+' گذشته':'تا پایان پارت '+fmin(scheduleState.remaining)+' باقی مانده'):'جلسهٔ آزاد · بدون محدودیت زمانی';
  const running=!!(S.activeTimer&&S.activeTimer.running),status=$('#timerStateText'),toolbar=$('#timerToolbarStatus');
  if(status)status.textContent=running?'با تمرکز ادامه بده':sec?'جلسه متوقف شده':'برای شروع آماده‌ای؟';
  if(toolbar)toolbar.textContent=running?'جلسه در حال اجرا':'جلسه متوقف است';
