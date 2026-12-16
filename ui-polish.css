@@ -1605,3 +1605,49 @@ nav .navgo{display:none!important}
 .backup-history-info small{font-size:.76rem;opacity:.72}
 .backup-history-row .btn{flex:0 0 auto;white-space:nowrap}
 @media(max-width:520px){.backup-history-row{align-items:flex-start;flex-direction:column}.backup-history-row .btn{width:100%}}
+
+/* Premium timer dial: clear elapsed-time hierarchy and a live progress ring. */
+.timer-redesign .timer-clock-wrap{
+ position:relative;isolation:isolate;min-height:clamp(260px,42vh,370px);
+}
+.timer-redesign .timer-progress-ring{
+ position:absolute;z-index:0;width:clamp(238px,54vw,360px);height:auto;
+ inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(-90deg);
+ overflow:visible;pointer-events:none;filter:drop-shadow(0 8px 22px rgba(76,139,203,.13));
+}
+.timer-redesign .timer-ring-track{
+ fill:none;stroke:rgba(222,235,255,.105);stroke-width:3;
+}
+.timer-redesign .timer-ring-progress{
+ fill:none;stroke:url(#timerRingGradient);stroke-width:4.5;stroke-linecap:round;
+ transition:stroke-dashoffset .45s linear;filter:drop-shadow(0 0 7px rgba(116,211,190,.28));
+}
+.timer-redesign .timer-digits{z-index:1;font-variant-numeric:tabular-nums}
+.timer-redesign .timer-state{position:relative;z-index:1}
+.timer-redesign .timer-progress-panel{padding:15px 17px;border:1px solid rgba(255,255,255,.09);border-radius:17px;background:rgba(255,255,255,.035)}
+.timer-redesign .timer-progress-head{gap:12px}
+.timer-redesign .timer-progress-head span{line-height:1.7}
+.timer-redesign .timer-progress-head b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.timer-redesign .timer-extra-item{min-height:48px}
+.timer-redesign .timer-main:focus-visible,.timer-redesign .timer-finish:focus-visible,.timer-redesign .timer-tool:focus-visible{
+ outline:2px solid #9bc9ff;outline-offset:3px
+}
+.timer-redesign .timer-live-dot.is-running,.timer-redesign .timer-state-pip.is-running{animation:timer-live-pulse 1.8s ease-in-out infinite}
+@keyframes timer-live-pulse{0%,100%{box-shadow:0 0 0 0 rgba(105,223,173,.22)}50%{box-shadow:0 0 0 6px rgba(105,223,173,0)}}
+.timer-redesign .timer-tool{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.timer-redesign .timer-tool:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.24)}
+.timer-empty-state{display:flex;flex-direction:column;align-items:center;gap:18px;margin:auto;color:#f7f9ff}
+@media(max-width:600px){
+ .timer-redesign .timer-clock-wrap{min-height:clamp(250px,36vh,310px);margin-bottom:16px}
+ .timer-redesign .timer-progress-ring{width:min(84vw,310px)}
+ .timer-redesign .timer-progress-panel{padding:13px 14px}
+ .timer-redesign .timer-extra-item{min-height:54px}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .timer-redesign .timer-progress-ring{width:190px}
+ .timer-redesign .timer-clock-wrap{min-height:180px}
+}
+@media(prefers-reduced-motion:reduce){
+ .timer-redesign .timer-live-dot.is-running,.timer-redesign .timer-state-pip.is-running{animation:none}
+ .timer-redesign .timer-ring-progress{transition:none}
+}
