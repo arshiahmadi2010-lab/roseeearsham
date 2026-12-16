@@ -99,10 +99,10 @@ try{
     TIMER_DRAFT=null;TSCREEN=true;TIMER_FOCUS=false;render();
   });
   await timerPage.locator('#timerRingProgress').waitFor({state:'attached'});
-  const scheduledSummary=await timerPage.evaluate(()=>({progress:document.querySelector('#timerProgressValue')?.textContent,elapsed:document.querySelector('#timerElapsedMeta')?.textContent,remaining:document.querySelector('#timerProgressText')?.textContent,stopwatch:document.querySelector('#timerDigits')?.textContent}));
-  assert.ok(scheduledSummary.progress.includes('۲۵')||scheduledSummary.progress.includes('25'),'summary progress must follow the schedule clock, not stopwatch elapsed time: '+JSON.stringify(scheduledSummary));
-  assert.ok(scheduledSummary.elapsed.includes('۱۵')||scheduledSummary.elapsed.includes('15'),'summary elapsed must follow scheduled part start: '+JSON.stringify(scheduledSummary));
-  assert.ok(scheduledSummary.remaining.includes('۴۵')||scheduledSummary.remaining.includes('45'),'summary remaining must be based on scheduled part end: '+JSON.stringify(scheduledSummary));
+  const scheduledSummary=await timerPage.evaluate(()=>{const t=S.activeTimer,p=dayParts(t.date).find(x=>x.id===t.part),expected=timerScheduleState(t,p);return {progress:document.querySelector('#timerProgressValue')?.textContent,elapsed:document.querySelector('#timerElapsedMeta')?.textContent,remaining:document.querySelector('#timerProgressText')?.textContent,expectedProgress:fa(expected.progress)+'٪',expectedElapsed:fmin(expected.elapsed),expectedRemaining:'تا پایان پارت '+fmin(expected.remaining)+' باقی مانده'}});
+  assert.equal(scheduledSummary.progress,scheduledSummary.expectedProgress,'summary progress must follow the schedule clock, not stopwatch elapsed time: '+JSON.stringify(scheduledSummary));
+  assert.equal(scheduledSummary.elapsed,scheduledSummary.expectedElapsed,'summary elapsed must follow scheduled part start: '+JSON.stringify(scheduledSummary));
+  assert.equal(scheduledSummary.remaining,scheduledSummary.expectedRemaining,'summary remaining must be based on scheduled part end: '+JSON.stringify(scheduledSummary));
   const mobileTimerLayout=await timerPage.evaluate(()=>{const screen=document.querySelector('#timerRingProgress')?.closest('.time-screen'),aside=screen?.querySelector('.timer-v2-aside');return {viewport:innerWidth,scroll:screen?.scrollWidth??Infinity,classes:screen?.className||'',aside:aside?getComputedStyle(aside).display:'missing'}});
   assert.ok(mobileTimerLayout.classes.includes('timer-v2'),'redesigned timer root must render on mobile: '+JSON.stringify(mobileTimerLayout));
   assert.ok(mobileTimerLayout.scroll<=mobileTimerLayout.viewport+2,'timer must not overflow horizontally on mobile: '+JSON.stringify(mobileTimerLayout));
