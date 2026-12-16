@@ -642,7 +642,7 @@ function manualTimeForm(date,pid,id){const old=id?S.timeEntries.find(x=>x.id==id
 function timerScreenV(){
  const t=S.activeTimer||TIMER_DRAFT;
  if(!t)return '<section class="time-screen timer-redesign"><div class="timer-empty-state"><b>جلسه‌ای برای نمایش وجود ندارد</b><button class="timer-tool" data-a="timerBack">بازگشت</button></div></section>';
- const p=findPart(t.part,t.date),a=p&&asg(t.date,p),total=partTimeSeconds(t.date,t.part);
+ const p=dayParts(t.date).find(x=>x.id===t.part)||null,a=p&&asg(t.date,p),total=partTimeSeconds(t.date,t.part);
  const running=!!(S.activeTimer&&S.activeTimer.running),planned=p?Math.max(1,(p.e-p.s)*60):0;
  const elapsed=timerSeconds(),progress=planned?Math.min(100,Math.round(elapsed/planned*100)):0;
  const ringLength=967.61,ringOffset=(ringLength*(1-progress/100)).toFixed(2);
@@ -695,7 +695,7 @@ function timerUpdate(){
  const sec=timerSeconds(),clock=clockText(sec),digits=$('#timerDigits');if(digits)digits.textContent=clock;
  const meta=$('#timerElapsedMeta');if(meta)meta.textContent=fsec(sec);
  ['#miniClock','#barClock'].forEach(sel=>{const el=$(sel);if(el)el.textContent=clock});
- const t=S.activeTimer||TIMER_DRAFT,p=t&&findPart(t.part,t.date),planned=p?Math.max(1,(p.e-p.s)*60):0,pct=planned?Math.min(100,Math.round(sec/planned*100)):0;
+ const t=S.activeTimer||TIMER_DRAFT,p=timerPart(),planned=p?Math.max(1,(p.e-p.s)*60):0,pct=planned?Math.min(100,Math.round(sec/planned*100)):0;
  const bar=$('#timerProgress'),label=$('#timerProgressText'),ring=$('#timerRingProgress'),value=$('#timerProgressValue'),heading=$('#timerProgressLabel');
  if(bar)bar.style.width=pct+'%';
  if(ring)ring.style.strokeDashoffset=(967.61*(1-pct/100)).toFixed(2);
