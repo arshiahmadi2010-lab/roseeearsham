@@ -63,6 +63,14 @@ try{
   await page.locator('#partDate').fill(dayB);
   await page.waitForTimeout(100);
   assert.equal(await page.locator('.prow').count(),1,'daily part should persist on its own date');
+  await page.evaluate(({date})=>{const p=dayParts(date)[0];if(!p)throw Error('part fixture missing');partForm(date,p.id);}, {date:dayB});
+  await page.locator('#halfEnabled').check();
+  await page.locator('#halfFields').waitFor({state:'visible'});
+  await page.locator('#pc').selectOption({index:1});
+  await page.locator('#phc').selectOption({index:2});
+  await page.evaluate(()=>{if(!M?.s?.())throw Error('half-part form did not save');save();render()});
+  const halfState=await page.evaluate(({date})=>{const p=dayParts(date)[0],a=asg(date,p);return {first:a?.c,second:a?.half?.c,visible:document.querySelector('#app')?.innerText.includes('نیم‌پارت دوم')}},{date:dayB});
+  assert.ok(halfState.first&&halfState.second&&halfState.first!==halfState.second,'half-part must persist two distinct lessons: '+JSON.stringify(halfState));
   await page.goto(origin+'/#stats');
   await page.locator('[data-a="exportReport"]').waitFor({state:'attached'});
   assert.equal(await page.locator('[data-a="exportReport"]').count(),1,'CSV report export should render');
