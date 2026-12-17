@@ -260,3 +260,6 @@ const dailyPoster=views.slice(dailyStart,dailyEnd);
 assert.ok(dailyStart>=0&&dailyEnd>dailyStart,'daily poster must be independently defined');
 assert.doesNotMatch(dailyPoster,/روزهای دارای مطالعه|جمع‌بندی عملکرد|برنامهٔ امروز/);
 assert.match(views,/async function makeToday\(printOnly=false\)\{const d=today\(\);return makeDailyPerformancePoster/);
+
+assert.match(core,/let S=loadInitialState\(\);[\s\S]*?if\(S\.activeTimer\?\.running\)/);
+assert.match(core,/running:false,startedAt:null/);

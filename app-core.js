@@ -79,6 +79,12 @@ function loadInitialState(){
  return norm();
 }
 let S=loadInitialState();
+// A page reload (including a PWA/service-worker update) must never resume a persisted
+// running timer. Keep the saved elapsed value and leave the timer available but paused.
+if(S.activeTimer?.running){
+ S.activeTimer={...S.activeTimer,running:false,startedAt:null};
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('Could not persist safe paused timer state:',e)}
+}
 let pt,SY='local',ref=null,pushing=false,pend=false;
 const SYT={local:'ذخیره روی همین دستگاه',ok:'ذخیره‌شده روی حساب',err:'همگام‌سازی با حساب ممکن نشد'};
 function syncState(s){SY=s;const e=$('#sync');if(e)e.textContent=SYT[s]}
