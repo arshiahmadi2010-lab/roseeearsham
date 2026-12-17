@@ -85,7 +85,7 @@ function syncState(s){SY=s;const e=$('#sync');if(e)e.textContent=SYT[s]}
 function save(initial=false){
  if(SAVE_BLOCKED){console.warn('Planner save paused to protect unreadable stored data.');return}
  if(typeof analyticsEnsureDay==='function')analyticsEnsureDay(today());
- if(typeof reconcileStudyAttribution==='function')reconcileStudyAttribution();
+ if(typeof reconcileStudyAttribution==='function'&&S.attributionVersion!==2){reconcileStudyAttribution();S.attributionVersion=2;}
  if(!initial)S.ts=Date.now();
  let serialized='',localSaved=false;
  try{
