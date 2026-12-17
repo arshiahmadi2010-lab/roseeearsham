@@ -63,6 +63,7 @@ try{
   await page.locator('#partDate').fill(dayB);
   await page.waitForTimeout(100);
   assert.equal(await page.locator('.prow').count(),1,'daily part should persist on its own date');
+  await page.evaluate(()=>{for(const name of ['زیست آزمایشی','فیزیک آزمایشی']){courseForm();$('#cn').value=name;$('#ci').value='';if(!M?.s?.())throw Error('course fixture could not be saved');M=null;save();render()}});
   await page.evaluate(({date})=>{const p=dayParts(date)[0];if(!p)throw Error('part fixture missing');partForm(date,p.id);}, {date:dayB});
   await page.locator('#halfEnabled').check();
   await page.locator('#halfFields').waitFor({state:'visible'});
