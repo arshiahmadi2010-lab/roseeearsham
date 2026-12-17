@@ -3,7 +3,7 @@ main = "backup-retention-worker.js"
 compatibility_date = "2026-12-17"
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["* * * * *"]
 
 [[kv_namespaces]]
 binding = "BACKUPS"
