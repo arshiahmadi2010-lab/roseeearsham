@@ -229,6 +229,7 @@ async function restoreCloudBackup(code,version=null){
  throw Error('برای این کد بکاپی پیدا نشد. نسخهٔ قدیمی کد هم بررسی شد.');
 }
 async function initRemote(){
+ startSyncPolling();
  const code=localStorage.getItem('planner-backup-code-v1'),st=$('#cloudstatus');
  if(!code){if(st)st.textContent='برای فعال‌سازی بکاپ ابری، کد بازیابی بساز';return}
  try{
