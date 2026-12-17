@@ -14,7 +14,13 @@ export async function onRequest({ request, env }) {
   const previewPagesHost = hostname.endsWith(".planner-arshia-test.pages.dev") && hostname !== "planner-arshia-test.pages.dev";
   if (env.PREVIEW_MODE === "true" || previewPagesHost) return reply({ error: "Cloud backup is disabled in preview deployments" }, 503);
 
+  const RETENTION_MS = 24 * 60 * 60 * 1000;
   const validId = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+  const pruneExpired = async () => {
+    if (env.BACKUP_DB) {
+      await env.BACKUP_DB.prepare("DELETE FROM backup_versions WHERE created_at <= ?").bind(Date.now() - RETENTION_MS).run();
+    }
+  };
   const checksum = async value => {
     const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
     return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, "0")).join("");
@@ -25,6 +31,11 @@ export async function onRequest({ request, env }) {
     try {
       const item = JSON.parse(raw);
       if (!item || item.id !== id || typeof item.iv !== "string" || typeof item.data !== "string") return null;
+      const savedAt = Number(item.ts || item.createdAt || 0);
+      if (!Number.isFinite(savedAt) || savedAt <= Date.now() - RETENTION_MS) {
+        await env.BACKUPS.delete("backup:" + id);
+        return null;
+      }
       return { ...item, version: "legacy", legacy: true };
     } catch { return null; }
   };
@@ -44,6 +55,7 @@ export async function onRequest({ request, env }) {
   };
 
   if (request.method === "GET") {
+    await pruneExpired();
     const id = url.searchParams.get("id") || "";
     if (!validId(id)) return reply({ error: "Invalid backup id" }, 400);
     const list = url.searchParams.get("list") === "1";
@@ -98,6 +110,7 @@ export async function onRequest({ request, env }) {
   }
 
   if (request.method === "POST") {
+    await pruneExpired();
     if (!env.BACKUP_DB) return reply({ error: "Versioned backup storage is not configured" }, 503);
     const declaredLength = Number(request.headers.get("Content-Length") || 0);
     if (declaredLength > 2_000_000) return reply({ error: "Backup too large" }, 413);
