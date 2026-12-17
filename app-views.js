@@ -686,7 +686,6 @@ async function makePerformancePoster(from,to,title,filename,printOnly=false){
    {head:'اختلاف با برنامه',body:data.planned?((data.total>=data.planned?'بالاتر از برنامه · ':'کمتر از برنامه · ')+fmin(Math.abs(data.total-data.planned))):'برنامه‌ای برای مقایسه ثبت نشده'}
   ];
   insightCards.forEach((q,i)=>{const xx=58+i*(kw+gap);pCard(x,xx,insightY+66,kw,126,T,.06);tx(x,q.head,xx+kw/2,insightY+104,{s:17,w:700,c:muted,a:'center'});tx(x,q.body,xx+kw/2,insightY+150,{s:19,w:800,c:ink,a:'center',m:kw-18})});
-  tx(x,'زمان‌ها بر اساس سوابق ثبت‌شده و برنامهٔ اصلی این بازه محاسبه شده‌اند.',W/2,H-145,{s:16,w:500,c:muted,a:'center',m:W-160});
   pFooter(x,W,H,T);
   const print=()=>makePerformancePoster(from,to,title,filename,true);
   showImage(c,filename,true,printOnly,print);
