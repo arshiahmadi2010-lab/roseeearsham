@@ -86,6 +86,13 @@ function homeDayClock(parts,assigned,now,completed){
  const labels=`<g class="home-clock-labels" fill="currentColor" font-size="9" font-weight="800" text-anchor="middle"><text x="70" y="12">۱۲</text><text x="128" y="74">۳</text><text x="70" y="136">۶</text><text x="12" y="74">۹</text></g>`;
  return `<section class="home-day-clock" aria-label="ساعت دیواری ۲۴ ساعتهٔ برنامهٔ امروز"><div class="home-day-clock-dial"><svg viewBox="0 0 140 140" role="img" aria-label="ساعت ۱۲ ساعتهٔ دوحلقه‌ای؛ حلقهٔ بیرونی از نیمه‌شب تا ظهر و حلقهٔ داخلی از ظهر تا نیمه‌شب"><circle cx="70" cy="70" r="54" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="7"/><circle cx="70" cy="70" r="43" fill="none" stroke="currentColor" stroke-opacity=".10" stroke-width="7"/>${ticks}${segments}<circle id="homeClockMarker" cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/><circle cx="70" cy="70" r="2.5" fill="currentColor"/>${labels}</svg><b id="homeClockTime">${ftime(now)}</b></div><div class="home-day-clock-copy"><span>نقشهٔ ۲۴ساعتهٔ امروز</span><strong>${fa(assigned.length)} پارت <i>·</i> ${fa(completed)} انجام‌شده</strong><small>${esc(line)}</small></div></section>`;
 }
+
+const KONKUR_1407_TARGET=new Date(2028,5,30,8,0,0,0);
+function konkourRemaining(){return Math.max(0,KONKUR_1407_TARGET.getTime()-Date.now())}
+function konkourDays(){return Math.floor(konkourRemaining()/86400000)}
+function updateKonkourDayLabel(){const el=document.getElementById('konkurCountdownDays');if(el)el.textContent=fa(konkourDays())}
+if(!window.__konkurCountdownTicker){window.__konkurCountdownTicker=setInterval(updateKonkourDayLabel,30000)}
+
 function homeV(){
  const t=today(),now=nowMin(),dw=wd(t),[jy,jm,jd]=J(t);
  const actual=minOn(t)+(S.activeTimer&&S.activeTimer.date===t?timerSeconds()/60:0);
@@ -138,6 +145,14 @@ function homeV(){
    <div class="home-welcome-copy"><span class="home-welcome-kicker">${greeting}، خوش اومدی</span><h1>امروز، فرصت تازه‌ایه.</h1><p>${DAYS[dw]}، ${fa(jd)} ${MONTHS[jm-1]} ${fa(jy)} <span class="home-live-clock">· ${new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</span></p></div>
    <div class="home-date-mark home-date-mark-v4"><span>${fa(jd)}</span><small>${MONTHS[jm-1]}</small><i></i></div>
   </header>
+
+  <button class="konkur-countdown-card" type="button" data-a="examCountdown" aria-label="نمایش جزئیات شمارش معکوس کنکور ۱۴۰۷">
+   <span class="konkur-countdown-orbit" aria-hidden="true">✦</span>
+   <span class="konkur-countdown-icon" aria-hidden="true">🌊</span>
+   <span class="konkur-countdown-copy"><small>تا روزی که براش تلاش می‌کنی</small><strong><b id="konkurCountdownDays">${fa(konkourDays())}</b><i>روز</i></strong><em>تا کنکور ۱۴۰۷</em></span>
+   <span class="konkur-countdown-open"><span>جزئیات شمارش معکوس</span><b aria-hidden="true">←</b></span>
+  </button>
+
   <section class="home-today-overview" aria-label="خلاصهٔ امروز">
    <div class="home-today-overview-head"><div><span class="home-v4-kicker">نمای کلی روز</span><b>قدم‌به‌قدم جلو برو</b></div><span class="home-plan-count">${fa(completed)} از ${fa(assigned.length)} پارت</span></div>
    <div class="home-today-overview-grid">
