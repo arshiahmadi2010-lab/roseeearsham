@@ -31,9 +31,9 @@ const env = {
     }
   }
 };
-const request = (body, origin = 'https://planner-arshia-test.pages.dev') => new Request(origin + '/api/sync', {
+const request = (body, originHeader = 'https://planner-arshia-test.pages.dev') => new Request('https://planner-arshia-test.pages.dev/api/sync', {
   method: 'POST',
-  headers: { 'content-type': 'application/json', Origin: origin },
+  headers: { 'content-type': 'application/json', Origin: originHeader },
   body: JSON.stringify(body)
 });
 const code = '0123456789ABCDEF0123456789ABCDEF';
