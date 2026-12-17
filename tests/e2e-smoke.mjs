@@ -69,7 +69,7 @@ try{
   await page.locator('#halfFields').waitFor({state:'visible'});
   await page.locator('#pc').selectOption({index:1});
   await page.locator('#phc').selectOption({index:0});
-  await page.evaluate(()=>{if(!M?.s?.())throw Error('half-part form did not save');save();render()});
+  await page.evaluate(()=>{if(!M?.s?.())throw Error('half-part form did not save');M=null;save();render()});
   const halfState=await page.evaluate(({date})=>{const p=dayParts(date)[0],a=asg(date,p);return {first:a?.c,second:a?.half?.c,visible:document.querySelector('#app')?.innerText.includes('نیم‌پارت دوم')}},{date:dayB});
   assert.ok(halfState.first&&halfState.second&&halfState.first!==halfState.second,'half-part must persist two distinct lessons: '+JSON.stringify(halfState));
   await page.goto(origin+'/#stats');
