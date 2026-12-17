@@ -18,10 +18,10 @@ assert.match(source,/l\.min=0/);
 // Subject-specific records stay independent; ticking a part contributes no time.
 {
  const S={timeEntries:[{id:'bio',date:'2026-12-17',part:'p1',seconds:1200,method:'manual',createdAt:1,logId:'lb',courseId:'biology',topicId:'cells'},{id:'phy',date:'2026-12-17',part:'p1',seconds:6000,method:'manual',createdAt:2,logId:'lp',courseId:'physics',topicId:'motion'}],logs:[{id:'done',date:'2026-12-17',src:'part',part:'p1',min:120,mode:'full'}]};
- const api=new Function('S','uid','dayParts','asg',code+';return{reattributePartStudy,syncPartLog};')(S,()=> 'x',()=>[{id:'p1',s:480,e:600}],()=>({c:'physics',tp:'motion',half:{c:'biology',tp:'cells'}}));
+ const api=new Function('S','uid','dayParts','asg',code+';return{reattributePartStudy};')(S,()=> 'x',()=>[{id:'p1',s:480,e:600}],()=>({c:'physics',tp:'motion',half:{c:'biology',tp:'cells'}}));
  api.reattributePartStudy('2026-12-17','p1');
  assert.equal(S.logs.find(l=>l.id==='lb').min,20);assert.equal(S.logs.find(l=>l.id==='lb').c,'biology');
  assert.equal(S.logs.find(l=>l.id==='lp').min,100);assert.equal(S.logs.find(l=>l.id==='lp').c,'physics');
- api.syncPartLog('2026-12-17','p1');assert.equal(S.logs.find(l=>l.id==='done').min,0);
+ assert.equal(S.logs.find(l=>l.id==='done').min,0);
  assert.equal(S.timeEntries.reduce((n,e)=>n+e.seconds,0),7200);
 }
