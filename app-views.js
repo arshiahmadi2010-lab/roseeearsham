@@ -336,7 +336,7 @@ function optV(){
  const widgets=S.prefs.homeWidgets||['focus','progress','summary','shortcuts'];
  const order=S.prefs.homeOrder||['overview','summary','content'];const orderNames={overview:'نمای کلی روز',summary:'خلاصهٔ عملکرد',content:'برنامه و میان‌برها'};const orderBox=`<div class="settings-order-list"><b>ترتیب کارت‌های اصلی</b><p class="muted sm">با فلش‌ها جای کارت‌ها را تغییر بده.</p>${order.map((k,i)=>`<div class="settings-order-row"><span>${i+1}. ${orderNames[k]}</span><span><button class="btn" data-a="homeOrderMove" data-k="${k}" data-dir="-1" ${i===0?'disabled':''} aria-label="انتقال به بالا">↑</button><button class="btn" data-a="homeOrderMove" data-k="${k}" data-dir="1" ${i===order.length-1?'disabled':''} aria-label="انتقال به پایین">↓</button></span></div>`).join('')}</div>`;const dashboard=`<div class="card settings-dashboard"><h2>داشبورد خانه</h2><p class="muted sm">بخش‌های دلخواه را نگه دار و ترتیب کارت‌های اصلی را تنظیم کن.</p>${orderBox}<div class="dashboard-widget-list"><label class="dashboard-widget"><input type="checkbox" data-home-widget="focus" ${widgets.includes('focus')?'checked':''}> قدم بعدی و شروع مطالعه</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="progress" ${widgets.includes('progress')?'checked':''}> پیشرفت امروز</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="summary" ${widgets.includes('summary')?'checked':''}> خلاصهٔ مطالعه و پارت‌ها</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="shortcuts" ${widgets.includes('shortcuts')?'checked':''}> میان‌برها</label></div><div class="settings-focus-row"><div><b>حالت Focus UI</b><small>حذف نوارها و عناصر غیرضروری برای تمرکز بیشتر</small></div><button class="btn ${S.prefs.focusUI?'p':''}" data-a="toggleFocusUI">${S.prefs.focusUI?'فعال است · خاموش کردن':'فعال‌کردن حالت تمرکز'}</button></div></div>`;
  const group=(key,title,desc,content,open=false)=>`<details class="settings-group settings-section" data-settings-section="${key}" ${open?'open':''}><summary><span class="settings-summary-copy"><b>${title}</b><small>${desc}</small></span><span class="settings-summary-mark" aria-hidden="true"></span></summary><div class="settings-section-body">${content}</div></details>`;
- const updates=`<div class="card planner-update-card"><div class="planner-update-card-head"><div><b>نسخهٔ فعلی برنامه</b><small>شماره نسخه و بررسی انتشار جدید</small></div><span class="planner-version-label">v1.0.44</span></div><div class="planner-update-controls"><button class="btn p planner-update-check" type="button">بررسی و دریافت آپدیت</button><span class="planner-update-status" aria-live="polite">برای بررسی نسخهٔ تازه، دکمه را بزن.</span></div><p class="muted sm">در صورت وجود نسخهٔ جدید، قبل از نصب از تو تأیید گرفته می‌شود.</p></div>`;
+ const updates=`<div class="card planner-update-card"><div class="planner-update-card-head"><div><b>نسخهٔ فعلی برنامه</b><small>شماره نسخه و بررسی انتشار جدید</small></div><span class="planner-version-label">v1.0.45</span></div><div class="planner-update-controls"><button class="btn p planner-update-check" type="button">بررسی و دریافت آپدیت</button><span class="planner-update-status" aria-live="polite">برای بررسی نسخهٔ تازه، دکمه را بزن.</span></div><p class="muted sm">در صورت وجود نسخهٔ جدید، قبل از نصب از تو تأیید گرفته می‌شود.</p></div>`;
  
  return `<div class="settings-page">${intro}<div class="settings-intro"><span class="settings-kicker">PREFERENCES</span><p>تنظیمات را بر اساس نیازت تغییر بده؛ گزینه‌های هر بخش جدا و مرتب نگه داشته شده‌اند.</p></div><div class="settings-sections">${group('planning','برنامه‌ریزی','پارت‌بندی و مدت پیش‌فرض جلسه‌ها',plan,false)}${group('appearance','ظاهر و چیدمان','تم، اندازهٔ نوشته و داشبورد',look+dashboard)} ${group('timer','تایمر و حالت میز','پس‌زمینه و میان‌برهای تایمر',timer)}${group('updates','به‌روزرسانی برنامه','بررسی نسخهٔ جدید و دریافت آپدیت',updates)}${group('data','اطلاعات و پشتیبان‌گیری','بکاپ، بازیابی و مدیریت داده‌ها',data)}</div></div>`;
 }
@@ -600,7 +600,7 @@ async function makePerformancePoster(from,to,title,filename,printOnly=false){
  await fontsReady();
  POSTER_PRINT_MODE=!!printOnly;
  try{
-  const data=performanceReportData(from,to),W=1080,H=2580,[c,x]=cvs(W,H),T=THC(),pct=reportPct(data.total,data.planned),rows=data.courses.slice(0,7),buckets=reportBuckets(data,from,to);
+  const data=performanceReportData(from,to),W=1080,H=2580,[c,x]=cvs(W,H),T=THC(),pct=reportPct(data.total,data.planned),rows=data.courses.slice(0,6),buckets=reportBuckets(data,from,to);
   const ink=T.fg,muted=T.mu,accent=T.ac;
   const line=(y)=>{x.fillStyle=POSTER_PRINT_MODE?'#d1d5db':hexA(ink,.13);x.fillRect(72,y,W-144,2)};
   const section=(label,sub,y)=>{tx(x,label,W-82,y,{s:31,w:850,c:ink,m:W-164});if(sub)tx(x,sub,W-82,y+35,{s:17,w:500,c:muted,m:W-164})};
@@ -658,7 +658,7 @@ async function makePerformancePoster(from,to,title,filename,printOnly=false){
   });
   const courseEnd=rows.length?954+rows.length*116:1035;
   // Time trend / rhythm
-  const trendY=Math.max(1800,courseEnd+65);
+  const trendY=Math.max(1680,courseEnd+65);
   line(trendY-36);
   section(data.days.length===1?'برنامهٔ امروز':'روند مطالعه در طول بازه',data.days.length===1?'نمای کلی از اجرای برنامهٔ همان روز':'ستون روشن‌تر: برنامهٔ اصلی  ·  ستون پررنگ‌تر: مطالعهٔ واقعی',trendY);
   if(data.days.length===1){
@@ -676,7 +676,7 @@ async function makePerformancePoster(from,to,title,filename,printOnly=false){
    tx(x,'برنامه',W-110,chartTop+15,{s:15,w:650,c:muted,a:'left'});tx(x,'واقعی',W-110,chartTop+43,{s:15,w:650,c:accent,a:'left'});
   }
   // Insights / conclusion
-  const insightY=data.days.length===1?trendY+620:trendY+455;
+  const insightY=data.days.length===1?trendY+560:trendY+455;
   line(insightY-34);
   section('جمع‌بندی عملکرد','چند شاخص کوتاه برای خواندن سریع گزارش',insightY);
   const best=data.best.actual>0?DAYS[wd(data.best.date)]+' · '+fj(data.best.date,1)+' · '+fmin(data.best.actual):'هنوز روز شاخصی ثبت نشده';
