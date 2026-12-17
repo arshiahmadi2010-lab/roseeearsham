@@ -315,14 +315,41 @@ const partTimeSeconds=(d,pid)=>partTimeEntries(d,pid).reduce((n,x)=>n+(+x.second
 /* جلوگیری از شمارش دوباره: دقایق لاگ «انجام شد» = طول پارت منهای زمان‌های ثبت‌شده */
 function syncPartLog(d,pid){const logs=S.logs.filter(x=>x.src=='part'&&x.part==pid&&x.date==d),p=dayParts(d).find(x=>x.id==pid);if(!logs.length||!p)return;const remaining=logs[0].mode==='actual'?0:Math.max(0,(p.e-p.s)-partTimeSeconds(d,pid)/60),share=remaining/logs.length;logs.forEach(l=>l.min=share)}
 function partLessons(date,pid){const p=dayParts(date).find(x=>x.id===pid),a=p&&asg(date,p);return a?[a,...(a.half?.c?[a.half]:[])]:[{c:'',tp:''}]}
-function reattributePartStudy(date,pid){const entries=S.timeEntries.filter(x=>x.date===date&&x.part===pid),groups=new Map();entries.forEach(x=>{const k=String(x.createdAt||x.id)+'|'+x.method;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});const lessons=partLessons(date,pid);for(const group of groups.values()){group.sort((a,b)=>String(a.id).localeCompare(String(b.id)));const total=group.reduce((n,x)=>n+(+x.seconds||0),0),base=Math.floor(total/lessons.length),remainder=total-base*lessons.length;for(let n=0;n<Math.max(group.length,lessons.length);n++){const lesson=lessons[n],entry=group[n];if(!lesson){if(entry){S.logs=S.logs.filter(l=>l.id!==entry.logId);S.timeEntries=S.timeEntries.filter(x=>x.id!==entry.id)}continue}const seconds=base+(n===0?remainder:0);let e=entry;if(!e){const logId=uid();e={id:uid(),date,part:pid,seconds,method:group[0]?.method||'timer',createdAt:group[0]?.createdAt||Date.now(),logId};S.timeEntries.push(e)}else e.seconds=seconds;let log=S.logs.find(l=>l.id===e.logId);if(!log){log={id:e.logId||uid(),date,src:e.method==='timer'?'timer':'manual-time',part:pid,h:null};e.logId=log.id;S.logs.push(log)}Object.assign(log,{date,c:lesson.c||'',tp:lesson.tp||'',min:seconds/60,src:e.method==='timer'?'timer':'manual-time',part:pid})}}
-const partLogs=S.logs.filter(l=>l.date===date&&l.part===pid&&l.src==='part'),p=dayParts(date).find(x=>x.id===pid);if(partLogs.length&&p){const total=partLogs[0].mode==='actual'?0:Math.max(0,(p.e-p.s)-S.timeEntries.filter(x=>x.date===date&&x.part===pid).reduce((n,x)=>n+(+x.seconds||0),0)/60),share=total/lessons.length;lessons.forEach((lesson,n)=>{let log=partLogs[n];if(!log){log={id:uid(),date,src:'part',part:pid,mode:partLogs[0].mode};S.logs.push(log)}Object.assign(log,{c:lesson.c||'',tp:lesson.tp||'',min:share})});partLogs.slice(lessons.length).forEach(log=>{S.logs=S.logs.filter(x=>x.id!==log.id)})}}
-function recordPartTime(date,pid,seconds,method,hour){const p=dayParts(date).find(x=>x.id===pid);if(!p)return;const logId=uid();S.timeEntries.push({id:uid(),date,part:pid,seconds:Math.floor(seconds),method,createdAt:Date.now(),logId});S.logs.push({id:logId,date,c:'',tp:'',min:seconds/60,src:method==='timer'?'timer':'manual-time',part:pid,h:hour});reattributePartStudy(date,pid)}
-function reconcileStudyAttribution(){const keys=new Set(S.timeEntries.map(x=>x.date+'|'+x.part));keys.forEach(k=>{const z=k.split('|');reattributePartStudy(z[0],z[1])})}
+function reattributePartStudy(date,pid){
+ const entries=S.timeEntries.filter(x=>x.date===date&&x.part===pid),lessons=partLessons(date,pid);
+ const tagged=entries.filter(x=>x.courseId),legacy=entries.filter(x=>!x.courseId);
+ for(const e of tagged){
+  const lesson=lessons.find(x=>String(x.c)===String(e.courseId))||{c:e.courseId,tp:e.topicId||''};
+  let log=S.logs.find(l=>l.id===e.logId);
+  if(!log){log={id:e.logId||uid(),date,src:e.method==='timer'?'timer':'manual-time',part:pid,h:null};e.logId=log.id;S.logs.push(log)}
+  Object.assign(log,{date,c:lesson.c||e.courseId||'',tp:e.topicId||lesson.tp||'',min:(+e.seconds||0)/60,src:e.method==='timer'?'timer':'manual-time',part:pid});
+ }
+ const groups=new Map();legacy.forEach(x=>{const k=String(x.createdAt||x.id)+'|'+x.method;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
+ for(const group of groups.values()){
+  group.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const total=group.reduce((n,x)=>n+(+x.seconds||0),0),base=Math.floor(total/lessons.length),remainder=total-base*lessons.length;
+  for(let n=0;n<Math.max(group.length,lessons.length);n++){
+   const lesson=lessons[n],entry=group[n];
+   if(!lesson){if(entry){S.logs=S.logs.filter(l=>l.id!==entry.logId);S.timeEntries=S.timeEntries.filter(x=>x.id!==entry.id)}continue}
+   const seconds=base+(n===0?remainder:0);let e=entry;
+   if(!e){const logId=uid();e={id:uid(),date,part:pid,seconds,method:group[0]?.method||'timer',createdAt:group[0]?.createdAt||Date.now(),logId};S.timeEntries.push(e)}else e.seconds=seconds;
+   let log=S.logs.find(l=>l.id===e.logId);if(!log){log={id:e.logId||uid(),date,src:e.method==='timer'?'timer':'manual-time',part:pid,h:null};e.logId=log.id;S.logs.push(log)}
+   Object.assign(log,{date,c:lesson.c||'',tp:lesson.tp||'',min:seconds/60,src:e.method==='timer'?'timer':'manual-time',part:pid});
+  }
+ }
+ S.logs.filter(l=>l.date===date&&l.part===pid&&l.src==='part').forEach(l=>{l.min=0});
+}
+function recordPartTime(date,pid,seconds,method,hour,courseId,topicId){
+ const p=dayParts(date).find(x=>x.id===pid);if(!p)return;
+ const a=asg(date,p),lesson=[a,...(a?.half?.c?[a.half]:[])].filter(Boolean).find(x=>String(x.c)===String(courseId));
+ const cid=courseId||a?.c||'',tp=topicId||lesson?.tp||'';
+ const logId=uid(),entry={id:uid(),date,part:pid,seconds:Math.floor(seconds),method,createdAt:Date.now(),logId,courseId:cid,topicId:tp};
+ S.timeEntries.push(entry);S.logs.push({id:logId,date,c:cid,tp,min:seconds/60,src:method==='timer'?'timer':'manual-time',part:pid,h:hour});reattributePartStudy(date,pid);
+}function reconcileStudyAttribution(){const keys=new Set(S.timeEntries.map(x=>x.date+'|'+x.part));keys.forEach(k=>{const z=k.split('|');reattributePartStudy(z[0],z[1])})}
 const timerSeconds=()=>{const t=S.activeTimer;if(!t)return 0;return Math.max(0,Math.floor((+t.elapsedSec||0)+(t.running&&t.startedAt?(Date.now()-t.startedAt)/1000:0)))};
 const clockText=n=>{n=Math.max(0,Math.floor(n));return [~~(n/3600),~~(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')};
 const timerPart=()=>{const t=S.activeTimer||TIMER_DRAFT;return t?dayParts(t.date).find(p=>p.id===t.part)||null:null};
-const timerCourse=()=>{const t=S.activeTimer||TIMER_DRAFT,p=t&&dayParts(t.date).find(x=>x.id===t.part),a=t&&p&&asg(t.date,p);return a?cname(a.c)+(a.half?.c?' + '+cname(a.half.c):''):'مطالعه آزاد'};
+const timerCourse=()=>{const t=S.activeTimer||TIMER_DRAFT,p=t&&dayParts(t.date).find(x=>x.id===t.part),a=t&&p&&asg(t.date,p),lesson=a&&[a,...(a.half?.c?[a.half]:[])].find(x=>String(x.c)===String(t.courseId));return lesson?cname(lesson.c):a?cname(a.c)+(a.half?.c?' + '+cname(a.half.c):''):'مطالعه آزاد'};
 const noParts=()=>!Object.values(S.dayPlans||{}).some(a=>Array.isArray(a)&&a.length);
 const purgeCourse=id=>{Object.keys(S.tpl).forEach(k=>{if(S.tpl[k].c==id)delete S.tpl[k]});Object.keys(S.ov).forEach(k=>{if(S.ov[k]&&S.ov[k].c==id)S.ov[k]=0})};
 const purgeParts=date=>{

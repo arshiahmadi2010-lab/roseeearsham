@@ -10,3 +10,7 @@ x=make({c:'physics',tp:'electricity',half:{c:'chemistry',tp:'stoichiometry'}});x
 x.api.reattributePartStudy('2026-12-17','p1');assert.equal(x.S.timeEntries.length,2,'reconciliation must be idempotent');assert.equal(x.S.timeEntries.reduce((n,e)=>n+e.seconds,0),3900);
 x=make({c:'physics',tp:'electricity'});x.api.recordPartTime('2026-12-17','p1',3900,'timer',9);assert.equal(x.S.timeEntries.reduce((n,e)=>n+e.seconds,0),7800);assert.equal(x.S.logs.filter(l=>l.src==='timer').filter(l=>l.c==='physics').reduce((n,l)=>n+l.min,0),130);
 console.log('Study attribution tests passed');
+// New half-part registrations are course-scoped and completion ticks never add study minutes.
+assert.match(source,/courseId:cid/);
+assert.match(source,/l\.min=0/);
+assert.match(source,/mode:'check-only'/);
