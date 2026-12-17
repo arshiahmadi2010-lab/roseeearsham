@@ -561,52 +561,143 @@ async function makeWeek(printOnly=false){const ws=addD(CD,-wd(CD)),we=addD(ws,6)
 async function makeMonth(y,m,printOnly=false){return makePerformancePoster(isoJ(y,m,1),isoJ(y,m,jml(y,m)),'گزارش عملکرد ماهانه','study-month-'+y+'-'+p2(m)+'.png',printOnly)}
 async function makeYear(y,printOnly=false){return makePerformancePoster(isoJ(y,1,1),isoJ(y,12,jml(y,12)),'گزارش عملکرد سالانه','study-year-'+y+'.png',printOnly)}
 async function makeRangeReport(from,to,printOnly=false){if(diff(to,from)+1>366)return toast('برای پوستر عملکرد، بازه حداکثر ۳۶۶ روز باشد.');return makePerformancePoster(from,to,'گزارش عملکرد بازه','study-range-'+from+'-'+to+'.png',printOnly)}
-async function makeToday(printOnly=false){
- await fontsReady();POSTER_PRINT_MODE=!!printOnly;const W=1080,H=1350,d=today(),m=minOn(d),target=plannedOn(d),pr=target?m/target:0,courses=pCourses(d,d),ps=dayParts(d).filter(p=>asg(d,p)),completed=ps.filter(p=>doneLog(d,p.id)).length,[c,x]=cvs(W,H),T=THC();
- paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد امروز',DAYS[wd(d)]+' · '+fj(d,1),W,T);
- pCard(x,72,310,W-144,184,T,.09);tx(x,fh(m),W-112,420,{s:104,w:800,c:T.fg});tx(x,'زمان مطالعهٔ ثبت‌شده',W-112,463,{s:26,c:T.mu});tx(x,target?'تحقق برنامهٔ امروز':'برای امروز هدف زمانی ثبت نشده',112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pr,T.ac,T);
- pSquareMetrics(x,[{v:target?fa(Math.round(pr*100))+'٪':'—',l:'تحقق برنامه'},{v:fa(completed)+' از '+fa(ps.length),l:'پارت تکمیل‌شده'},{v:fa(streak())+' روز',l:'تداوم مطالعه'}],530,T);
- tx(x,'سهم درس‌ها در عملکرد امروز',W-72,790,{s:30,w:800,c:T.fg});pCompactCourseRows(x,courses,818,W,T,4);
- pFooter(x,W,H,T);showImage(c,'study-daily-'+d+'.png',true,printOnly,()=>makeToday(true));POSTER_PRINT_MODE=false;
+function performanceReportData(from,to){
+ const days=[],actualBy={},plannedBy={},logs=S.logs.filter(l=>l.date>=from&&l.date<=to&&(+l.min||0)>0);
+ logs.forEach(l=>{if(l.c)actualBy[l.c]=(actualBy[l.c]||0)+(+l.min||0)});
+ let total=0,planned=0,scheduledParts=0,completedParts=0;
+ for(let d=from;d<=to;d=addD(d,1)){
+  let actual=Math.max(0,+minOn(d)||0),target=Math.max(0,+plannedOn(d)||0);
+  if(S.activeTimer&&S.activeTimer.date===d){
+   const seconds=timerSeconds(),minutes=seconds/60,p=dayParts(d).find(z=>z.id===S.activeTimer.part),a=p&&asg(d,p);
+   actual+=minutes;
+   if(a){const split=a.half?.c?2:1;actualBy[a.c]=(actualBy[a.c]||0)+minutes/split;if(a.half?.c)actualBy[a.half.c]=(actualBy[a.half.c]||0)+minutes/2}
+  }
+  const snap=S.analytics?.plans?.[d];
+  if(Array.isArray(snap)){
+   snap.filter(p=>p&&p.subjectId&&p.kind!=='unscheduled'&&!p.deleted&&p.included!==false).forEach(p=>{const m=Math.max(0,+p.plannedMinutes||0);plannedBy[p.subjectId]=(plannedBy[p.subjectId]||0)+m});
+  }else{
+   dayParts(d).forEach(p=>{const a=asg(d,p);if(!a)return;const m=Math.max(0,p.e-p.s),split=a.half?.c?2:1;plannedBy[a.c]=(plannedBy[a.c]||0)+m/split;if(a.half?.c)plannedBy[a.half.c]=(plannedBy[a.half.c]||0)+m/2});
+  }
+  const assigned=dayParts(d).filter(p=>asg(d,p));
+  scheduledParts+=assigned.length;
+  completedParts+=assigned.filter(p=>!!doneLog(d,p.id)).length;
+  total+=actual;planned+=target;days.push({date:d,actual,planned:target,parts:assigned.length,completed:assigned.filter(p=>!!doneLog(d,p.id)).length});
+ }
+ const ids=new Set([...Object.keys(actualBy),...Object.keys(plannedBy)]);
+ const courses=[...ids].map(id=>({id,actual:actualBy[id]||0,planned:plannedBy[id]||0})).sort((a,b)=>b.actual-a.actual||b.planned-a.planned);
+ const active=days.filter(d=>d.actual>0),best=days.reduce((a,b)=>b.actual>a.actual?b:a,{date:'',actual:0});
+ return{days,total,planned,scheduledParts,completedParts,courses,activeDays:active.length,avg:total/Math.max(1,days.length),avgActive:total/Math.max(1,active.length),best,planRate:planned?total/planned:null,partRate:scheduledParts?completedParts/scheduledParts:null};
 }
-async function makeWeek(printOnly=false){
- await fontsReady();POSTER_PRINT_MODE=!!printOnly;const W=1080,H=1350,ws=addD(CD,-wd(CD)),we=addD(ws,6),tot=rangeMin(ws,we),days=Array.from({length:7},(_,i)=>{const d=addD(ws,i);return{d,v:minOn(d)}}),active=days.filter(q=>q.v>0).length,avg=active?tot/active:0,planned=days.reduce((n,q)=>n+plannedOn(q.d),0),pct=planned?tot/planned:null,[c,x]=cvs(W,H),T=THC();
- paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد هفتگی',fj(ws,1)+' تا '+fj(we,1),W,T);
- pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در این هفته',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف هفتگی':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
- pSquareMetrics(x,[{v:fa(active)+' روز',l:'روزهای فعال'},{v:fh(avg)+' ساعت',l:'میانگین روز فعال'},{v:fa(days.reduce((n,q)=>n+dayParts(q.d).filter(p=>asg(q.d,p)).length,0)),l:'پارت‌های برنامه‌ریزی‌شده'}],530,T);
- tx(x,'روند مطالعه در روزهای هفته',W-72,790,{s:30,w:800,c:T.fg});pMiniDayRows(x,days.map(q=>({label:DAYS[wd(q.d)]+' · '+fj(q.d,1),v:q.v})),810,W,T);
- pFooter(x,W,H,T);showImage(c,'study-week-'+ws+'.png',true,printOnly,()=>makeWeek(true));POSTER_PRINT_MODE=false;
+function reportBuckets(data,from,to){
+ const count=data.days.length,step=count<=7?1:count<=31?Math.max(1,Math.ceil(count/7)):count<=120?7:Math.ceil(count/12),out=[];
+ for(let i=0;i<count;i+=step){const part=data.days.slice(i,Math.min(count,i+step));out.push({start:part[0].date,end:part[part.length-1].date,actual:part.reduce((n,d)=>n+d.actual,0),planned:part.reduce((n,d)=>n+d.planned,0)})}
+ return out.slice(0,13);
 }
-async function makeMonth(y,m,printOnly=false){
- await fontsReady();POSTER_PRINT_MODE=!!printOnly;const W=1080,H=1350,n=jml(y,m),a=isoJ(y,m,1),b=isoJ(y,m,n),tot=monthMin(y,m),days=Array.from({length:n},(_,i)=>minOn(isoJ(y,m,i+1))),planned=Array.from({length:n},(_,i)=>plannedOn(isoJ(y,m,i+1))).reduce((u,v)=>u+v,0),pct=planned?tot/planned:null,act=days.filter(v=>v>0).length,avg=tot/Math.max(1,n),off=wd(a),weeks=Math.ceil((off+n)/7),[c,x]=cvs(W,H),T=THC();
- paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد ماهانه',MONTHS[m-1]+' '+fa(y),W,T);
- pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در این ماه',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف ماهانه':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
- pSquareMetrics(x,[{v:fa(act)+' روز',l:'روزهای دارای مطالعه'},{v:fh(avg)+' ساعت',l:'میانگین روزانه'},{v:fa(n)+' روز',l:'روزهای ماه'}],530,T);
- tx(x,'تقویم فعالیت ماه',W-72,790,{s:30,w:800,c:T.fg});
- const cellW=118,gap=8,cellH=29,left=72,top=820,max=Math.max(1,...days);
- DS.forEach((q,i)=>tx(x,q,left+i*(cellW+gap)+cellW/2,813,{s:15,w:600,c:T.mu,a:'center'}));
- for(let day=1;day<=n;day++){const k=off+day-1,col=k%7,row=~~(k/7),xx=left+col*(cellW+gap),yy=top+row*(cellH+5),v=days[day-1],ratio=v?Math.min(1,v/max):0;rr(x,xx,yy,cellW,cellH,10);x.fillStyle=v?hexA(T.ac,.16+.68*ratio):hexA(T.fg,.055);x.fill();if(isoJ(y,m,day)===today()){x.lineWidth=2;x.strokeStyle=T.fg;x.stroke()}tx(x,fa(day),xx+cellW/2,yy+20,{s:18,w:700,c:T.fg,a:'center'})}
- pFooter(x,W,H,T);showImage(c,'study-month-'+y+'-'+p2(m)+'.png',true,printOnly,()=>makeMonth(y,m,true));POSTER_PRINT_MODE=false;
+function reportPct(actual,planned){return planned>0?Math.round(actual/planned*100):null}
+async function makePerformancePoster(from,to,title,filename,printOnly=false){
+ if(!isISODate(from)||!isISODate(to)||from>to)return toast('بازهٔ تاریخ معتبر نیست.');
+ if(diff(to,from)+1>366)return toast('بازهٔ گزارش حداکثر ۳۶۶ روز باشد.');
+ await fontsReady();
+ POSTER_PRINT_MODE=!!printOnly;
+ try{
+  const data=performanceReportData(from,to),W=1080,H=2580,[c,x]=cvs(W,H),T=THC(),pct=reportPct(data.total,data.planned),rows=data.courses.slice(0,7),buckets=reportBuckets(data,from,to);
+  const ink=T.fg,muted=T.mu,accent=T.ac;
+  const line=(y)=>{x.fillStyle=POSTER_PRINT_MODE?'#d1d5db':hexA(ink,.13);x.fillRect(72,y,W-144,2)};
+  const section=(label,sub,y)=>{tx(x,label,W-82,y,{s:31,w:850,c:ink,m:W-164});if(sub)tx(x,sub,W-82,y+35,{s:17,w:500,c:muted,m:W-164})};
+  const pill=(label,cx,cy,w)=>{rr(x,cx-w/2,cy-19,w,38,19);x.fillStyle=POSTER_PRINT_MODE?'#eee':hexA(accent,.15);x.fill();tx(x,label,cx,cy+7,{s:17,w:700,c:POSTER_PRINT_MODE?'#222':accent,a:'center',m:w-14})};
+  paintBg(x,W,H,T);
+  // Header / editorial identity
+  tx(x,'STUDY JOURNAL  /  PERFORMANCE',W-76,72,{s:19,w:850,c:accent});
+  tx(x,title,W-76,158,{s:67,w:900,c:ink,m:W-152});
+  tx(x,fj(from,1)+'  —  '+fj(to,1),W-76,210,{s:25,w:600,c:muted});
+  pill(data.days.length===1?'گزارش روزانه':data.days.length<=7?'گزارش هفتگی':data.days.length<=31?'گزارش ماهانه':data.days.length<=120?'گزارش بازه‌ای':'گزارش بلندمدت',160,74,190);
+  line(252);
+  // Main hero: total study time is the dominant visual
+  pCard(x,58,286,W-116,370,T,.10);
+  if(!POSTER_PRINT_MODE){
+   let g=x.createLinearGradient(65,286,W-65,656);g.addColorStop(0,hexA(accent,.20));g.addColorStop(1,hexA(T.a2,.035));rr(x,58,286,W-116,370,34);x.fillStyle=g;x.fill();
+  }
+  tx(x,'TOTAL STUDY TIME',W-102,344,{s:17,w:800,c:accent});
+  tx(x,fmin(data.total),W-102,468,{s:86,w:900,c:ink,m:W-205});
+  tx(x,'زمان مطالعهٔ ثبت‌شده در این بازه',W-102,514,{s:24,w:600,c:muted});
+  line(550);
+  tx(x,'برنامهٔ اصلی',W-102,600,{s:18,w:650,c:muted});
+  tx(x,fmin(data.planned),W-102,635,{s:28,w:800,c:ink});
+  // Progress ring
+  const cx=170,cy=468,r=75;
+  x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=POSTER_PRINT_MODE?'#ddd':hexA(ink,.14);x.lineWidth=13;x.stroke();
+  if(pct!==null){x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pct/100));x.strokeStyle=POSTER_PRINT_MODE?'#333':accent;x.lineWidth=13;x.lineCap='round';x.stroke()}
+  tx(x,pct===null?'—':fa(pct)+'٪',cx,cy+10,{s:34,w:900,c:ink,a:'center'});
+  tx(x,'تحقق برنامه',cx,cy+111,{s:19,w:700,c:muted,a:'center'});
+  // KPI strip
+  const kpis=[
+   {v:fa(data.activeDays)+' روز',l:'روزهای فعال'},
+   {v:fmin(data.avgActive),l:'میانگین روز فعال'},
+   {v:fa(data.scheduledParts),l:'پارت‌های برنامه'},
+   {v:data.partRate===null?'—':fa(Math.round(data.partRate*100))+'٪',l:'تکمیل پارت‌ها'}
+  ];
+  const gap=12,kw=(W-116-gap*3)/4;
+  kpis.forEach((q,i)=>{const xx=58+i*(kw+gap);pCard(x,xx,684,kw,136,T,.065);tx(x,q.v,xx+kw/2,742,{s:30,w:850,c:ink,a:'center',m:kw-14});tx(x,q.l,xx+kw/2,786,{s:17,w:600,c:muted,a:'center',m:kw-12})});
+  // Course distribution
+  section('ترکیب مطالعه بر اساس درس','مقایسهٔ زمان واقعی با سهم هر درس از برنامهٔ اصلی',886);
+  const maxCourse=Math.max(1,...rows.map(q=>Math.max(q.actual,q.planned)));
+  if(!rows.length){posterEmpty(x,960,W,T,'در این بازه هنوز زمان مطالعه‌ای ثبت نشده است.')}
+  else rows.forEach((q,i)=>{
+   const yy=954+i*116,col=ccol(q.id),rate=reportPct(q.actual,q.planned);
+   pCard(x,58,yy,W-116,100,T,.055);
+   tx(x,cic(q.id)+' '+cname(q.id),W-88,yy+35,{s:25,w:800,c:ink,m:W-380});
+   tx(x,fmin(q.actual),116,yy+35,{s:20,w:800,c:accent,a:'left',m:180});
+   tx(x,'واقعی',116,yy+61,{s:14,w:550,c:muted,a:'left'});
+   tx(x,'برنامه '+fmin(q.planned),W-88,yy+68,{s:16,w:600,c:muted,m:W-180});
+   tx(x,rate===null?'بدون هدف':fa(rate)+'٪ تحقق',116,yy+87,{s:14,w:700,c:muted,a:'left'});
+   const bx=300,bw=W-430;
+   rr(x,bx,yy+48,bw,9,5);x.fillStyle=POSTER_PRINT_MODE?'#e7e7e7':hexA(ink,.10);x.fill();
+   if(q.planned>0){rr(x,bx,yy+48,bw*Math.min(1,q.planned/maxCourse),9,5);x.fillStyle=POSTER_PRINT_MODE?'#999':hexA(col,.48);x.fill()}
+   rr(x,bx,yy+66,bw,11,6);x.fillStyle=POSTER_PRINT_MODE?'#e7e7e7':hexA(ink,.10);x.fill();
+   if(q.actual>0){rr(x,bx,yy+66,bw*Math.min(1,q.actual/maxCourse),11,6);x.fillStyle=POSTER_PRINT_MODE?'#222':col;x.fill()}
+  });
+  const courseEnd=rows.length?954+rows.length*116:1035;
+  // Time trend / rhythm
+  const trendY=Math.max(1800,courseEnd+65);
+  line(trendY-36);
+  section(data.days.length===1?'برنامهٔ امروز':'روند مطالعه در طول بازه',data.days.length===1?'نمای کلی از اجرای برنامهٔ همان روز':'ستون روشن‌تر: برنامهٔ اصلی  ·  ستون پررنگ‌تر: مطالعهٔ واقعی',trendY);
+  if(data.days.length===1){
+   const d=data.days[0],parts=dayParts(d.date).filter(p=>asg(d.date,p));
+   if(!parts.length){posterEmpty(x,trendY+76,W,T,'برای این روز پارت برنامه‌ریزی‌شده‌ای ثبت نشده است.')}
+   else{
+    const list=parts.slice(0,8),rowY=trendY+82;
+    list.forEach((p,i)=>{const yy=rowY+i*55,a=asg(d.date,p),done=!!doneLog(d.date,p.id),label=cname(a.c)+(a.half?.c?' + '+cname(a.half.c):'');pCard(x,78,yy,W-156,45,T,.045);tx(x,label,W-100,yy+29,{s:18,w:700,c:ink,m:W-360});tx(x,ftime(p.s)+' – '+ftime(p.e),260,yy+29,{s:16,w:600,c:muted,a:'left',m:160});pill(done?'انجام‌شده':'برنامه‌ریزی‌شده',125,yy+22,done?118:148) });
+   }
+  }else{
+   const chartTop=trendY+80,chartH=300,base=chartTop+chartH,maxVal=Math.max(1,...buckets.map(q=>Math.max(q.actual,q.planned)));
+   [0,.25,.5,.75,1].forEach(k=>{const yy=base-chartH*k;x.strokeStyle=POSTER_PRINT_MODE?'#ddd':hexA(ink,.10);x.lineWidth=1;x.beginPath();x.moveTo(100,yy);x.lineTo(W-88,yy);x.stroke()});
+   const slot=(W-200)/buckets.length,bw=Math.min(34,slot*.30);
+   buckets.forEach((q,i)=>{const mid=112+i*slot+slot/2,ph=chartH*q.planned/maxVal,ah=chartH*q.actual/maxVal;rr(x,mid-bw-3,base-ph,bw,Math.max(3,ph),7);x.fillStyle=POSTER_PRINT_MODE?'#bbb':hexA(accent,.42);x.fill();rr(x,mid+3,base-ah,bw,Math.max(3,ah),7);x.fillStyle=POSTER_PRINT_MODE?'#333':accent;x.fill();const label=q.start===q.end?fj(q.start,1):fj(q.start,1)+'–'+fj(q.end,1);tx(x,label,mid,base+34,{s:14,w:600,c:muted,a:'center',m:slot-3});});
+   tx(x,'برنامه',W-110,chartTop+15,{s:15,w:650,c:muted,a:'left'});tx(x,'واقعی',W-110,chartTop+43,{s:15,w:650,c:accent,a:'left'});
+  }
+  // Insights / conclusion
+  const insightY=data.days.length===1?trendY+620:trendY+455;
+  line(insightY-34);
+  section('جمع‌بندی عملکرد','چند شاخص کوتاه برای خواندن سریع گزارش',insightY);
+  const best=data.best.actual>0?DAYS[wd(data.best.date)]+' · '+fj(data.best.date,1)+' · '+fmin(data.best.actual):'هنوز روز شاخصی ثبت نشده';
+  const insightCards=[
+   {head:'بهترین روز',body:best},
+   {head:'میانگین روز تقویمی',body:fmin(data.avg)},
+   {head:'اختلاف با برنامه',body:data.planned?((data.total>=data.planned?'بالاتر از برنامه · ':'کمتر از برنامه · ')+fmin(Math.abs(data.total-data.planned))):'برنامه‌ای برای مقایسه ثبت نشده'}
+  ];
+  insightCards.forEach((q,i)=>{const xx=58+i*(kw+gap);pCard(x,xx,insightY+66,kw,126,T,.06);tx(x,q.head,xx+kw/2,insightY+104,{s:17,w:700,c:muted,a:'center'});tx(x,q.body,xx+kw/2,insightY+150,{s:19,w:800,c:ink,a:'center',m:kw-18})});
+  tx(x,'زمان‌ها بر اساس سوابق ثبت‌شده و برنامهٔ اصلی این بازه محاسبه شده‌اند.',W/2,H-145,{s:16,w:500,c:muted,a:'center',m:W-160});
+  pFooter(x,W,H,T);
+  const print=()=>makePerformancePoster(from,to,title,filename,true);
+  showImage(c,filename,true,printOnly,print);
+ }finally{POSTER_PRINT_MODE=false}
 }
-async function makeYear(y,printOnly=false){
- await fontsReady();POSTER_PRINT_MODE=!!printOnly;const W=1080,H=1350,a=isoJ(y,1,1),b=isoJ(y,12,jml(y,12)),tot=yearMin(y),months=Array.from({length:12},(_,i)=>({m:i+1,v:monthMin(y,i+1)})),activeDates=new Set(S.logs.filter(l=>l.date>=a&&l.date<=b&&l.min>0).map(l=>l.date)),active=activeDates.size,best=months.reduce((p,q)=>q.v>p.v?q:p,{m:0,v:0}),planned=Array.from({length:yearDays(y)},(_,i)=>plannedOn(addD(a,i))).reduce((p,v)=>p+v,0),pct=planned?tot/planned:null,avg=tot/Math.max(1,active),mx=Math.max(1,...months.map(q=>q.v)),[c,x]=cvs(W,H),T=THC();
- paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد سالانه','سال '+fa(y)+' · مرور مسیر مطالعه',W,T);
- pCard(x,72,310,W-144,184,T,.09);tx(x,fh(tot),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در سال',W-112,463,{s:26,c:T.mu});tx(x,pct==null?'بدون هدف سالانه':('تحقق برنامه '+fa(Math.round(pct*100))+'٪'),112,463,{s:22,w:600,c:T.mu,a:'left'});pBar(x,112,445,W-224,10,pct||0,T.ac,T);
- pSquareMetrics(x,[{v:fa(active)+' روز',l:'روزهای فعال'},{v:fh(avg)+' ساعت',l:'میانگین روز فعال'},{v:best.v?MONTHS[best.m-1]:'—',l:'پرمطالعه‌ترین ماه'}],530,T);
- tx(x,'مقایسهٔ ماه‌های سال',W-72,790,{s:30,w:800,c:T.fg});
- months.forEach((q,i)=>{const yy=810+i*18;tx(x,MONTHS[i],W-88,yy+14,{s:16,w:600,c:T.mu,m:95});pBar(x,190,yy+3,620,8,q.v/mx,T.ac,T);tx(x,q.v?fh(q.v):'—',150,yy+14,{s:15,w:600,c:T.mu,a:'left'})});
- pFooter(x,W,H,T);showImage(c,'study-year-'+y+'.png',true,printOnly,()=>makeYear(y,true));POSTER_PRINT_MODE=false;
-}
-async function makeRangeReport(from,to,printOnly=false){
- await fontsReady();POSTER_PRINT_MODE=!!printOnly;const W=1080,H=1350,days=diff(to,from)+1,vals=Array.from({length:days},(_,i)=>minOn(addD(from,i))),total=vals.reduce((u,v)=>u+v,0),active=vals.filter(v=>v>0).length,courses=pCourses(from,to),avg=total/Math.max(1,days),[c,x]=cvs(W,H),T=THC();
- paintBg(x,W,H,T);pHeader(x,'گزارش عملکرد بازه','از '+fj(from,1)+' تا '+fj(to,1),W,T);
- pCard(x,72,310,W-144,184,T,.09);tx(x,fh(total),W-112,420,{s:104,w:800,c:T.fg});tx(x,'مجموع زمان مطالعه در بازه',W-112,463,{s:26,c:T.mu});tx(x,fa(days)+' روز بررسی‌شده',112,463,{s:22,w:600,c:T.mu,a:'left'});
- pSquareMetrics(x,[{v:fa(active)+' روز',l:'روزهای فعال'},{v:fh(avg)+' ساعت',l:'میانگین روزانه'},{v:fa(courses.length),l:'درس‌های مطالعه‌شده'}],530,T);
- tx(x,'توزیع مطالعه در بازه',W-72,790,{s:30,w:800,c:T.fg});
- const step=Math.max(1,Math.ceil(days/7)),buckets=[];for(let i=0;i<days;i+=step){const j=Math.min(days,i+step),v=vals.slice(i,j).reduce((u,z)=>u+z,0);buckets.push({label:step===1?fj(addD(from,i),1):(fj(addD(from,i),1)+' تا '+fj(addD(from,j-1),1)),v})}
- pMiniDayRows(x,buckets.slice(0,7).map(q=>({label:q.label,v:q.v})),810,W,T);
- pFooter(x,W,H,T);showImage(c,'study-range-'+from+'-'+to+'.png',true,printOnly,()=>makeRangeReport(from,to,true));POSTER_PRINT_MODE=false;
-}
+async function makeToday(printOnly=false){const d=today();return makePerformancePoster(d,d,'گزارش عملکرد روزانه','study-daily-'+d+'.png',printOnly)}
+async function makeWeek(printOnly=false){const ws=addD(CD,-wd(CD)),we=addD(ws,6);return makePerformancePoster(ws,we,'گزارش عملکرد هفتگی','study-week-'+ws+'.png',printOnly)}
+async function makeMonth(y,m,printOnly=false){return makePerformancePoster(isoJ(y,m,1),isoJ(y,m,jml(y,m)),'گزارش عملکرد ماهانه','study-month-'+y+'-'+p2(m)+'.png',printOnly)}
+async function makeYear(y,printOnly=false){return makePerformancePoster(isoJ(y,1,1),isoJ(y,12,jml(y,12)),'گزارش عملکرد سالانه','study-year-'+y+'.png',printOnly)}
+async function makeRangeReport(from,to,printOnly=false){return makePerformancePoster(from,to,'گزارش عملکرد بازه','study-range-'+from+'-'+to+'.png',printOnly)}
+
 function recordV(){const total=S.studyRecords.reduce((n,x)=>n+x.minutes,0),tests=S.studyRecords.reduce((n,x)=>n+x.tests,0);return `<h1>ثبت عملکرد</h1><p class="muted sm">ثبت دقیق جلسه، روش مطالعه، تست‌ها و یادداشت‌ها؛ داده‌ها به آمار واقعی اضافه می‌شوند.</p><div class=row><button class=btn data-a=go data-v=courses>مدیریت درس‌ها و مباحث</button><button class=btn data-a=go data-v=exams>ثبت آزمون</button></div><div class=metric-grid><div class=metric><small>جلسات</small><b>${fa(S.studyRecords.length)}</b></div><div class=metric><small>زمان ثبت‌شده</small><b>${fh(total)}</b></div><div class=metric><small>تست‌ها</small><b>${fa(tests)}</b></div></div><div class=card><h2>ثبت جلسهٔ جدید</h2><div class=record-form><label>تاریخ</label><input id=recDate type=date value=${today()}><label>درس</label><select id=recCourse><option value="">بدون درس</option>${S.courses.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><label>مبحث</label><select id=recTopic><option value="">انتخاب مبحث</option>${S.courses.flatMap(c=>c.topics.map(t=>`<option value="${t.id}" data-course="${c.id}">${esc(c.name)} · ${esc(t.name)}</option>`)).join('')}</select><label>نوع مطالعه</label><select id=recMethod><option value=textbook>کتاب درسی</option><option value=learn>آموزش</option><option value=test>تست‌زنی</option><option value=review>مرور</option><option value=summary>جمع‌بندی</option><option value=homework>تمرین و تکلیف</option></select><label>مدت مطالعه (دقیقه)</label><input id=recMinutes type=number min=0 max=1440 placeholder="مثلاً ۹۰"><div class=record-four><div><label>کل تست</label><input id=recTests type=number min=0 value=0></div><div><label>درست</label><input id=recCorrect type=number min=0 value=0></div><div><label>غلط</label><input id=recWrong type=number min=0 value=0></div><div><label>نزده</label><input id=recBlank type=number min=0 value=0></div></div><label>یادداشت و اشکال‌ها</label><textarea id=recNote rows=3 placeholder="چه چیزی یاد گرفتی؟ کجا مشکل داشتی؟"></textarea><label class="record-review-option"><input id=recordAddReview type=checkbox checked> افزودن خودکار این مبحث به صف مرور</label><button class="btn p block" data-a=saveRecord>ثبت جلسه و افزودن به آمار</button></div></div><div class=card><h2>سوابق ثبت‌شده</h2>${S.studyRecords.slice().reverse().slice(0,40).map(x=>{const c=S.courses.find(z=>z.id===x.courseId),tp=c?.topics.find(z=>z.id===x.topicId);return `<div class=record-row><div class=grow><b>${esc(c?.name||'بدون درس')} · ${esc(tp?.name||'بدون مبحث')}</b><small>${fj(x.date,1)} · ${fa(x.minutes)} دقیقه · ${fa(x.tests)} تست</small><small>درست ${fa(x.correct)} / غلط ${fa(x.wrong)} / نزده ${fa(x.blank)}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><button class="btn d" data-a=deleteRecord data-id=${x.id}>حذف</button></div>`}).join('')||'<p class=muted>هنوز جلسه‌ای ثبت نشده.</p>'}</div>`}
 function strategyV(){
  const s=S.strategy||{},co=S.courses.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
