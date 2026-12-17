@@ -221,7 +221,7 @@ assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
 assert.match(sw,/planner-pwa-v143/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.41'"));
+assert.ok(pwa.includes("VERSION = '1.0.43'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
