@@ -326,7 +326,7 @@ function reattributePartStudy(date,pid){
  }
  const groups=new Map();legacy.forEach(x=>{const k=String(x.createdAt||x.id)+'|'+x.method;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
  for(const group of groups.values()){
-  group.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  /* Keep insertion order so legacy records retain their original lesson attribution. */
   const total=group.reduce((n,x)=>n+(+x.seconds||0),0),base=Math.floor(total/lessons.length),remainder=total-base*lessons.length;
   for(let n=0;n<Math.max(group.length,lessons.length);n++){
    const lesson=lessons[n],entry=group[n];
