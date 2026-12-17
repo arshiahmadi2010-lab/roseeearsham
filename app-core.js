@@ -104,9 +104,13 @@ function save(initial=false){
   if(hasData)saveLocalSnapshot(serialized,'auto').catch(e=>console.warn('IndexedDB safety snapshot failed:',e));
  }
  try{
-  const o=JSON.parse(localStorage.getItem('planner-v1-autobk')||'null');
-  if(S.courses.length&&(!o||Date.now()-o.ts>3*864e5))localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}));
- }catch(e){console.warn('Legacy local auto-backup failed:',e)}
+  // Keep the emergency local snapshot in step with every successful primary save.
+  // The previous three-day throttle could silently restore data from minutes/hours ago
+  // if the primary localStorage key became unavailable during a PWA update.
+  if(S.courses.length||S.logs.length||S.studyRecords.length||S.exams.length||Object.keys(S.dayPlans||{}).length){
+   localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}));
+  }
+ }catch(e){console.warn('Emergency local snapshot update failed:',e)}
  if(!initial){clearTimeout(pt);pt=setTimeout(()=>{push()},1500)}
 }
 let TIMER_BG_URL='',TIMER_BG_DB=null,TIMER_DRAFT=null;
