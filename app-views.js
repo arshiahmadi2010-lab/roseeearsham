@@ -691,7 +691,72 @@ async function makePerformancePoster(from,to,title,filename,printOnly=false){
   showImage(c,filename,true,printOnly,print);
  }finally{POSTER_PRINT_MODE=false}
 }
-async function makeToday(printOnly=false){const d=today();return makePerformancePoster(d,d,'گزارش عملکرد روزانه','study-daily-'+d+'.png',printOnly)}
+async function makeDailyPerformancePoster(d,printOnly=false){
+ if(!isISODate(d))return toast('تاریخ گزارش معتبر نیست.');
+ await fontsReady();
+ POSTER_PRINT_MODE=!!printOnly;
+ try{
+  const data=performanceReportData(d,d),W=1080,H=1350,[c,x]=cvs(W,H),T=THC(),ink=T.fg,muted=T.mu,accent=T.ac;
+  const actual=Math.max(0,data.total),planned=Math.max(0,data.planned),pct=reportPct(actual,planned);
+  const rows=data.courses.filter(q=>q.actual>0||q.planned>0).sort((a,b)=>b.actual-a.actual||b.planned-a.planned).slice(0,6);
+  const line=y=>{x.fillStyle=POSTER_PRINT_MODE?'#d1d5db':hexA(ink,.13);x.fillRect(68,y,W-136,2)};
+  const card=(xx,yy,ww,hh,alpha=.07)=>pCard(x,xx,yy,ww,hh,T,alpha);
+  paintBg(x,W,H,T);
+  // Daily report has its own compact 4:5 editorial composition.
+  tx(x,'DAILY STUDY REPORT',W-70,66,{s:19,w:850,c:accent});
+  tx(x,'گزارش عملکرد روزانه',W-70,139,{s:51,w:900,c:ink,m:W-140});
+  tx(x,fj(d,1)+'  ·  '+DAYS[wd(d)],W-70,184,{s:24,w:650,c:muted});
+  line(218);
+  // Main metric and completion ring
+  card(54,246,W-108,285,.11);
+  if(!POSTER_PRINT_MODE){const g=x.createLinearGradient(54,246,W-54,531);g.addColorStop(0,hexA(accent,.19));g.addColorStop(1,hexA(T.a2,.035));rr(x,54,246,W-108,285,30);x.fillStyle=g;x.fill()}
+  tx(x,'TOTAL STUDY TIME',W-92,294,{s:17,w:850,c:accent});
+  tx(x,fmin(actual),W-92,398,{s:76,w:900,c:ink,m:W-220});
+  tx(x,'زمان مطالعهٔ ثبت‌شده',W-92,441,{s:22,w:600,c:muted});
+  tx(x,'برنامهٔ روز',W-92,492,{s:18,w:650,c:muted});
+  tx(x,fmin(planned),W-92,520,{s:25,w:850,c:ink});
+  const cx=174,cy=385,r=68;
+  x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=POSTER_PRINT_MODE?'#ddd':hexA(ink,.14);x.lineWidth=13;x.stroke();
+  if(pct!==null){x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pct/100));x.strokeStyle=POSTER_PRINT_MODE?'#333':accent;x.lineWidth=13;x.lineCap='round';x.stroke()}
+  tx(x,pct===null?'—':fa(pct)+'٪',cx,cy+10,{s:31,w:900,c:ink,a:'center'});
+  tx(x,'تحقق',cx,cy+99,{s:18,w:700,c:muted,a:'center'});
+  // Compact secondary indicators (no active-day or conclusion section)
+  const gap=12,kw=(W-108-gap*2)/3,kpis=[
+   {v:fmin(planned),l:'زمان برنامه'},
+   {v:pct===null?'—':fa(pct)+'٪',l:'درصد تحقق'},
+   {v:fa(rows.length),l:'تعداد درس‌ها'}
+  ];
+  kpis.forEach((q,i)=>{const xx=54+i*(kw+gap);card(xx,552,kw,105,.055);tx(x,q.v,xx+kw/2,599,{s:27,w:850,c:ink,a:'center',m:kw-12});tx(x,q.l,xx+kw/2,632,{s:16,w:600,c:muted,a:'center',m:kw-12})});
+  // Course mix: one circular share indicator per subject.
+  tx(x,'ترکیب مطالعهٔ درس‌ها',W-68,715,{s:29,w:850,c:ink});
+  tx(x,'سهم هر درس از کل زمان مطالعهٔ امروز',W-68,748,{s:17,w:550,c:muted});
+  const gridTop=790,cols=3,cw=(W-108-24)/3,ch=218;
+  if(!rows.length){
+   posterEmpty(x,gridTop,W,T,'هنوز زمان مطالعه‌ای برای امروز ثبت نشده است.');
+  }else{
+   rows.forEach((q,i)=>{
+    const col=i%cols,row=Math.floor(i/cols),xx=54+col*(cw+12),yy=gridTop+row*ch;
+    card(xx,yy,cw,ch-12,.045);
+    const color=POSTER_PRINT_MODE?'#333':ccol(q.id),cx2=xx+cw/2,cy2=yy+76,rad=43;
+    x.beginPath();x.arc(cx2,cy2,rad,0,Math.PI*2);x.strokeStyle=POSTER_PRINT_MODE?'#e1e1e1':hexA(ink,.13);x.lineWidth=10;x.stroke();
+    const share=actual>0?Math.max(0,Math.min(1,q.actual/actual)):0;
+    if(share>0){x.beginPath();x.arc(cx2,cy2,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*share);x.strokeStyle=color;x.lineWidth=10;x.lineCap='round';x.stroke()}
+    tx(x,fa(Math.round(share*100))+'٪',cx2,cy2+8,{s:22,w:850,c:ink,a:'center'});
+    tx(x,cname(q.id),cx2,yy+151,{s:19,w:800,c:ink,a:'center',m:cw-18});
+    tx(x,fmin(q.actual),cx2,yy+181,{s:18,w:750,c:color,a:'center',m:cw-18});
+    if(q.planned>0)tx(x,'برنامه '+fmin(q.planned),cx2,yy+204,{s:14,w:550,c:muted,a:'center',m:cw-18});
+   });
+  }
+  // Small precise legend and footer; deliberately no schedule or performance summary.
+  const bottom=gridTop+2*ch+6;
+  line(Math.min(H-90,bottom));
+  tx(x,'سهم دایره‌ای هر درس از کل زمان مطالعهٔ ثبت‌شده',W/2,H-48,{s:16,w:550,c:muted,a:'center',m:W-140});
+  const print=()=>makeDailyPerformancePoster(d,true);
+  showImage(c,'study-daily-'+d+'.png',true,printOnly,print);
+ }finally{POSTER_PRINT_MODE=false}
+}
+async function makeToday(printOnly=false){const d=today();return makeDailyPerformancePoster(d,printOnly)}
+
 async function makeWeek(printOnly=false){const ws=addD(CD,-wd(CD)),we=addD(ws,6);return makePerformancePoster(ws,we,'گزارش عملکرد هفتگی','study-week-'+ws+'.png',printOnly)}
 async function makeMonth(y,m,printOnly=false){return makePerformancePoster(isoJ(y,m,1),isoJ(y,m,jml(y,m)),'گزارش عملکرد ماهانه','study-month-'+y+'-'+p2(m)+'.png',printOnly)}
 async function makeYear(y,printOnly=false){return makePerformancePoster(isoJ(y,1,1),isoJ(y,12,jml(y,12)),'گزارش عملکرد سالانه','study-year-'+y+'.png',printOnly)}
