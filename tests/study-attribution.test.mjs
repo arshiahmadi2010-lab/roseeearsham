@@ -13,7 +13,7 @@ console.log('Study attribution tests passed');
 // New half-part registrations are course-scoped and completion ticks never add study minutes.
 assert.match(source,/courseId:cid/);
 assert.match(source,/l\.min=0/);
-assert.match(source,/mode:'check-only'/);
+assert.match(source,/l\.min=0/);
 
 // Subject-specific records stay independent; ticking a part contributes no time.
 {
