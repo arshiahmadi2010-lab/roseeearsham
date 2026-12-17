@@ -29,7 +29,7 @@ try{
   await page.route('**/api/assistant',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({answer:'پاسخ آزمایشی'})}));
   const routes=[
     ['home','امروز'],['plan','هفتگی'],['record','ثبت عملکرد'],['strategy','استراتژی و نقشهٔ راه'],
-    ['exams','آزمون‌ها و تحلیل'],['courses','درس'],['stats','آمار مطالعه'],['options','تنظیمات'],
+    ['exams','آزمون‌ها و تحلیل'],['quiz','آزمون‌یار'],['courses','درس'],['stats','آمار مطالعه'],['options','تنظیمات'],
     ['reviews','مرور زمان‌بندی‌شده'],['resources','کتابخانهٔ منابع'],['academic','تحلیل درس و مبحث'],
     ['roadmap','نقشهٔ راه'],['scenarios','طراحی سناریوی برنامه'],['backlog','صف جبران عقب‌ماندگی'],
     ['recommendations','پیشنهادهای داده‌محور'],['assistant','دستیار هوشمند مطالعه']
@@ -78,6 +78,10 @@ try{
   await page.goto(origin+'/#assistant');
   await page.locator('#assistantConsent').waitFor({state:'attached'});
   assert.equal(await page.locator('#assistantConsent').count(),1,'assistant privacy consent should render');
+  await page.goto(origin+'/#quiz');
+  await page.locator('[data-a="qnew"]').click();
+  await page.locator('#qfiles').waitFor({state:'attached'});
+  await page.locator('#qkey').waitFor({state:'attached'});
   await page.goto(origin+'/#exams');
   await page.locator('#breakExam').waitFor({state:'attached'});
   assert.equal(await page.locator('#breakExam').count(),1,'exam topic breakdown form should render');

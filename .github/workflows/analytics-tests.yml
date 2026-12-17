@@ -18,8 +18,8 @@ jobs:
           node-version: 20
       - run: node tests/study-stats.test.mjs
       - run: node tests/backup-api.test.mjs
-      - run: node tests/sync-api.test.mjs
       - run: node tests/assistant-api.test.mjs
+      - run: node tests/quiz-api.test.mjs
       - run: npm install --no-save --no-audit --no-fund playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/e2e-smoke.mjs
