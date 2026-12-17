@@ -225,9 +225,9 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v145/);
+assert.match(sw,/planner-pwa-v146/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.45'"));
+assert.ok(pwa.includes("VERSION = '1.0.46'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -241,7 +241,7 @@ assert.match(css,/planner-update-card/);
 assert.match(css,/planner-update-dialog/);
 
 assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
-assert.match(views,/v1\.0\.45/);
+assert.match(views,/v1\.0\.46/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
 
@@ -249,4 +249,11 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
 assert.match(css,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v145/);
+assert.match(sw,/planner-pwa-v146/);
+
+assert.match(views,/async function makeDailyPerformancePoster/);
+assert.match(views,/W=1080,H=1350/);
+assert.match(views,/سهم هر درس از کل زمان مطالعهٔ امروز/);
+assert.doesNotMatch(views,/روزهای دارای مطالعه/);
+assert.doesNotMatch(views,/جمع‌بندی عملکرد/);
+assert.match(views,/async function makeToday\(printOnly=false\)\{const d=today\(\);return makeDailyPerformancePoster/);
