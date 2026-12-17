@@ -1805,3 +1805,37 @@ nav .navgo{display:none!important}
  .timer-v2 *, .timer-v2 *::before,.timer-v2 *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+ 
+/* Konkur 1407 home countdown */
+.konkur-countdown-card{position:relative;isolation:isolate;display:flex;align-items:center;gap:15px;width:100%;min-height:112px;margin:0;padding:17px 19px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));border-radius:21px;background:radial-gradient(ellipse at 8% 110%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 48%),linear-gradient(115deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface) 64%);color:var(--fg);text-align:right;font:inherit;cursor:pointer;box-shadow:0 8px 25px rgba(20,35,55,.045);transition:transform .2s,border-color .2s,box-shadow .2s}
+.konkur-countdown-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 48%,var(--line));box-shadow:0 12px 30px rgba(20,35,55,.08)}
+.konkur-countdown-card:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}
+.konkur-countdown-orbit{position:absolute;inset:-28px auto auto -10px;color:color-mix(in srgb,var(--accent) 24%,transparent);font-size:112px;line-height:1;transform:rotate(-18deg);pointer-events:none}
+.konkur-countdown-icon{z-index:1;flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:color-mix(in srgb,var(--accent) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));font-size:25px}
+.konkur-countdown-copy{z-index:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.konkur-countdown-copy small{color:var(--muted);font-size:10px;font-weight:650}
+.konkur-countdown-copy strong{display:flex;align-items:baseline;gap:7px;line-height:1.3;font-variant-numeric:tabular-nums}
+.konkur-countdown-copy strong b{font-size:clamp(27px,4vw,34px);font-weight:900;letter-spacing:-1px;color:var(--accent)}
+.konkur-countdown-copy strong i{font-size:13px;font-style:normal;font-weight:800}
+.konkur-countdown-copy em{color:var(--muted);font-size:10px;font-style:normal}
+.konkur-countdown-open{z-index:1;display:flex;align-items:center;gap:9px;margin-inline-start:auto;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface2) 78%,transparent);color:var(--muted);font-size:10px;white-space:nowrap}
+.konkur-countdown-open b{font-size:17px;color:var(--accent)}
+.konkur-countdown-backdrop{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:18px;background:rgba(3,9,18,.66);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);animation:konkurCdFade .18s ease}
+.konkur-countdown-dialog{position:relative;width:min(100%,470px);padding:31px 25px 25px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:27px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface) 55%);color:var(--fg);text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.3);animation:konkurCdUp .24s ease}
+.konkur-countdown-close{position:absolute;top:13px;inset-inline-end:14px;width:34px;height:34px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--muted);font-size:23px;line-height:1;cursor:pointer}
+.konkur-countdown-modal-mark{width:62px;height:62px;margin:0 auto 14px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:20px;background:color-mix(in srgb,var(--accent) 13%,var(--surface));font-size:30px}
+.konkur-countdown-modal-kicker{color:var(--accent);font-size:9px;font-weight:850;letter-spacing:.16em;direction:ltr;display:block}
+.konkur-countdown-dialog h2{margin:7px 0 2px;font-size:23px;font-weight:900}
+.konkur-countdown-date{margin:0;color:var(--muted);font-size:12px}
+.konkur-countdown-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:25px 0 18px}
+.konkur-countdown-units>div{min-width:0;padding:15px 5px 12px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--surface2) 78%,transparent)}
+.konkur-countdown-units b,.konkur-countdown-units small{display:block}
+.konkur-countdown-units b{font-size:clamp(23px,6vw,34px);font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--accent)}
+.konkur-countdown-units small{margin-top:3px;color:var(--muted);font-size:10px}
+.konkur-countdown-note{margin:0;color:var(--muted);font-size:11px}
+@keyframes konkurCdFade{from{opacity:0}to{opacity:1}}
+@keyframes konkurCdUp{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.konkur-countdown-card{min-height:96px;padding:13px;gap:11px;border-radius:18px}.konkur-countdown-icon{width:44px;height:44px;flex-basis:44px;border-radius:14px;font-size:22px}.konkur-countdown-open{padding:8px 9px;font-size:9px}.konkur-countdown-orbit{font-size:90px}.konkur-countdown-dialog{padding:29px 15px 20px}.konkur-countdown-units{gap:6px}.konkur-countdown-units>div{padding:12px 3px 10px}}
+@media(max-width:370px){.konkur-countdown-card{gap:8px}.konkur-countdown-open span{max-width:55px;white-space:normal;line-height:1.4}.konkur-countdown-open{gap:5px}.konkur-countdown-copy small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.konkur-countdown-card,.konkur-countdown-backdrop,.konkur-countdown-dialog{animation:none;transition:none}}
