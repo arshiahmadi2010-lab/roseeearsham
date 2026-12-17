@@ -337,7 +337,7 @@ function reattributePartStudy(date,pid){
    Object.assign(log,{date,c:lesson.c||'',tp:lesson.tp||'',min:seconds/60,src:e.method==='timer'?'timer':'manual-time',part:pid});
   }
  }
- S.logs.filter(l=>l.date===date&&l.part===pid&&l.src==='part').forEach(l=>{l.min=0});
+ S.logs.filter(l=>l.date===date&&l.part===pid&&l.src==='part').forEach((l,i)=>{l.min=0;if(lessons[i]){l.c=lessons[i].c||'';l.tp=lessons[i].tp||''}});
 }
 function recordPartTime(date,pid,seconds,method,hour,courseId,topicId){
  const p=dayParts(date).find(x=>x.id===pid);if(!p)return;
