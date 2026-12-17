@@ -845,7 +845,7 @@ function timerScreenV(){
  const ringLength=967.61,ringOffset=(ringLength*(1-progress/100)).toFixed(2);
  const dim=Math.max(0,Math.min(85,S.timerDim))/100;
  const bg=TIMER_BG_URL?'background-image:linear-gradient(rgba(7,12,24,'+dim+'),rgba(7,12,24,'+dim+')),url("'+TIMER_BG_URL+'");background-position:center;background-size:cover;background-repeat:no-repeat;':'';
- const subject=a?cname(a.c):'مطالعهٔ آزاد',part=p?.name||'جلسهٔ بدون برنامه';
+ const timerLesson=a&&[a,...(a.half?.c?[a.half]:[])].find(x=>String(x.c)===String(t.courseId||'')),subject=timerLesson?cname(timerLesson.c):a?cname(a.c):'مطالعهٔ آزاد',part=p?.name||'جلسهٔ بدون برنامه';
  const duration=p?fmin(p.e-p.s):'بدون محدودیت',schedule=p?ftime(p.s)+' تا '+ftime(p.e):'جلسهٔ آزاد';
  return '<section class="time-screen timer-redesign timer-v2'+(TIMER_BG_URL?' has-bg':'')+(TIMER_FOCUS?' focus-mode':'')+'" style="'+bg+'">'+
   '<div class="timer-v2-shell">'+

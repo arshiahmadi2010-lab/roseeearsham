@@ -313,7 +313,7 @@ const doneLog=(d,pid)=>S.logs.find(l=>l.src=='part'&&l.part==pid&&l.date==d);
 const partTimeEntries=(d,pid)=>S.timeEntries.filter(x=>x.date==d&&x.part==pid);
 const partTimeSeconds=(d,pid)=>partTimeEntries(d,pid).reduce((n,x)=>n+(+x.seconds||0),0);
 /* جلوگیری از شمارش دوباره: دقایق لاگ «انجام شد» = طول پارت منهای زمان‌های ثبت‌شده */
-function syncPartLog(d,pid){const logs=S.logs.filter(x=>x.src=='part'&&x.part==pid&&x.date==d),p=dayParts(d).find(x=>x.id==pid);if(!logs.length||!p)return;const remaining=logs[0].mode==='actual'?0:Math.max(0,(p.e-p.s)-partTimeSeconds(d,pid)/60),share=remaining/logs.length;logs.forEach(l=>l.min=share)}
+function syncPartLog(d,pid){S.logs.filter(x=>x.src==='part'&&x.part===pid&&x.date===d).forEach(l=>{l.min=0})}
 function partLessons(date,pid){const p=dayParts(date).find(x=>x.id===pid),a=p&&asg(date,p);return a?[a,...(a.half?.c?[a.half]:[])]:[{c:'',tp:''}]}
 function reattributePartStudy(date,pid){
  const entries=S.timeEntries.filter(x=>x.date===date&&x.part===pid),lessons=partLessons(date,pid);
