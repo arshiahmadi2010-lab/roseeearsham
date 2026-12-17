@@ -1,7 +1,7 @@
-// Fast network-first PWA release: 2026-12-17 · v1.0.42
-const CACHE = 'planner-pwa-v142';
+// Fast network-first PWA release: 2026-12-17 · v1.0.43
+const CACHE = 'planner-pwa-v143';
 const CACHE_PREFIX = 'planner-pwa-v';
-const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/app.css', '/app-core.js', '/academic-views.js', '/planner-tools.js', '/app-views.js', '/app-actions.js', '/app-events.js', '/pwa-update.js', '/ui-polish.css', '/desktop-interactions.js', '/tehran-animated.svg'];
+const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/app.css', '/app-core.js', '/academic-views.js', '/planner-tools.js', '/app-views.js', '/app-actions.js', '/app-events.js', '/quiz.js', '/pwa-update.js', '/ui-polish.css', '/desktop-interactions.js', '/tehran-animated.svg'];
 
 self.addEventListener('install', event => {
  // Do not block activation on downloading the entire app bundle.
