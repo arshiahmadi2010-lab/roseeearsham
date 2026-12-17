@@ -698,7 +698,7 @@ async function makeDailyPerformancePoster(d,printOnly=false){
  try{
   const data=performanceReportData(d,d),W=1080,H=1350,[c,x]=cvs(W,H),T=THC(),ink=T.fg,muted=T.mu,accent=T.ac;
   const actual=Math.max(0,data.total),planned=Math.max(0,data.planned),pct=reportPct(actual,planned);
-  const rows=data.courses.filter(q=>q.actual>0||q.planned>0).sort((a,b)=>b.actual-a.actual||b.planned-a.planned).slice(0,6);
+  const rows=data.courses.filter(q=>q.actual>0||q.planned>0).sort((a,b)=>b.actual-a.actual||b.planned-a.planned);
   const line=y=>{x.fillStyle=POSTER_PRINT_MODE?'#d1d5db':hexA(ink,.13);x.fillRect(68,y,W-136,2)};
   const card=(xx,yy,ww,hh,alpha=.07)=>pCard(x,xx,yy,ww,hh,T,alpha);
   paintBg(x,W,H,T);
@@ -730,25 +730,26 @@ async function makeDailyPerformancePoster(d,printOnly=false){
   // Course mix: one circular share indicator per subject.
   tx(x,'ترکیب مطالعهٔ درس‌ها',W-68,715,{s:29,w:850,c:ink});
   tx(x,'سهم هر درس از کل زمان مطالعهٔ امروز',W-68,748,{s:17,w:550,c:muted});
-  const gridTop=790,cols=3,cw=(W-108-24)/3,ch=218;
+  const gridTop=790,cols=rows.length<=6?3:rows.length<=12?4:5,cw=(W-108-(cols-1)*10)/cols,rowCount=Math.max(1,Math.ceil(rows.length/cols)),ch=Math.min(218,Math.floor(430/rowCount));
   if(!rows.length){
    posterEmpty(x,gridTop,W,T,'هنوز زمان مطالعه‌ای برای امروز ثبت نشده است.');
   }else{
    rows.forEach((q,i)=>{
-    const col=i%cols,row=Math.floor(i/cols),xx=54+col*(cw+12),yy=gridTop+row*ch;
-    card(xx,yy,cw,ch-12,.045);
-    const color=POSTER_PRINT_MODE?'#333':ccol(q.id),cx2=xx+cw/2,cy2=yy+76,rad=43;
-    x.beginPath();x.arc(cx2,cy2,rad,0,Math.PI*2);x.strokeStyle=POSTER_PRINT_MODE?'#e1e1e1':hexA(ink,.13);x.lineWidth=10;x.stroke();
+    const col=i%cols,row=Math.floor(i/cols),xx=54+col*(cw+10),yy=gridTop+row*ch;
+    card(xx,yy,cw,ch-8,.045);
+    const compact=ch<175,color=POSTER_PRINT_MODE?'#333':ccol(q.id),cx2=xx+cw/2,cy2=yy+(compact?ch*.34:76),rad=compact?Math.max(18,Math.min(29,ch*.21)):43,thick=compact?7:10;
+    x.beginPath();x.arc(cx2,cy2,rad,0,Math.PI*2);x.strokeStyle=POSTER_PRINT_MODE?'#e1e1e1':hexA(ink,.13);x.lineWidth=thick;x.stroke();
     const share=actual>0?Math.max(0,Math.min(1,q.actual/actual)):0;
-    if(share>0){x.beginPath();x.arc(cx2,cy2,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*share);x.strokeStyle=color;x.lineWidth=10;x.lineCap='round';x.stroke()}
-    tx(x,fa(Math.round(share*100))+'٪',cx2,cy2+8,{s:22,w:850,c:ink,a:'center'});
-    tx(x,cname(q.id),cx2,yy+151,{s:19,w:800,c:ink,a:'center',m:cw-18});
-    tx(x,fmin(q.actual),cx2,yy+181,{s:18,w:750,c:color,a:'center',m:cw-18});
-    if(q.planned>0)tx(x,'برنامه '+fmin(q.planned),cx2,yy+204,{s:14,w:550,c:muted,a:'center',m:cw-18});
+    if(share>0){x.beginPath();x.arc(cx2,cy2,rad,-Math.PI/2,-Math.PI/2+Math.PI*2*share);x.strokeStyle=color;x.lineWidth=thick;x.lineCap='round';x.stroke()}
+    tx(x,fa(Math.round(share*100))+'٪',cx2,cy2+7,{s:compact?15:22,w:850,c:ink,a:'center'});
+    const nameY=compact?yy+ch*.70:yy+151;
+    tx(x,cname(q.id),cx2,nameY,{s:compact?15:19,w:800,c:ink,a:'center',m:cw-12});
+    tx(x,fmin(q.actual),cx2,nameY+(compact?22:30),{s:compact?14:18,w:750,c:color,a:'center',m:cw-12});
+    if(q.planned>0&&!compact)tx(x,'برنامه '+fmin(q.planned),cx2,yy+204,{s:14,w:550,c:muted,a:'center',m:cw-18});
    });
   }
   // Small precise legend and footer; deliberately no schedule or performance summary.
-  const bottom=gridTop+2*ch+6;
+  const bottom=gridTop+rowCount*ch+6;
   line(Math.min(H-90,bottom));
   tx(x,'سهم دایره‌ای هر درس از کل زمان مطالعهٔ ثبت‌شده',W/2,H-48,{s:16,w:550,c:muted,a:'center',m:W-140});
   const print=()=>makeDailyPerformancePoster(d,true);
