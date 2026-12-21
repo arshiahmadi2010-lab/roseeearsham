@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const source=await readFile(new URL("../functions/api/plan-extract.js",import.meta.url),"utf8");
+const {onRequestPost}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const calls=[],kv=new Map(),env={BACKUPS:{async get(k){return kv.get(k)||null},async put(k,v){kv.set(k,v)}},AI:{async run(model,args){calls.push({model,args});return{response:JSON.stringify({days:[{label:"شنبه",items:[{start:"08:00",end:"09:30",subject:"زیست‌شناسی",topic:"فصل اول",task:"مطالعه و تست"}]}],warnings:["یک بخش ناخوانا بود"]})}}}};
+const req=(origin,image="data:image/jpeg;base64,AAAA",ip="127.0.0.1")=>new Request("https://planner-arshia-test.pages.dev/api/plan-extract",{method:"POST",headers:{Origin:origin,"content-type":"application/json","CF-Connecting-IP":ip},body:JSON.stringify({image})});
+let r=await onRequestPost({request:req("https://evil.example"),env});assert.equal(r.status,403);
+r=await onRequestPost({request:req("https://planner-arshia-test.pages.dev","bad"),env});assert.equal(r.status,413);
+r=await onRequestPost({request:req("https://planner-arshia-test.pages.dev"),env});assert.equal(r.status,200);const d=await r.json();assert.equal(d.days[0].items[0].subject,"زیست‌شناسی");assert.equal(d.days[0].items[0].start,"08:00");assert.equal(d.warnings.length,1);assert.equal(calls[0].model,"@cf/meta/llama-3.2-11b-vision-instruct");
+for(let i=0;i<4;i++)r=await onRequestPost({request:req("https://planner-arshia-test.pages.dev","data:image/jpeg;base64,AAAA","10.0.0.9"),env});assert.equal(r.status,429);
+console.log("Plan reader API extraction, validation and rate-limit checks passed");
