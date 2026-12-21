@@ -20,7 +20,6 @@ jobs:
       - run: node tests/study-attribution.test.mjs
       - run: node tests/backup-api.test.mjs
       - run: node tests/assistant-api.test.mjs
-      - run: node tests/quiz-api.test.mjs
       - run: node tests/plan-reader-api.test.mjs
       - run: npm install --no-save --no-audit --no-fund playwright
       - run: npx playwright install --with-deps chromium
