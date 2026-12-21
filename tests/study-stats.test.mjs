@@ -227,7 +227,7 @@ assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
 assert.match(sw,/planner-pwa-v151/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.50'"));
+assert.ok(pwa.includes("VERSION = '1.0.51'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -241,7 +241,7 @@ assert.match(css,/planner-update-card/);
 assert.match(css,/planner-update-dialog/);
 
 assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
-assert.match(views,/v1\.0\.46/);
+assert.match(views,/v1\.0\.51/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
 
