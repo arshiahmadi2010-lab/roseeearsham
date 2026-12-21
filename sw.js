@@ -1,5 +1,5 @@
-// Fast network-first PWA release: 2026-12-17 · v1.0.49
-const CACHE = 'planner-pwa-v149';
+// Fast network-first PWA release: 2026-12-17 · v1.0.50
+const CACHE = 'planner-pwa-v150';
 const CACHE_PREFIX = 'planner-pwa-v';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/app.css', '/app-core.js', '/academic-views.js', '/planner-tools.js', '/app-views.js', '/app-actions.js', '/app-events.js', '/quiz.js', '/plan-reader.js', '/plan-reader.css', '/pwa-update.js', '/ui-polish.css', '/desktop-interactions.js', '/tehran-animated.svg'];
 
