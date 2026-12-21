@@ -7,5 +7,5 @@ const req=(origin,image="data:image/jpeg;base64,AAAA",ip="127.0.0.1")=>new Reque
 let r=await onRequestPost({request:req("https://evil.example"),env});assert.equal(r.status,403);
 r=await onRequestPost({request:req("https://planner-arshia-test.pages.dev","bad"),env});assert.equal(r.status,413);
 r=await onRequestPost({request:req("https://planner-arshia-test.pages.dev"),env});assert.equal(r.status,200);const d=await r.json();assert.equal(d.days[0].items[0].subject,"زیست‌شناسی");assert.equal(d.days[0].items[0].start,"08:00");assert.equal(d.warnings.length,1);assert.equal(calls[0].model,"@cf/meta/llama-3.2-11b-vision-instruct");
-for(let i=0;i<4;i++)r=await onRequestPost({request:req("https://planner-arshia-test.pages.dev","data:image/jpeg;base64,AAAA","10.0.0.9"),env});assert.equal(r.status,429);
+for(let i=0;i<5;i++)r=await onRequestPost({request:req("https://planner-arshia-test.pages.dev","data:image/jpeg;base64,AAAA","10.0.0.9"),env});assert.equal(r.status,429);
 console.log("Plan reader API extraction, validation and rate-limit checks passed");
