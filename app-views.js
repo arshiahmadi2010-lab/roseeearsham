@@ -96,7 +96,7 @@ if(!window.__konkurCountdownTicker){window.__konkurCountdownTicker=setInterval(u
 function homeV(){
  const t=today(),now=nowMin(),dw=wd(t),[jy,jm,jd]=J(t);
  const actual=minOn(t)+(S.activeTimer&&S.activeTimer.date===t?timerSeconds()/60:0);
- const target=plannedOn(t),pct=target?Math.min(100,Math.round(actual/target*100)):0;
+ const target=planOn(t),pct=target?Math.round(actual/target*100):0,ringPct=Math.min(100,pct),ringDash=(ringPct/100*270.18).toFixed(1);
  const parts=dayParts(t).slice().sort((a,b)=>a.s-b.s);
  const assigned=parts.map(p=>({p,a:asg(t,p)})).filter(x=>x.a);
  const completed=assigned.filter(x=>doneLog(t,x.p.id)).length;
@@ -159,10 +159,19 @@ function homeV(){
     <div class="home-today-clock-wrap">${homeDayClock(parts,assigned,now,completed)}</div>
     ${focusHtml}
    </div>
-   <div class="home-progress-v4" data-dashboard-widget="progress">
-    <div class="home-progress-v4-head"><div><b>پیشرفت مطالعه</b><span>${progressText}</span></div><strong>${target?fa(pct)+'٪':'—'}</strong></div>
-    <div class="home-progress-track"><i style="width:${pct}%"></i></div>
-    <div class="home-progress-v4-foot"><span>مطالعه‌شده <b>${fmin(actual)}</b></span><span>${target?'باقی‌مانده <b>'+fmin(Math.max(0,target-actual))+'</b>':'با ثبت هدف روزانه، پیشرفتت را دنبال کن'}</span></div>
+   <div class="home-progress-v4 home-progress-chart" data-dashboard-widget="progress">
+    <div class="home-progress-v4-head"><div><b>پیشرفت مطالعه</b><span>نسبت زمان مطالعهٔ واقعی به مجموع زمان پارت‌های برنامه‌ریزی‌شده</span></div></div>
+    <div class="home-progress-chart-body">
+     <div class="home-progress-ring" role="img" aria-label="${target?fa(pct)+' درصد پیشرفت زمانی':'برای امروز پارت برنامه‌ریزی‌شده‌ای ثبت نشده است'}">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="home-progress-ring-track" cx="50" cy="50" r="43"></circle><circle class="home-progress-ring-value" cx="50" cy="50" r="43" stroke-dasharray="${ringDash} 270.18"></circle></svg>
+      <div class="home-progress-ring-label"><strong>${target?fa(pct)+'٪':'—'}</strong><span>پیشرفت زمانی</span></div>
+     </div>
+     <div class="home-progress-chart-details">
+      <div><span class="home-progress-dot actual"></span><span>زمان مطالعهٔ واقعی</span><b>${fmin(actual)}</b></div>
+      <div><span class="home-progress-dot target"></span><span>زمان کل پارت‌ها</span><b>${target?fmin(target):'—'}</b></div>
+      <div><span class="home-progress-dot remain"></span><span>${pct>100?'بیشتر از برنامه': 'زمان باقی‌مانده'}</span><b>${target?(pct>100?fmin(actual-target):fmin(Math.max(0,target-actual))):'—'}</b></div>
+     </div>
+    </div>
    </div>
   </section>
   <section class="home-v4-stats" data-dashboard-widget="summary">
