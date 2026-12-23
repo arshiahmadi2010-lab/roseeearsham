@@ -46,7 +46,7 @@ try{
   const mapContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
   const mapPage=await mapContext.newPage();
   mapPage.setDefaultTimeout(6000);
-  mapPage.on('pageerror',e=>errors.push('24-hour map: '+e.message));
+  mapPage.on('pageerror',e=>errors.push('24-hour clock: '+e.message));
   await mapPage.goto(origin+'/#home',{waitUntil:'load'});
   await mapPage.evaluate(()=>{
     const date=today(),cid='timeline-course';
@@ -55,29 +55,41 @@ try{
       {id:'timeline-morning',s:55,e:115,name:'مطالعهٔ صبح'},
       {id:'timeline-noon',s:690,e:750,name:'عبور از ظهر'},
       {id:'timeline-afternoon',s:790,e:890,name:'مطالعهٔ عصر'},
+      {id:'timeline-overlap',s:820,e:860,name:'پارت هم‌زمان'},
       {id:'timeline-night',s:1400,e:1430,name:'مرور شب'},
       {id:'timeline-unassigned',s:300,e:330,name:'پارت بدون تخصیص'}
     ];
     S.ov=S.ov||{};
-    for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-night'])S.ov[date+'|'+id]={c:cid,tp:'',n:''};
+    for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-overlap','timeline-night'])S.ov[date+'|'+id]={c:cid,tp:'',n:''};
     S.activeTimer=null;save();render();
   });
-  await mapPage.locator('.home-day-timeline').waitFor({state:'attached'});
-  const dayMap=await mapPage.evaluate(()=>({
-    quarters:[...document.querySelectorAll('.home-timeline-half')].map(x=>x.innerText),
-    segments:[...document.querySelectorAll('.home-timeline-part')].map(x=>({id:x.dataset.pid,left:x.style.getPropertyValue('--segment-left'),width:x.style.getPropertyValue('--segment-width')})),
-    icons:[...document.querySelectorAll('.home-v4-stat-icon svg.app-icon')].map(x=>x.dataset.icon),
+  await mapPage.locator('.home-day-dial-card').waitFor({state:'attached'});
+  const dayClock=await mapPage.evaluate(()=>({
+    segments:[...document.querySelectorAll('.home-clock-part')].map(x=>({id:x.dataset.pid,lane:Number(x.dataset.lane),d:x.querySelector('.home-clock-part-arc')?.getAttribute('d'),cls:x.className.baseVal})),
+    ticks:document.querySelectorAll('.home-clock-hour-tick').length,
+    labels:[...document.querySelectorAll('.home-clock-hour-label')].map(x=>x.textContent),
     clock:document.querySelector('#homeClockTime')?.textContent,
-    markers:[...document.querySelectorAll('.home-timeline-marker')].map(x=>({hidden:x.hidden,left:x.style.left}))
+    hand:document.querySelector('#homeClockNowHand')?.getAttribute('transform'),
+    dial:document.querySelector('.home-clock-dial')?.getAttribute('viewBox'),
+    centerFill:getComputedStyle(document.querySelector('.home-clock-center-time')).fill,
+    extras:!!document.querySelector('.home-clock-summary,.home-clock-legend,.home-clock-footer,.home-clock-live'),
+    layout:(()=>{const grid=document.querySelector('.home-today-overview-grid-v2')?.getBoundingClientRect(),c=document.querySelector('.home-today-clock-wrap')?.getBoundingClientRect(),f=document.querySelector('.home-today-focus-wrap')?.getBoundingClientRect();return {gridLeft:grid?.left,gridRight:grid?.right,clockLeft:c?.left,focusRight:f?.right,gridWidth:grid?.width}})()
   }));
-  assert.equal(dayMap.quarters.length,4,'the 24-hour map must expose four chronological six-hour bands');
-  for(const label of ['۰۰:۰۰ تا ۰۶:۰۰','۰۶:۰۰ تا ۱۲:۰۰','۱۲:۰۰ تا ۱۸:۰۰','۱۸:۰۰ تا ۲۴:۰۰'])assert.ok(dayMap.quarters.some(x=>x.includes(label)),'missing 24-hour range '+label+': '+JSON.stringify(dayMap.quarters));
-  assert.equal(dayMap.segments.filter(x=>x.id==='timeline-noon').length,2,'a part crossing a six-hour boundary must be split visually without losing its part identity');
-  assert.equal(dayMap.segments.length,6,'all five parts must be represented on their real-time positions');
-  assert.equal(dayMap.segments.filter(x=>x.id==='timeline-unassigned').length,1,'unassigned parts must remain visible on the 24-hour map');
-  assert.equal(dayMap.icons.length,3,'dashboard statistic icons must use the unified icon pack');
-  assert.ok(dayMap.icons.every(Boolean),'dashboard icon pack must not produce missing icon names');
-  assert.ok(dayMap.clock&&dayMap.markers.filter(x=>!x.hidden).length===1,'live time and exactly one current-time marker must render');
+  assert.equal(dayClock.ticks,24,'the single clock must display all 24 hourly ticks');
+  assert.equal(dayClock.labels.length,8,'the 24-hour dial must label every three hours');
+  assert.equal(dayClock.segments.length,6,'all six daily parts must be drawn exactly once on the same dial');
+  for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-overlap','timeline-night','timeline-unassigned'])assert.equal(dayClock.segments.filter(x=>x.id===id).length,1,'each part must have one visible arc: '+id);
+  assert.notEqual(dayClock.segments.find(x=>x.id==='timeline-afternoon').lane,dayClock.segments.find(x=>x.id==='timeline-overlap').lane,'overlapping parts must use separate concentric lanes');
+  assert.ok(dayClock.segments.every(x=>typeof x.d==='string'&&x.d.startsWith('M ')),'each schedule arc must have a valid SVG path');
+  assert.ok(dayClock.segments.find(x=>x.id==='timeline-unassigned').cls.includes('is-unassigned'),'unassigned parts must remain visible and distinct');
+  assert.ok(dayClock.clock&&dayClock.hand?.startsWith('rotate('),'the live time and analog hand must render');
+  assert.equal(dayClock.centerFill,'rgb(255, 255, 255)','digital clock digits must stay white');
+  assert.equal(dayClock.extras,false,'the clock should not show extra summary or legend decorations');
+  assert.ok(Math.abs(dayClock.layout.clockLeft-dayClock.layout.gridLeft)<2&&Math.abs(dayClock.layout.focusRight-dayClock.layout.gridRight)<2,'clock and focus columns should align to the overview grid edges: '+JSON.stringify(dayClock.layout));
+  await mapPage.locator('.home-clock-part[data-pid="timeline-morning"]').click();
+  const editState=await mapPage.evaluate(()=>({date:M?.date,pid:M?.pid}));
+  assert.equal(editState.pid,'timeline-morning','clicking a clock arc must open that exact part for editing');
+  await mapPage.evaluate(()=>{M=null;render()});
   await mapPage.locator('.home-v4-stat').first().scrollIntoViewIfNeeded();
   const hoverTarget=await mapPage.locator('.home-v4-stat').first().boundingBox();
   await mapPage.mouse.move(hoverTarget.x+hoverTarget.width/2,hoverTarget.y+hoverTarget.height/2);
@@ -94,9 +106,24 @@ try{
   await page.locator('#recordAddReview').waitFor({state:'attached'});
   assert.equal(await page.locator('#recordAddReview').count(),1,'study record should offer review scheduling');
   await page.goto(origin+'/#options');
-  await page.locator('[data-home-widget="focus"]').waitFor({state:'attached'});
-  assert.equal(await page.locator('[data-home-widget="focus"]').count(),1,'dashboard preferences should render');
-  await page.locator('[data-settings-section="planning"] > summary').click();
+  await page.locator('.settings-tabs').waitFor({state:'attached'});
+  assert.equal(await page.locator('.settings-tab').count(),5,'settings should expose five focused categories');
+  assert.equal(await page.locator('.settings-tab[aria-selected="true"]').count(),1,'only one settings category should be active');
+  await page.locator('[data-a="settingsTab"][data-k="appearance"]').click();
+  await page.locator('details[data-settings-subgroup="display-preferences"] > summary').click();
+  await page.locator('#prefDensity').selectOption('compact');
+  assert.equal(await page.locator('[data-a="settingsTab"][data-k="appearance"]').getAttribute('aria-selected'),'true','saving a setting should keep the selected tab');
+  assert.equal(await page.locator('details[data-settings-subgroup="display-preferences"]').evaluate(x=>x.open),true,'saving a setting should preserve the expanded subsection');
+  await page.locator('#prefDensity').selectOption('comfortable');
+  await page.locator('[data-a="settingsTab"][data-k="timer"]').click();
+  assert.equal(await page.locator('details[data-settings-subgroup="timer-background"]').evaluate(x=>x.open),false,'timer settings should be compact and collapsed by default');
+  await page.locator('[data-a="settingsTab"][data-k="data"]').click();
+  assert.equal(await page.locator('#cloudcode').getAttribute('type'),'password','backup recovery code should be concealed by default');
+  await page.locator('details[data-settings-subgroup="cloud-backup"] > summary').click();
+  assert.equal(await page.locator('details[data-settings-subgroup="cloud-backup"]').evaluate(x=>x.open),true,'backup subsection should open on demand');
+  await page.locator('[data-a="settingsTab"][data-k="updates"]').click();
+  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.57'),'settings release label should match the deployed release');
+  await page.locator('[data-a="settingsTab"][data-k="planning"]').click();
   const dayA=await page.locator('#partDate').inputValue();
   const [dy,dm,dd]=dayA.split('-').map(Number);
   const dayB=new Date(Date.UTC(dy,dm-1,dd+1)).toISOString().slice(0,10);
