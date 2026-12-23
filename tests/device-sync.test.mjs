@@ -82,3 +82,29 @@ test('sync API uses per-device tokens, encrypted payloads, revisions and one-tim
   assert.match(source, /setLocal\("pending"/);
   assert.match(source, /additionalData/);
 });
+
+
+test('pairing takes the primary planner as canonical and does not union phone defaults', () => {
+  const start = source.indexOf('  async function claimPairCode()');
+  const end = source.indexOf('  async function resumePendingJoin()', start);
+  const pairing = source.slice(start, end);
+  assert.match(pairing, /applyState\(remoteState, localState\)/);
+  assert.doesNotMatch(pairing, /mergeStates\(/);
+  assert.match(pairing, /setBaseline\(remoteState, remote\.revision, account\)/);
+});
+
+test('missing baseline restores the cloud canonical state instead of merging unrelated schedules', () => {
+  const start = source.indexOf('  async function syncCycle()');
+  const end = source.indexOf('  function syncNow()', start);
+  const cycle = source.slice(start, end);
+  assert.match(cycle, /if \(!baselineRecord\?\.snapshot\)/);
+  assert.match(cycle, /applyState\(remoteState, localState\)/);
+  assert.doesNotMatch(cycle.slice(0, cycle.indexOf('const baseline = await getBaseline(account);')), /mergeStates\(/);
+});
+
+test('primary repair is restricted to the first registered device and uses revision checks', () => {
+  assert.match(source, /async function repairCloudFromPrimary\(\)/);
+  assert.match(source, /primary\.deviceId !== account\.deviceId/);
+  assert.match(source, /expectedRevision: latest\.revision/);
+  assert.match(source, /before-primary-sync-repair/);
+});
