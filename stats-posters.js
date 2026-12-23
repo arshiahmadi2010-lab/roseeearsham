@@ -182,7 +182,7 @@ async function statsPosterRenderYear(y,printOnly=false){
   const months=Array.from({length:12},(_,i)=>{const a=isoJ(y,i+1,1),b=isoJ(y,i+1,jml(y,i+1)),part=data.days.filter(d=>d.date>=a&&d.date<=b);return{m:i+1,actual:part.reduce((n,d)=>n+d.actual,0),planned:part.reduce((n,d)=>n+d.planned,0),active:part.filter(d=>d.active).length}});
   paintBg(x,W,H,T);statsPosterTitle(x,W,'مرور سالانه','YEAR IN REVIEW','سال '+fa(y)+' · روند دوازده‌ماههٔ مطالعه',T,data);statsPosterLine(x,218,W,T);
   statsPosterKpi(x,60,252,300,122,fmin(data.total),'مجموع مطالعهٔ سال',T,T.ac);
-  statsPosterKpi(x,390,252,300,122,fa(data.activeDays),'روز فعال',T);
+  statsPosterKpi(x,390,252,300,122,(data.eligibleDays?fa(data.activeDays):'—'),'روز فعال',T);
   statsPosterKpi(x,720,252,300,122,(data.eligibleDays?fa(months.filter(q=>q.actual>0).length)+' از ۱۲':'—'),'ماه‌های فعال',T);
   tx(x,'روند ماهانهٔ مطالعه',W-72,465,{s:29,w:850,c:T.fg});
   const left=120,top=530,chartW=830,chartH=410,max=Math.max(60,...months.map(q=>Math.max(q.actual,q.planned)));
