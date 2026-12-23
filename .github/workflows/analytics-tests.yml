@@ -18,6 +18,8 @@ jobs:
           node-version: 20
       - run: node tests/study-stats.test.mjs
       - run: node tests/study-attribution.test.mjs
+      - run: node tests/local-only-persistence.test.mjs
+      - run: node tests/device-sync.test.mjs
       - run: node tests/backup-api.test.mjs
       - run: node tests/assistant-api.test.mjs
       - run: node tests/plan-reader-api.test.mjs
