@@ -122,7 +122,7 @@ try{
   await page.locator('details[data-settings-subgroup="cloud-backup"] > summary').click();
   assert.equal(await page.locator('details[data-settings-subgroup="cloud-backup"]').evaluate(x=>x.open),true,'backup subsection should open on demand');
   await page.locator('[data-a="settingsTab"][data-k="updates"]').click();
-  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.57'),'settings release label should match the deployed release');
+  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.58'),'settings release label should match the deployed release');
   await page.locator('[data-a="settingsTab"][data-k="planning"]').click();
   const dayA=await page.locator('#partDate').inputValue();
   const [dy,dm,dd]=dayA.split('-').map(Number);
