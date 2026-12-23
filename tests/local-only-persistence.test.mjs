@@ -17,7 +17,7 @@ test('existing local persistence and backup remain intact alongside device sync'
   assert.match(core, /saveLocalSnapshot\(serialized,'auto'\)/);
   assert.match(core, /planner-v1-autobk/);
   assert.match(core, /createObjectStore\('syncState'\)/);
-  assert.match(syncClient, /objectStore\('syncState'\)/);
+  assert.match(syncClient, /objectStore\(["']syncState["']\)/);
   assert.match(core, /PlannerSync\.schedule\(S\)/);
   assert.match(index, /src="\/sync-client\.js"/);
   assert.match(views, /plannerDeviceSyncCard/);
