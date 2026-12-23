@@ -139,7 +139,7 @@ async function statsPosterRenderWeek(from,to,printOnly=false){
  }finally{POSTER_PRINT_MODE=false}
 }
 async function statsPosterMonth(printOnly=false){
- const [y,m]=J(today());return statsPosterRenderMonth(y,m,printOnly);
+ const [y,m]=J(today());return statsPosterRenderMonth(+D.y||y,+D.m||m,printOnly);
 }
 async function statsPosterRenderMonth(y,m,printOnly=false){
  const from=isoJ(y,m,1),to=isoJ(y,m,jml(y,m));await fontsReady();POSTER_PRINT_MODE=!!printOnly;
@@ -173,7 +173,7 @@ async function statsPosterRenderMonth(y,m,printOnly=false){
  }finally{POSTER_PRINT_MODE=false}
 }
 async function statsPosterYear(printOnly=false){
- const [y]=J(today());return statsPosterRenderYear(y,printOnly);
+ const [y]=J(today());return statsPosterRenderYear(+D.y||PYr||y,printOnly);
 }
 async function statsPosterRenderYear(y,printOnly=false){
  const from=isoJ(y,1,1),to=isoJ(y,12,jml(y,12));await fontsReady();POSTER_PRINT_MODE=!!printOnly;
