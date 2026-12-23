@@ -59,6 +59,9 @@ function makeContext(overrides = {}) {
  assert.equal(result.total, 120, 'logged study plus live timer must be counted once');
  assert.equal(result.planned, 150, 'excluded plan snapshots must not enter totals');
  assert.equal(result.activeDays, 2);
+ assert.equal(result.eligibleDays, 2);
+ assert.equal(result.avgCalendar, 60, 'pre-cutoff dates must not dilute the calendar-day average');
+ assert.equal(result.avgActive, 60);
  assert.equal(result.tests, 14);
  assert.equal(result.correct, 10);
  assert.equal(result.wrong, 2);
@@ -83,7 +86,8 @@ function makeContext(overrides = {}) {
  assert.equal(result.total, 0);
  assert.equal(result.planned, 0);
  assert.equal(result.activeDays, 0);
- assert.equal(result.avgActive, 0);
+ assert.equal(result.avgActive, null);
+ assert.equal(result.avgCalendar, 0);
  assert.equal(result.testRate, null, 'empty test data must not produce a fabricated percentage');
  assert.equal(result.bestDay.actual, 0);
 }
