@@ -95,13 +95,21 @@ try{
   await page.locator('.strategy-page').waitFor({state:'attached'});
   await page.goto(origin+'/#resources');
   await page.locator('.resources-page').waitFor({state:'attached'});
-  await page.locator('.record-page').waitFor({state:'attached'});
+  await page.locator('.resources-page').waitFor({state:'attached'});
   await page.goto(origin+'/#reviews');
   await page.locator('#reviewTitle').fill('مرور آزمایشی');
   await page.locator('#reviewDue').fill(new Date().toISOString().slice(0,10));
   await page.locator('[data-a="addReview"]').click();
   await page.waitForTimeout(100);
   assert.ok((await page.locator('#app').innerText()).includes('مرور آزمایشی'),'review creation should work');
+  for(const [route,selector] of [['record','.record-page'],['exams','.exam-page'],['strategy','.strategy-page'],['resources','.resources-page'],['academic','.academic-page'],['roadmap','.roadmap-page'],['goals','.goals-page'],['scenarios','.scenario-page'],['backlog','.backlog-page'],['recommendations','.recommendations-page'],['assistant','.assistant-page'],['courses','.courses-page']]){
+    await page.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
+    await page.locator(selector).waitFor({state:'attached'});
+  }
+  await page.goto(origin+'/#home');
+  const desktopNav=await page.locator('#app>nav').evaluate(el=>({width:el.getBoundingClientRect().width,right:innerWidth-el.getBoundingClientRect().right,position:getComputedStyle(el).position}));
+  assert.equal(desktopNav.position,'fixed','desktop navigation should remain fixed');
+  assert.ok(desktopNav.width>=220&&desktopNav.width<=250,'desktop navigation should use the workspace rail width: '+JSON.stringify(desktopNav));
   const timerContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   const timerPage=await timerContext.newPage();
   timerPage.setDefaultTimeout(6000);
