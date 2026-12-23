@@ -41,10 +41,16 @@ function statsPosterData(from,to){
 }
 function statsPosterTheme(){return THC()}
 function statsPosterLine(x,y,W,T){x.fillStyle=POSTER_PRINT_MODE?'#d4d4d4':hexA(T.fg,.13);x.fillRect(64,y,W-128,2)}
-function statsPosterTitle(x,W,title,eyebrow,sub,T){
+function statsPosterScopeNote(data){
+ if(!data?.cutoff)return '';
+ if(data.to<data.cutoff)return ' · پیش از شروع محاسبهٔ آمار';
+ if(data.from<data.cutoff)return ' · محاسبه از '+fj(data.cutoff,1);
+ return '';
+}
+function statsPosterTitle(x,W,title,eyebrow,sub,T,data){
  tx(x,eyebrow,W-72,66,{s:18,w:850,c:T.ac,m:W-144});
  tx(x,title,W-72,139,{s:53,w:900,c:T.fg,m:W-144});
- tx(x,sub,W-72,184,{s:22,w:600,c:T.mu,m:W-144});
+ tx(x,sub+statsPosterScopeNote(data),W-72,184,{s:22,w:600,c:T.mu,m:W-144});
 }
 function statsPosterKpi(x,xx,yy,ww,hh,value,label,T,accent){
  pCard(x,xx,yy,ww,hh,T,.065);tx(x,value,xx+ww/2,yy+hh*.53,{s:32,w:850,c:accent||T.fg,a:'center',m:ww-16});tx(x,label,xx+ww/2,yy+hh*.82,{s:16,w:650,c:T.mu,a:'center',m:ww-14});
@@ -106,7 +112,7 @@ async function statsPosterRenderWeek(from,to,printOnly=false){
  await fontsReady();POSTER_PRINT_MODE=!!printOnly;
  try{
   const data=statsPosterData(from,to),W=1080,H=1820,[c,x]=cvs(W,H),T=statsPosterTheme();
-  paintBg(x,W,H,T);statsPosterTitle(x,W,'گزارش هفتگی','WEEKLY RHYTHM',fj(from,1)+' تا '+fj(to,1),T);statsPosterLine(x,218,W,T);
+  paintBg(x,W,H,T);statsPosterTitle(x,W,'گزارش هفتگی','WEEKLY RHYTHM',fj(from,1)+' تا '+fj(to,1),T,data);statsPosterLine(x,218,W,T);
   const activePct=Math.round(data.activeDays/7*100);
   statsPosterKpi(x,60,252,300,125,fa(data.activeDays)+' از ۷','روزهای فعال',T,T.ac);
   statsPosterKpi(x,390,252,300,125,fmin(data.avgCalendar),'میانگین روزانه',T);
@@ -139,7 +145,7 @@ async function statsPosterRenderMonth(y,m,printOnly=false){
  const from=isoJ(y,m,1),to=isoJ(y,m,jml(y,m));await fontsReady();POSTER_PRINT_MODE=!!printOnly;
  try{
   const data=statsPosterData(from,to),W=1080,H=1900,[c,x]=cvs(W,H),T=statsPosterTheme(),daysInMonth=jml(y,m),offset=wd(from),max=Math.max(1,...data.days.map(d=>d.actual));
-  paintBg(x,W,H,T);statsPosterTitle(x,W,'نقشهٔ مطالعهٔ ماه','MONTHLY ACTIVITY MAP',MONTHS[m-1]+' '+fa(y)+' · '+fj(from,1)+' تا '+fj(to,1),T);statsPosterLine(x,218,W,T);
+  paintBg(x,W,H,T);statsPosterTitle(x,W,'نقشهٔ مطالعهٔ ماه','MONTHLY ACTIVITY MAP',MONTHS[m-1]+' '+fa(y)+' · '+fj(from,1)+' تا '+fj(to,1),T,data);statsPosterLine(x,218,W,T);
   statsPosterKpi(x,60,252,300,122,fmin(data.total),'مجموع مطالعه',T,T.ac);
   statsPosterKpi(x,390,252,300,122,fa(data.activeDays),'روز فعال',T);
   statsPosterKpi(x,720,252,300,122,fmin(data.avgActive),'میانگین روز فعال',T);
@@ -174,7 +180,7 @@ async function statsPosterRenderYear(y,printOnly=false){
  try{
   const data=statsPosterData(from,to),W=1080,H=2050,[c,x]=cvs(W,H),T=statsPosterTheme();
   const months=Array.from({length:12},(_,i)=>{const a=isoJ(y,i+1,1),b=isoJ(y,i+1,jml(y,i+1)),part=data.days.filter(d=>d.date>=a&&d.date<=b);return{m:i+1,actual:part.reduce((n,d)=>n+d.actual,0),planned:part.reduce((n,d)=>n+d.planned,0),active:part.filter(d=>d.active).length}});
-  paintBg(x,W,H,T);statsPosterTitle(x,W,'مرور سالانه','YEAR IN REVIEW','سال '+fa(y)+' · روند دوازده‌ماههٔ مطالعه',T);statsPosterLine(x,218,W,T);
+  paintBg(x,W,H,T);statsPosterTitle(x,W,'مرور سالانه','YEAR IN REVIEW','سال '+fa(y)+' · روند دوازده‌ماههٔ مطالعه',T,data);statsPosterLine(x,218,W,T);
   statsPosterKpi(x,60,252,300,122,fmin(data.total),'مجموع مطالعهٔ سال',T,T.ac);
   statsPosterKpi(x,390,252,300,122,fa(data.activeDays),'روز فعال',T);
   statsPosterKpi(x,720,252,300,122,fa(months.filter(q=>q.actual>0).length)+' از ۱۲','ماه‌های فعال',T);
@@ -201,7 +207,7 @@ async function statsPosterRenderRange(from,to,printOnly=false){
  await fontsReady();POSTER_PRINT_MODE=!!printOnly;
  try{
   const W=1080,H=1820,[c,x]=cvs(W,H),T=statsPosterTheme(),delta=previous.total>0?(data.total-previous.total)/previous.total*100:null;
-  paintBg(x,W,H,T);statsPosterTitle(x,W,'تحلیل بازهٔ انتخابی','CUSTOM PERIOD ANALYSIS',fj(from,1)+' تا '+fj(to,1)+' · '+fa(length)+' روز',T);statsPosterLine(x,218,W,T);
+  paintBg(x,W,H,T);statsPosterTitle(x,W,'تحلیل بازهٔ انتخابی','CUSTOM PERIOD ANALYSIS',fj(from,1)+' تا '+fj(to,1)+' · '+fa(length)+' روز',T,data);statsPosterLine(x,218,W,T);
   statsPosterKpi(x,60,252,300,122,fmin(data.total),'مطالعهٔ این بازه',T,T.ac);
   statsPosterKpi(x,390,252,300,122,fmin(previous.total),'بازهٔ قبلی هم‌اندازه',T);
   statsPosterKpi(x,720,252,300,122,delta===null?'—':(delta>0?'+':'')+fa(Math.round(delta))+'٪','تغییر نسبت به قبل',T,delta===null?T.fg:delta>=0?'#35b887':'#e17b73');
