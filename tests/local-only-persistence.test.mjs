@@ -29,5 +29,5 @@ test('existing local persistence and backup remain intact alongside device sync'
   assert.match(backup, /24 \* 60 \* 60 \* 1000/);
   assert.match(worker, /HISTORY_DAYS = 30/);
   assert.match(sw, /sync-client\.js/);
-  assert.match(sw, /planner-pwa-v162/);
+  assert.match(sw, /planner-pwa-v164/);
 });
