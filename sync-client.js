@@ -323,6 +323,11 @@
       }
 
       if (!same(merged.value, localState)) {
+        if (!same(clone(S), localState)) {
+          setStatus("در حین دریافت نسخهٔ جدید، تغییر تازه‌ای در همین دستگاه انجام شد؛ برای جلوگیری از حذف آن، ادغام دوباره انجام می‌شود.", "pending");
+          schedule(S);
+          return;
+        }
         const applied = await applyState(merged.value);
         if (!applied) {
           setStatus("تغییر جدید دریافت شده؛ برای جلوگیری از قطع ویرایش فعلی، اعمال آن موقتاً متوقف شد.", "pending");
@@ -854,4 +859,7 @@
     status: () => lastStatus,
     refreshDevices: loadDevices
   };
+
+  // The client is loaded after app-core.js, so its local model and IndexedDB helpers exist.
+  init();
 })();
