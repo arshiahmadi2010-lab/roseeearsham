@@ -55,9 +55,10 @@ setInterval(()=>{
  if(document.hidden||V!=='home'||M||TSCREEN)return;
  const date=today();
  if(date!==homeClockDate){homeClockDate=date;render();return}
- const minute=nowMin(),time=document.getElementById('homeClockTime'),marker=document.getElementById('homeClockMarker');
+ const minute=nowMin(),time=document.getElementById('homeClockTime');
  if(time)time.textContent=ftime(minute);
- if(marker){const half=minute<720?0:1,part=minute-half*720,r=half?43:54,a=Math.max(0,Math.min(719,part))/720*Math.PI*2-Math.PI/2;marker.setAttribute('cx',(70+r*Math.cos(a)).toFixed(2));marker.setAttribute('cy',(70+r*Math.sin(a)).toFixed(2))}
+ const quarter=Math.min(3,Math.floor(minute/360)),left=((minute-quarter*360)/360*100).toFixed(3)+'%';
+ for(let i=0;i<4;i++){const marker=document.getElementById('homeClockMarker'+i);if(marker){marker.style.left=left;marker.hidden=i!==quarter}}
 },1000);
 setInterval(()=>{if(!document.hidden){timerUpdate();deskTick()}},250);
 let DT=null;

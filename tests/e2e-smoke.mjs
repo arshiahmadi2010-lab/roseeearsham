@@ -43,6 +43,48 @@ try{
     assert.ok(text.trim().length>10,route+' page must render content');
     if(route!=='courses'&&route!=='plan'&&route!=='home')assert.ok(text.includes(expected),route+' page heading/content missing: '+expected);
   }
+  await page.goto(origin+'/#home',{waitUntil:'load'});
+  await page.evaluate(()=>{
+    const date=today(),cid='timeline-course';
+    S.courses=[{id:cid,name:'زیست‌شناسی',color:'#2f9e8f',w:3,ic:'',topics:[]}];
+    S.dayPlans[date]=[
+      {id:'timeline-morning',s:55,e:115,name:'مطالعهٔ صبح'},
+      {id:'timeline-noon',s:690,e:750,name:'عبور از ظهر'},
+      {id:'timeline-afternoon',s:790,e:890,name:'مطالعهٔ عصر'},
+      {id:'timeline-night',s:1400,e:1430,name:'مرور شب'}
+    ];
+    S.ov=S.ov||{};
+    for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-night'])S.ov[date+'|'+id]={c:cid,tp:'',n:''};
+    S.activeTimer=null;save();render();
+  });
+  await page.locator('.home-day-timeline').waitFor({state:'attached'});
+  const dayMap=await page.evaluate(()=>({
+    quarters:[...document.querySelectorAll('.home-timeline-half')].map(x=>x.innerText),
+    segments:[...document.querySelectorAll('.home-timeline-part')].map(x=>({id:x.dataset.pid,left:x.style.getPropertyValue('--segment-left'),width:x.style.getPropertyValue('--segment-width')})),
+    icons:[...document.querySelectorAll('.home-v4-stat-icon svg.app-icon')].map(x=>x.dataset.icon),
+    clock:document.querySelector('#homeClockTime')?.textContent,
+    markers:[...document.querySelectorAll('.home-timeline-marker')].map(x=>({hidden:x.hidden,left:x.style.left}))
+  }));
+  assert.equal(dayMap.quarters.length,4,'the 24-hour map must expose four chronological six-hour bands');
+  for(const label of ['۰۰:۰۰ تا ۰۶:۰۰','۰۶:۰۰ تا ۱۲:۰۰','۱۲:۰۰ تا ۱۸:۰۰','۱۸:۰۰ تا ۲۴:۰۰'])assert.ok(dayMap.quarters.some(x=>x.includes(label)),'missing 24-hour range '+label+': '+JSON.stringify(dayMap.quarters));
+  assert.equal(dayMap.segments.filter(x=>x.id==='timeline-noon').length,2,'a part crossing a six-hour boundary must be split visually without losing its part identity');
+  assert.equal(dayMap.segments.length,5,'all four parts must be represented on their real-time positions');
+  assert.equal(dayMap.icons.length,3,'dashboard statistic icons must use the unified icon pack');
+  assert.ok(dayMap.icons.every(Boolean),'dashboard icon pack must not produce missing icon names');
+  assert.ok(dayMap.clock&&dayMap.markers.filter(x=>!x.hidden).length===1,'live time and exactly one current-time marker must render');
+  await page.locator('.home-v4-stat').first().scrollIntoViewIfNeeded();
+  const hoverTarget=await page.locator('.home-v4-stat').first().boundingBox();
+  await page.mouse.move(hoverTarget.x+hoverTarget.width/2,hoverTarget.y+hoverTarget.height/2);
+  await page.waitForTimeout(80);
+  assert.equal(await page.locator('.home-v4-stat').first().evaluate(x=>x.classList.contains('is-pointer-active')),true,'mouse movement should activate the shared pointer surface');
+  await page.evaluate(()=>{const b=document.createElement('button');b.id='plannerUxClickProbe';b.className='btn';b.textContent='probe';document.getElementById('app').appendChild(b)});
+  await page.locator('#plannerUxClickProbe').scrollIntoViewIfNeeded();
+  const probe=await page.locator('#plannerUxClickProbe').boundingBox();
+  await page.mouse.move(probe.x+probe.width/2,probe.y+probe.height/2);
+  await page.mouse.down();
+  assert.equal(await page.locator('#plannerUxClickProbe .mouse-ripple').count(),1,'clicks should create the common ripple response');
+  await page.mouse.up();
+  await page.locator('#plannerUxClickProbe').evaluate(x=>x.remove());
   await page.goto(origin+'/#record');
   await page.locator('#recordAddReview').waitFor({state:'attached'});
   assert.equal(await page.locator('#recordAddReview').count(),1,'study record should offer review scheduling');

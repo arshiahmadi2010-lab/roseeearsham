@@ -450,12 +450,34 @@ const gbar=()=>'';
 const weakest=()=>{if(S.courses.length<2)return null;const t=today(),r=S.courses.map(c=>({c,m:S.logs.filter(l=>l.c==c.id&&diff(t,l.date)>=0&&diff(t,l.date)<7).reduce((a,l)=>a+l.min,0)})).sort((a,b)=>a.m-b.m);return r[0].m<r[r.length-1].m?r[0]:null};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const ICONS={record:'<path d="M8 3h8l4 4v14H4V3zM8 12h8M8 16h8"/>',exams:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',courses:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h11"/>',stats:'<path d="M5 20V10M12 20V4M19 20v-7"/>',options:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
-const navH0=v=>`<div>${[['home','خانه'],['plan','برنامه'],['courses','درس‌ها'],['stats','آمار'],['options','تنظیمات']].map(([k,n])=>`<button class="${v==k?'on':''}" data-a=go data-v=${k}><svg viewBox="0 0 24 24" width=22 height=22 fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true${ICONS[k]||ICONS.plan}</svg><span>${n}</span></button>`).join('')}</div>`;
+const navH0=v=>`<div>${[['home','خانه'],['plan','برنامه'],['courses','درس‌ها'],['stats','آمار'],['options','تنظیمات']].map(([k,n])=>`<button class="${v==k?'on':''}" data-a=go data-v=${k}>${ico(k,22)}<span>${n}</span></button>`).join('')}</div>`;
 const navH=v=>navH0(v);
 function ring(p,txt){const c=2*Math.PI*44,o=c*(1-Math.min(1,p));return`<svg viewBox="0 0 100 100" width=92 height=92 style="direction:ltr" aria-hidden=true><circle cx=50 cy=50 r=44 fill=none stroke="currentColor" stroke-opacity=.25 stroke-width=8 /><circle cx=50 cy=50 r=44 fill=none stroke="currentColor" stroke-width=8 stroke-linecap=round class=rg style="--c:${c}" stroke-dasharray="${c}" stroke-dashoffset="${o}" transform="rotate(-90 50 50)"/><text x=50 y=57 text-anchor=middle font-size=22 font-weight=700 fill="currentColor">${txt}</text></svg>`}
 
 Object.assign(ICONS,{pen:'<path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M5 12l5 5 9-10"/>',grip:'<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>',cr:'<path d="M9 6l6 6-6 6"/>',cl:'<path d="M15 6l-6 6 6 6"/>',play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 002 2h6a2 2 0 002-2l1-13"/><path d="M10 11v6M14 11v6"/>'});
-const ico=(k,sz)=>`<svg viewBox="0 0 24 24" width=${sz||18} height=${sz||18} fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true>${ICONS[k]}</svg>`;
+Object.assign(ICONS,{
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7 3v4M17 3v4M3 10h18"/>',
+ 'calendar-days':'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 2.8v3.8M16 2.8v3.8M3 9.5h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/>',
+ 'calendar-check':'<rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M8 2.8v3.8M16 2.8v3.8M3 9.5h18M8 15l2.2 2.2L16.5 11"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+ images:'<rect x="7" y="7" width="14" height="14" rx="2"/><path d="M17 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2"/><circle cx="11" cy="11" r="1.4"/><path d="m21 16-4-4-6 7"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/>',
+ 'check-circle':'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/>',
+ 'book-open':'<path d="M3 5.5A2.5 2.5 0 015.5 3H12v17H5.5A2.5 2.5 0 013 17.5zM21 5.5A2.5 2.5 0 0018.5 3H12v17h6.5a2.5 2.5 0 002.5-2.5z"/>',
+ 'graduation-cap':'<path d="m2 10 10-5 10 5-10 5z"/><path d="M6 12v5c3.5 2.5 8.5 2.5 12 0v-5M22 10v6"/>',
+ 'chart-line':'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
+ 'clipboard-list':'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h3"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ flame:'<path d="M12 22c4.2 0 7-2.7 7-6.5 0-3.1-1.8-5.3-4.3-8.5-.3 2-1.3 3.1-2.2 3.7C12.2 7.3 10 4.7 8.2 2 8.7 7.2 5 9.6 5 15.3 5 19.2 7.8 22 12 22z"/><path d="M12 22c-1.8-1-2.6-2.5-2.6-4.1 0-1.7 1-3.2 2.6-4.8 1.7 1.7 2.7 3.1 2.7 4.8 0 1.6-.9 3.2-2.7 4.1z"/>',
+ sparkles:'<path d="m12 3 1.3 5.1L18 10l-4.7 1.5L12 17l-1.3-5.5L6 10l4.7-1.9zM19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8zM5 3l.7 2L8 6l-2.3.8L5 9l-.7-2.2L2 6l2.3-1z"/>',
+ 'pen-line':'<path d="m12 20 8-8-4-4-8 8-1 5zM14 6l4 4"/>',
+ 'layout-dashboard':'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/>'
+});
+const ico=(k,sz)=>{
+ const key=Object.prototype.hasOwnProperty.call(ICONS,k)?k:'sparkles';
+ const size=Number.isFinite(+sz)?Math.max(12,Math.min(64,+sz)):18;
+ return `<svg class="app-icon" data-icon="${key}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[key]}</svg>`;
+};
 const partOpts=(d,ex)=>dayParts(d).filter(p=>p.id!=ex).map(p=>`<option value=${p.id}>${esc(p.name)} (${ftime(p.s)} تا ${ftime(p.e)})</option>`).join('')||'<option value="">پارتی نیست</option>';
 const startCard=()=>noParts()?`<div class="card home-setup-card"><h2>اول پارت‌بندی را بساز</h2><p class=muted>پارت یعنی زمانی که می‌خواهی در آن درس بخوانی (مثلاً ۸ تا ۱۰). درس‌هایت فقط داخل پارت‌ها چیده می‌شوند.</p><div class=row><button class="btn p" data-a=presetAll>ساخت پارت‌های پیشنهادی</button><button class=btn data-a=go data-v=options>تنظیم دستی</button></div></div>`:'';
 function timeButton(date,p){const sec=partTimeSeconds(date,p.id),active=S.activeTimer&&S.activeTimer.date==date&&S.activeTimer.part==p.id;return`<button class="time-add${sec?' has-time':''}" data-a=timeMenu data-date=${date} data-pid=${p.id}>${ico('clock',14)}${active?'تایمر فعال':sec?fsec(sec)+' ثبت‌شده':'ثبت زمان'}</button>`}

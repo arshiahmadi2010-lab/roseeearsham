@@ -64,27 +64,43 @@ function selectTehranQuote(){
 }
 function tehranPoster(){return `<section class="tehran-poster" aria-label="تهران؛ هدف من"><img class="tehran-poster-bg" src="/tehran-animated.svg" alt="نمای متحرک تهران و برج میلاد در غروب و شب" loading="eager" decoding="async"><div class="tehran-poster-haze"></div><div class="tehran-poster-light"></div><div class="tehran-poster-copy"><div class="tehran-poster-kicker" dir="ltr">TEHRAN IS THE GOAL</div><div class="tehran-poster-quote">${esc(TEHRAN_ACTIVE_QUOTE)}</div><div class="tehran-poster-footer">دندان‌پزشکی • تهران</div></div></section>`;}
 function homeDayClock(parts,assigned,now,completed){
- const cx=70,cy=70;
- const point=(m,r)=>{const a=m/720*Math.PI*2-Math.PI/2;return{x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}};
- const arc=(start,end,r)=>{const a=point(start,r),b=point(end,r),large=end-start>360?1:0;return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`};
- const segments=assigned.map(({p,a})=>{
-  const color=(C(a.c)?.color||'').match(/^#[0-9a-f]{3,8}$/i)?.[0]||'var(--accent)';
-  const done=doneLog(today(),p.id),paths=[];
-  let cursor=p.s;
-  while(cursor<p.e){
-   const half=cursor<720?0:1,limit=half?1440:720,finish=Math.min(p.e,limit);
-   const from=cursor-half*720,to=finish-half*720,r=half?43:54;
-   if(to>from)paths.push(`<path d="${arc(from,to,r)}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" opacity="${done?.42:'.96'}"><title>${esc(cname(a.c))} · ${ftime(cursor)} تا ${ftime(finish)}</title></path>`);
-   cursor=finish;
+ const date=today();
+ const quarters=[
+  {id:0,title:'نیمه‌شب تا سپیده‌دم',range:'۰۰:۰۰ تا ۰۶:۰۰',start:0,end:360,phase:'night'},
+  {id:1,title:'صبح تا ظهر',range:'۰۶:۰۰ تا ۱۲:۰۰',start:360,end:720,phase:'morning'},
+  {id:2,title:'ظهر تا عصر',range:'۱۲:۰۰ تا ۱۸:۰۰',start:720,end:1080,phase:'afternoon'},
+  {id:3,title:'عصر تا نیمه‌شب',range:'۱۸:۰۰ تا ۲۴:۰۰',start:1080,end:1440,phase:'evening'}
+ ];
+ const lanes=quarters.map(()=>[]);
+ const segments=quarters.map(()=>[]);
+ for(const item of assigned){
+  const p=item.p,a=item.a;
+  const start=Math.max(0,Math.min(1440,Number(p.s)));
+  const end=Math.max(0,Math.min(1440,Number(p.e)));
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)continue;
+  const courseColor=C(a.c)?.color;
+  const color=typeof courseColor==='string'&&/^#[0-9a-f]{3,8}$/i.test(courseColor)?courseColor:'#64748b';
+  const done=!!doneLog(date,p.id),current=now>=start&&now<end;
+  for(const q of quarters){
+   const from=Math.max(start,q.start),to=Math.min(end,q.end);
+   if(to<=from)continue;
+   let lane=lanes[q.id].findIndex(lastEnd=>lastEnd<=from);
+   if(lane<0)lane=lanes[q.id].length;
+   lanes[q.id][lane]=to;
+   const left=(from-q.start)/360*100,width=(to-from)/360*100,compact=width<11.5;
+   const course=cname(a.c),title=`${course} · ${p.name||'پارت مطالعه'} · ${ftime(start)} تا ${ftime(end)}`;
+   segments[q.id].push(`<button type="button" class="home-timeline-part${done?' is-done':''}${current?' is-current':''}${compact?' is-compact':''}" data-a="editp" data-date="${date}" data-pid="${p.id}" style="--segment-left:${left.toFixed(3)}%;--segment-width:${width.toFixed(3)}%;--segment-top:${lane*46+8}px;--segment-color:${color}" title="${esc(title)}" aria-label="ویرایش ${esc(title)}"><span class="home-timeline-part-name">${esc(course)}</span><small>${ftime(from)}–${ftime(to)}</small></button>`);
   }
-  return paths.join('');
+ }
+ const rows=quarters.map(q=>{
+  const labels=[0,2,4,6].map((h,i)=>`<span class="home-timeline-axis-label${i===0?' is-start':''}${i===3?' is-end':''}" style="left:${h/6*100}%">${ftime(q.start+h*60)}</span>`).join('');
+  const count=Math.max(1,lanes[q.id].length),localNow=now-q.start,activeQuarter=now>=q.start&&now<q.end;
+  const marker=`<span class="home-timeline-marker" id="homeClockMarker${q.id}" style="left:${Math.max(0,Math.min(100,localNow/360*100)).toFixed(3)}%" ${activeQuarter?'':'hidden'} aria-hidden="true"></span>`;
+  const empty=segments[q.id].length?'':`<div class="home-timeline-empty">در این بازه پارت برنامه‌ریزی‌شده‌ای نداری.</div>`;
+  return `<section class="home-timeline-half phase-${q.phase}" aria-label="${q.title}، ${q.range}"><div class="home-timeline-half-head"><div><b>${q.title}</b><small>${q.range}</small></div><span class="home-timeline-half-index">${fa(q.id+1)} <i>/</i> ۴</span></div><div class="home-timeline-axis" aria-hidden="true">${labels}</div><div class="home-timeline-track" data-half="${q.id}" style="--home-lane-count:${count}">${marker}${segments[q.id].join('')}${empty}</div></section>`;
  }).join('');
- const ticks=[0,180,360,540].map(m=>{const a=m/720*Math.PI*2-Math.PI/2,x1=cx+57*Math.cos(a),y1=cy+57*Math.sin(a),x2=cx+60*Math.cos(a),y2=cy+60*Math.sin(a);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="currentColor" stroke-opacity=".48" stroke-width="1.8"/>`}).join('');
- const half=now<720?0:1,minute=now-half*720,r=half?43:54,p=point(Math.max(0,Math.min(719,minute)),r);
- const active=assigned.find(x=>now>=x.p.s&&now<x.p.e),next=assigned.find(x=>x.p.s>now&&!doneLog(today(),x.p.id)),focus=active||next;
- const line=focus?`${cname(focus.a.c)} · ${ftime(focus.p.s)}–${ftime(focus.p.e)}`:assigned.length?'برنامهٔ امروز تمام شده':'هنوز پارت درسی نداری';
- const labels=`<g class="home-clock-labels" fill="currentColor" font-size="9" font-weight="800" text-anchor="middle"><text x="70" y="12">۱۲</text><text x="128" y="74">۳</text><text x="70" y="136">۶</text><text x="12" y="74">۹</text></g>`;
- return `<section class="home-day-clock" aria-label="ساعت دیواری ۲۴ ساعتهٔ برنامهٔ امروز"><div class="home-day-clock-dial"><svg viewBox="0 0 140 140" role="img" aria-label="ساعت ۱۲ ساعتهٔ دوحلقه‌ای؛ حلقهٔ بیرونی از نیمه‌شب تا ظهر و حلقهٔ داخلی از ظهر تا نیمه‌شب"><circle cx="70" cy="70" r="54" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="7"/><circle cx="70" cy="70" r="43" fill="none" stroke="currentColor" stroke-opacity=".10" stroke-width="7"/>${ticks}${segments}<circle id="homeClockMarker" cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.8"/><circle cx="70" cy="70" r="2.5" fill="currentColor"/>${labels}</svg><b id="homeClockTime">${ftime(now)}</b></div><div class="home-day-clock-copy"><span>نقشهٔ ۲۴ساعتهٔ امروز</span><strong>${fa(assigned.length)} پارت <i>·</i> ${fa(completed)} انجام‌شده</strong><small>${esc(line)}</small></div></section>`;
+ const totalMinutes=assigned.reduce((n,x)=>n+Math.max(0,(+x.p.e||0)-(+x.p.s||0)),0);
+ return `<section class="home-day-clock home-day-timeline" aria-label="نقشهٔ دقیق ۲۴ ساعت امروز"><header class="home-timeline-header"><div class="home-timeline-title"><span class="home-timeline-eyebrow">REAL-TIME DAILY MAP · 24 HOURS</span><h2>${ico('clock',22)} نقشهٔ کامل ۲۴ ساعت امروز</h2><p>جای هر پارت بر اساس ساعت واقعی شروع و پایان آن محاسبه شده؛ خط زنده هم زمان فعلی را نشان می‌دهد.</p></div><div class="home-timeline-live"><span class="home-timeline-live-dot"></span><small>اکنون</small><b id="homeClockTime" dir="ltr">${ftime(now)}</b></div></header><div class="home-timeline-summary"><span><b>${fa(assigned.length)}</b> پارت برنامه‌ریزی‌شده</span><i></i><span><b>${fa(completed)}</b> پارت تکمیل‌شده</span><i></i><span><b>${fmin(totalMinutes)}</b> زمان برنامه</span></div><div class="home-timeline-legend"><span><i class="legend-plan"></i> پارت برنامه</span><span><i class="legend-done"></i> تکمیل‌شده</span><span><i class="legend-now"></i> زمان واقعی اکنون</span><small>هر خط عمودی = یک ساعت</small></div><div class="home-timeline-quarters">${rows}</div><footer class="home-timeline-footer"><span>۰۰:۰۰</span><span>شبانه‌روز کامل</span><span>۲۴:۰۰</span></footer></section>`;
 }
 
 const KONKUR_1407_TARGET=new Date(2028,5,30,8,0,0,0);
@@ -148,16 +164,16 @@ function homeV(){
 
   <button class="konkur-countdown-card" type="button" data-a="examCountdown" aria-label="نمایش جزئیات شمارش معکوس کنکور ۱۴۰۷">
    <span class="konkur-countdown-orbit" aria-hidden="true">✦</span>
-   <span class="konkur-countdown-icon" aria-hidden="true">🌊</span>
+   <span class="konkur-countdown-icon" aria-hidden="true">${ico('graduation-cap',26)}</span>
    <span class="konkur-countdown-copy"><small>تا روزی که براش تلاش می‌کنی</small><strong><b id="konkurCountdownDays">${fa(konkourDays())}</b><i>روز</i></strong><em>تا کنکور ۱۴۰۷</em></span>
    <span class="konkur-countdown-open"><span>جزئیات شمارش معکوس</span><b aria-hidden="true">←</b></span>
   </button>
 
   <section class="home-today-overview" aria-label="خلاصهٔ امروز">
    <div class="home-today-overview-head"><div><span class="home-v4-kicker">نمای کلی روز</span><b>قدم‌به‌قدم جلو برو</b></div><span class="home-plan-count">${fa(completed)} از ${fa(assigned.length)} پارت</span></div>
-   <div class="home-today-overview-grid">
+   <div class="home-today-overview-grid home-today-overview-grid-v2">
     <div class="home-today-clock-wrap">${homeDayClock(parts,assigned,now,completed)}</div>
-    ${focusHtml}
+    <div class="home-today-focus-wrap">${focusHtml}</div>
    </div>
    <div class="home-progress-v4 home-progress-chart" data-dashboard-widget="progress">
     <div class="home-progress-v4-head"><div><b>پیشرفت مطالعه</b><span>نسبت زمان مطالعهٔ واقعی به مجموع زمان پارت‌های برنامه‌ریزی‌شده</span></div></div>
@@ -175,9 +191,9 @@ function homeV(){
    </div>
   </section>
   <section class="home-v4-stats" data-dashboard-widget="summary">
-   <article class="home-v4-stat"><span class="home-v4-stat-icon">◷</span><div><b>${fmin(actual)}</b><small>زمان مطالعهٔ امروز</small></div></article>
-   <article class="home-v4-stat"><span class="home-v4-stat-icon">✓</span><div><b>${fa(completed)} / ${fa(assigned.length)}</b><small>پارت تکمیل‌شده</small></div></article>
-   <article class="home-v4-stat"><span class="home-v4-stat-icon">↗</span><div><b>${fa(streak())} روز</b><small>استمرار مطالعه</small></div></article>
+   <article class="home-v4-stat"><span class="home-v4-stat-icon">${ico('clock',23)}</span><div><b>${fmin(actual)}</b><small>زمان مطالعهٔ امروز</small></div></article>
+   <article class="home-v4-stat"><span class="home-v4-stat-icon">${ico('check-circle',23)}</span><div><b>${fa(completed)} / ${fa(assigned.length)}</b><small>پارت تکمیل‌شده</small></div></article>
+   <article class="home-v4-stat"><span class="home-v4-stat-icon">${ico('flame',23)}</span><div><b>${fa(streak())} روز</b><small>استمرار مطالعه</small></div></article>
   </section>
   <div class="home-v4-content-grid">
    <section class="home-v4-panel home-agenda-panel">
@@ -188,12 +204,12 @@ function homeV(){
    <section class="home-v4-panel home-actions-panel" data-dashboard-widget="shortcuts">
     <div class="home-v4-panel-head"><div><span class="home-v4-kicker">میان‌برها</span><h2>دسترسی سریع</h2><p>کارهای پرکاربردت، یک‌جا</p></div></div>
     <div class="home-v4-actions">
-     <button class="home-v4-action home-v4-action-primary" data-a="quickStart"><span>▶</span><b>${live?'ادامهٔ تایمر':'شروع مطالعه'}</b><small>رفتن به جلسهٔ مطالعه</small></button>
-     <button class="home-v4-action" data-a="freeStudyOpen"><span>＋</span><b>مطالعهٔ آزاد</b><small>شروع خارج از برنامه</small></button>
-     <button class="home-v4-action" data-a="go" data-v="record"><span>✎</span><b>ثبت مطالعه و تست</b><small>ثبت فعالیت روزانه</small></button>
-     <button class="home-v4-action" data-a="go" data-v="goals"><span>◎</span><b>هدف‌های تحصیلی</b><small>پیگیری هدف‌های واقعی</small></button>
-     <button class="home-v4-action" data-a="go" data-v="exams"><span>▤</span><b>آزمون‌ها</b><small>ثبت و تحلیل آزمون</small></button>
-     <button class="home-v4-action" data-a="deskOpen"><span>◫</span><b>حالت رومیزی</b><small>نمای متمرکز مطالعه</small></button>
+     <button class="home-v4-action home-v4-action-primary" data-a="quickStart"><span class="home-action-icon">${ico('play',21)}</span><b>${live?'ادامهٔ تایمر':'شروع مطالعه'}</b><small>رفتن به جلسهٔ مطالعه</small></button>
+     <button class="home-v4-action" data-a="freeStudyOpen"><span class="home-action-icon">${ico('plus',21)}</span><b>مطالعهٔ آزاد</b><small>شروع خارج از برنامه</small></button>
+     <button class="home-v4-action" data-a="go" data-v="record"><span class="home-action-icon">${ico('pen-line',21)}</span><b>ثبت مطالعه و تست</b><small>ثبت فعالیت روزانه</small></button>
+     <button class="home-v4-action" data-a="go" data-v="goals"><span class="home-action-icon">${ico('target',21)}</span><b>هدف‌های تحصیلی</b><small>پیگیری هدف‌های واقعی</small></button>
+     <button class="home-v4-action" data-a="go" data-v="exams"><span class="home-action-icon">${ico('clipboard-list',21)}</span><b>آزمون‌ها</b><small>ثبت و تحلیل آزمون</small></button>
+     <button class="home-v4-action" data-a="deskOpen"><span class="home-action-icon">${ico('layout-dashboard',21)}</span><b>حالت رومیزی</b><small>نمای متمرکز مطالعه</small></button>
     </div>
    </section>
   </div>
@@ -345,7 +361,7 @@ function optV(){
  const widgets=S.prefs.homeWidgets||['focus','progress','summary','shortcuts'];
  const order=S.prefs.homeOrder||['overview','summary','content'];const orderNames={overview:'نمای کلی روز',summary:'خلاصهٔ عملکرد',content:'برنامه و میان‌برها'};const orderBox=`<div class="settings-order-list"><b>ترتیب کارت‌های اصلی</b><p class="muted sm">با فلش‌ها جای کارت‌ها را تغییر بده.</p>${order.map((k,i)=>`<div class="settings-order-row"><span>${i+1}. ${orderNames[k]}</span><span><button class="btn" data-a="homeOrderMove" data-k="${k}" data-dir="-1" ${i===0?'disabled':''} aria-label="انتقال به بالا">↑</button><button class="btn" data-a="homeOrderMove" data-k="${k}" data-dir="1" ${i===order.length-1?'disabled':''} aria-label="انتقال به پایین">↓</button></span></div>`).join('')}</div>`;const dashboard=`<div class="card settings-dashboard"><h2>داشبورد خانه</h2><p class="muted sm">بخش‌های دلخواه را نگه دار و ترتیب کارت‌های اصلی را تنظیم کن.</p>${orderBox}<div class="dashboard-widget-list"><label class="dashboard-widget"><input type="checkbox" data-home-widget="focus" ${widgets.includes('focus')?'checked':''}> قدم بعدی و شروع مطالعه</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="progress" ${widgets.includes('progress')?'checked':''}> پیشرفت امروز</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="summary" ${widgets.includes('summary')?'checked':''}> خلاصهٔ مطالعه و پارت‌ها</label><label class="dashboard-widget"><input type="checkbox" data-home-widget="shortcuts" ${widgets.includes('shortcuts')?'checked':''}> میان‌برها</label></div><div class="settings-focus-row"><div><b>حالت Focus UI</b><small>حذف نوارها و عناصر غیرضروری برای تمرکز بیشتر</small></div><button class="btn ${S.prefs.focusUI?'p':''}" data-a="toggleFocusUI">${S.prefs.focusUI?'فعال است · خاموش کردن':'فعال‌کردن حالت تمرکز'}</button></div></div>`;
  const group=(key,title,desc,content,open=false)=>`<details class="settings-group settings-section" data-settings-section="${key}" ${open?'open':''}><summary><span class="settings-summary-copy"><b>${title}</b><small>${desc}</small></span><span class="settings-summary-mark" aria-hidden="true"></span></summary><div class="settings-section-body">${content}</div></details>`;
- const updates=`<div class="card planner-update-card"><div class="planner-update-card-head"><div><b>نسخهٔ فعلی برنامه</b><small>شماره نسخه و بررسی انتشار جدید</small></div><span class="planner-version-label">v1.0.54</span></div><div class="planner-update-controls"><button class="btn p planner-update-check" type="button">بررسی و دریافت آپدیت</button><span class="planner-update-status" aria-live="polite">برای بررسی نسخهٔ تازه، دکمه را بزن.</span></div><p class="muted sm">در صورت وجود نسخهٔ جدید، قبل از نصب از تو تأیید گرفته می‌شود.</p></div>`;
+ const updates=`<div class="card planner-update-card"><div class="planner-update-card-head"><div><b>نسخهٔ فعلی برنامه</b><small>شماره نسخه و بررسی انتشار جدید</small></div><span class="planner-version-label">v1.0.55</span></div><div class="planner-update-controls"><button class="btn p planner-update-check" type="button">بررسی و دریافت آپدیت</button><span class="planner-update-status" aria-live="polite">برای بررسی نسخهٔ تازه، دکمه را بزن.</span></div><p class="muted sm">در صورت وجود نسخهٔ جدید، قبل از نصب از تو تأیید گرفته می‌شود.</p></div>`;
  
  return `<div class="settings-page">${intro}<div class="settings-intro"><span class="settings-kicker">PREFERENCES</span><p>تنظیمات را بر اساس نیازت تغییر بده؛ گزینه‌های هر بخش جدا و مرتب نگه داشته شده‌اند.</p></div><div class="settings-sections">${group('planning','برنامه‌ریزی','پارت‌بندی و مدت پیش‌فرض جلسه‌ها',plan,false)}${group('appearance','ظاهر و چیدمان','تم، اندازهٔ نوشته و داشبورد',look+dashboard)} ${group('timer','تایمر و حالت میز','پس‌زمینه و میان‌برهای تایمر',timer)}${group('updates','به‌روزرسانی برنامه','بررسی نسخهٔ جدید و دریافت آپدیت',updates)}${group('data','اطلاعات و پشتیبان‌گیری','بکاپ، بازیابی و مدیریت داده‌ها',data)}</div></div>`;
 }

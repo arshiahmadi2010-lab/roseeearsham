@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, pagecraft, workspaceCss, desktop] = await Promise.all([
+const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, pagecraft, workspaceCss, desktop, designCss] = await Promise.all([
  read('index.html'), read('app-core.js'), read('academic-views.js'), read('planner-tools.js'),
- read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js'), read('pagecraft.css'), read('workspace-design.css'), read('desktop-interactions.js')
+ read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js'), read('pagecraft.css'), read('workspace-design.css'), read('desktop-interactions.js'), read('planner-visual-system.css')
 ]);
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw,pwa,desktop})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
@@ -235,9 +235,9 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v154/);
+assert.match(sw,/planner-pwa-v155/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.54'"));
+assert.ok(pwa.includes("VERSION = '1.0.55'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -251,7 +251,7 @@ assert.match(css,/planner-update-card/);
 assert.match(css,/planner-update-dialog/);
 
 assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
-assert.match(views,/v1\.0\.54/);
+assert.match(views,/v1\.0\.55/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
 
@@ -259,7 +259,7 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
 assert.match(css,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v154/);
+assert.match(sw,/planner-pwa-v155/);
 
 assert.match(views,/async function makeDailyPerformancePoster/);
 assert.match(views,/W=1080,H=1350/);
@@ -278,3 +278,18 @@ assert.ok(timerBootStart>=0&&timerBootEnd>timerBootStart,'timer startup logic mu
 assert.doesNotMatch(timerBoot,/running:false,startedAt:null/,'a page reload must not pause or reset a running timer');
 assert.match(core,/running:!!t\.running&&!!sa/,'a valid running timer must survive state normalization');
 assert.match(core,/Date\.now\(\)-t\.startedAt/,'elapsed time must continue from the saved start timestamp');
+
+assert.match(html,/href="\/planner-visual-system\.css"/);
+assert.match(sw,/planner-visual-system\.css/);
+assert.match(views,/home-day-timeline/);
+assert.match(views,/homeClockMarker3/);
+assert.match(events,/homeClockMarker'\+i/);
+assert.match(core,/calendar-days:/);
+assert.match(core,/images:/);
+assert.match(core,/ICONS\[key\]\|\|ICONS\.sparkles/);
+assert.match(desktop,/__plannerMouseUXv3/);
+assert.match(desktop,/pointermove/);
+assert.match(desktop,/mouse-ripple/);
+assert.match(designCss,/home-timeline-track/);
+assert.match(designCss,/prefers-reduced-motion/);
+assert.match(designCss,/\.app-icon/);
