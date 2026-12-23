@@ -268,16 +268,24 @@
     return !typing && !(typeof M !== "undefined" && M) && !(typeof TSCREEN !== "undefined" && TSCREEN);
   }
 
-  async function applyState(value) {
+  async function applyState(value, expectedCurrent = null) {
     if (!canApplyRemote()) return false;
+    if (expectedCurrent && !same(clone(S), expectedCurrent)) return false;
+    const previousState = clone(S);
     const currentRaw = localStorage.getItem("planner-v1");
     if (currentRaw && typeof saveLocalSnapshot === "function") {
       await saveLocalSnapshot(currentRaw, "before-device-sync");
     }
-    S = value;
+    if (!canApplyRemote() || (expectedCurrent && !same(clone(S), expectedCurrent))) return false;
+    S = clone(value);
     if (typeof save === "function") save(true);
     const saved = localStorage.getItem("planner-v1");
-    if (!saved) throw new Error("ذخیرهٔ محلی نسخهٔ دریافتی تأیید نشد؛ نسخهٔ قبلی حفظ شد.");
+    let storedState = null;
+    try { storedState = JSON.parse(saved || "null"); } catch {}
+    if (!storedState || !Array.isArray(storedState.courses) || !same(storedState, S)) {
+      S = previousState;
+      throw new Error("ذخیرهٔ محلی نسخهٔ دریافتی تأیید نشد؛ نسخهٔ قبلی حفظ شد.");
+    }
     if (typeof render === "function") render();
     return true;
   }
@@ -323,7 +331,12 @@
       }
 
       if (!same(merged.value, localState)) {
-        const applied = await applyState(merged.value);
+        if (!same(clone(S), localState)) {
+          setStatus("در حین دریافت نسخهٔ جدید، تغییر تازه‌ای در همین دستگاه انجام شد؛ برای جلوگیری از حذف آن، ادغام دوباره انجام می‌شود.", "pending");
+          schedule(S);
+          return;
+        }
+        const applied = await applyState(merged.value, localState);
         if (!applied) {
           setStatus("تغییر جدید دریافت شده؛ برای جلوگیری از قطع ویرایش فعلی، اعمال آن موقتاً متوقف شد.", "pending");
           return;
@@ -414,6 +427,13 @@
         console.warn("Planner sync outbox:", error);
       });
     }, 650);
+  }
+
+  function startPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (!document.hidden && navigator.onLine) syncNow();
+    }, 5000);
   }
 
   async function openSocket() {
@@ -538,7 +558,7 @@
     const remoteState = await decryptSnapshot(remote, account);
     const base = typeof blank === "function" ? blank() : {};
     const merged = mergeStates(base, localState, remoteState);
-    if (!same(merged.value, localState)) await applyState(merged.value);
+    if (!same(merged.value, localState)) await applyState(merged.value, localState);
     account.revision = remote.revision;
     await saveAccount(account);
     await setBaseline(remoteState, remote.revision, account);
@@ -546,6 +566,7 @@
     setStatus("این دستگاه متصل شد؛ داده‌های موجود با نسخهٔ ابری ادغام شدند.", merged.conflicts.length ? "warning" : "ok");
     if (!same(clone(S), remoteState)) schedule(S);
     await updateUI();
+    startPolling();
     openSocket();
     await loadDevices();
   }
@@ -554,7 +575,22 @@
     const pending = await getLocal("join-pending");
     if (!pending?.account) return;
     try {
-      const remote = await api("/api/state", {}, pending.account);
+      let remote;
+      try {
+        remote = await api("/api/state", {}, pending.account);
+      } catch (authError) {
+        if (!pending.pair) throw authError;
+        const body = {
+          accountId: pending.account.accountId,
+          pairId: pending.pair.pairId,
+          pairSecret: pending.pair.pairSecret,
+          deviceId: pending.account.deviceId,
+          tokenHash: await sha256(pending.account.token),
+          deviceName: pending.account.deviceName
+        };
+        await api("/api/pair/claim", { method: "POST", body });
+        remote = await api("/api/state", {}, pending.account);
+      }
       await saveAccount(pending.account);
       await removeLocal("join-pending");
       const remoteState = await decryptSnapshot(remote, pending.account);
@@ -611,6 +647,7 @@
     setStatus("همگام‌سازی این دستگاه فعال شد؛ اطلاعات فعلی به‌صورت رمزگذاری‌شده ثبت شدند.", "ok");
     if (!same(clone(S), pending.initialState)) schedule(S);
     await updateUI();
+    startPolling();
     openSocket();
     await loadDevices();
   }
@@ -677,6 +714,63 @@
     }
   }
 
+  async function loadHistory() {
+    const account = await getAccount();
+    const host = $("#plannerSyncHistoryList");
+    if (!account || !host) return;
+    host.textContent = "در حال دریافت تاریخچهٔ نسخه‌ها…";
+    try {
+      const result = await api("/api/history", {}, account);
+      host.replaceChildren();
+      const items = Array.isArray(result.items) ? result.items : [];
+      if (!items.length) {
+        host.textContent = "هنوز نسخه‌ای در تاریخچهٔ همگام‌سازی ثبت نشده است.";
+        return;
+      }
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "backup-history-row";
+        const info = document.createElement("div");
+        info.className = "backup-history-info";
+        const title = document.createElement("b");
+        title.textContent = "نسخهٔ " + item.revision + (item.current ? " · نسخهٔ فعلی" : "");
+        const date = document.createElement("small");
+        date.textContent = item.createdAt ? new Date(item.createdAt).toLocaleString("fa-IR") : "زمان نامشخص";
+        info.append(title, date);
+        row.append(info);
+        if (!item.current) {
+          const button = document.createElement("button");
+          button.className = "btn";
+          button.textContent = "بازیابی این نسخه";
+          button.dataset.syncAction = "restore-history";
+          button.dataset.revision = String(item.revision);
+          row.append(button);
+        }
+        host.append(row);
+      });
+    } catch (error) {
+      host.textContent = error.message || "تاریخچهٔ همگام‌سازی دریافت نشد.";
+    }
+  }
+
+  async function restoreHistoricalRevision(revision) {
+    const account = await getAccount();
+    const sourceRevision = Number(revision);
+    if (!account || !Number.isSafeInteger(sourceRevision) || sourceRevision < 1) {
+      throw new Error("حساب یا شمارهٔ نسخه معتبر نیست.");
+    }
+    if (!confirm("این نسخه به‌صورت یک نسخهٔ جدید و بدون حذف نسخه‌های فعلی بازیابی می‌شود. تغییرات محلی نیز پیش از ادغام حفظ می‌شوند. ادامه می‌دهی؟")) return;
+    const latest = await api("/api/state", {}, account);
+    const result = await api("/api/state/restore", {
+      method: "POST",
+      body: { sourceRevision, expectedRevision: latest.revision }
+    }, account);
+    setStatus("نسخهٔ " + sourceRevision + " به‌عنوان نسخهٔ جدید بازیابی شد؛ در حال هماهنگ‌کردن این دستگاه…", "pending");
+    await syncNow();
+    await loadHistory();
+    if (result.revision) setStatus("بازیابی نسخه انجام شد؛ نسخهٔ قبلی هم در تاریخچه باقی ماند.", "ok");
+  }
+
   async function revokeDevice(deviceId) {
     const account = await getAccount();
     if (!account) throw new Error("این دستگاه به حساب وصل نیست.");
@@ -688,6 +782,13 @@
 
   async function disconnectThisDevice() {
     if (!confirm("اتصال این دستگاه از حساب همگام‌سازی برداشته شود؟ اطلاعات برنامه و نسخه‌های پشتیبان حذف نمی‌شوند.")) return;
+    const account = await getAccount();
+    if (account && !navigator.onLine) {
+      throw new Error("برای لغو امن دسترسی این دستگاه، ابتدا اتصال اینترنت را برقرار کن. اطلاعات محلی تغییری نمی‌کنند.");
+    }
+    if (account) {
+      await api("/api/devices/revoke", { method: "POST", body: { deviceId: account.deviceId } }, account);
+    }
     stopped = true;
     clearTimeout(syncTimer);
     clearTimeout(pollTimer);
@@ -740,6 +841,10 @@
         await claimPairCode();
       } else if (action === "list-devices") {
         await loadDevices();
+      } else if (action === "load-history") {
+        await loadHistory();
+      } else if (action === "restore-history") {
+        await restoreHistoricalRevision(button?.dataset.revision);
       } else if (action === "revoke") {
         await revokeDevice(button?.dataset.deviceId || "");
       } else if (action === "disconnect") {
@@ -772,10 +877,7 @@
         setStatus("در حال بررسی نسخهٔ ابری…", "pending");
         await syncNow();
         openSocket();
-        clearInterval(pollTimer);
-        pollTimer = setInterval(() => {
-          if (!document.hidden && navigator.onLine) syncNow();
-        }, 5000);
+        startPolling();
       }
       await updateUI();
     } catch (error) {
@@ -807,6 +909,17 @@
     }
   });
 
+  const appRoot = $("#app");
+  if (appRoot && "MutationObserver" in window) {
+    const observer = new MutationObserver((records) => {
+      const inserted = records.some((record) => [...record.addedNodes].some((node) =>
+        node.nodeType === 1 && (node.id === "plannerDeviceSyncCard" || node.querySelector?.("#plannerDeviceSyncCard"))
+      ));
+      if (inserted) updateUI().catch(() => {});
+    });
+    observer.observe(appRoot, { childList: true, subtree: true });
+  }
+
   window.PlannerSync = {
     init,
     schedule,
@@ -815,4 +928,7 @@
     status: () => lastStatus,
     refreshDevices: loadDevices
   };
+
+  // The client is loaded after app-core.js, so its local model and IndexedDB helpers exist.
+  init();
 })();
