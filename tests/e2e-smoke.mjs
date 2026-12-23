@@ -101,6 +101,7 @@ try{
   assert.ok((await page.locator('#app').innerText()).includes('مرور آزمایشی'),'review creation should work');
   for(const [route,selector] of [['record','.record-page'],['exams','.exam-page'],['strategy','.strategy-page'],['resources','.resources-page'],['academic','.academic-page'],['roadmap','.roadmap-page'],['goals','.goals-page'],['scenarios','.scenario-page'],['backlog','.backlog-page'],['recommendations','.recommendations-page'],['assistant','.assistant-page'],['courses','.courses-page']]){
     await page.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
+    await page.reload({waitUntil:'load'});
     await page.locator(selector).waitFor({state:'attached'});
   }
   await page.goto(origin+'/#home');
