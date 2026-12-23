@@ -250,12 +250,17 @@ try{
   const mobile=await mobileContext.newPage();
   mobile.setDefaultTimeout(6000);
   mobile.on('pageerror',e=>errors.push('mobile: '+e.message));
-  for(const route of ['home','plan','record','strategy','stats','options','academic','roadmap','assistant']){
-    await mobile.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
-    await mobile.locator('#app').waitFor();
-    await mobile.waitForTimeout(80);
-    const dimensions=await mobile.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('*')].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width),text:(el.innerText||'').slice(0,50),parent:el.parentElement?.className||''})).filter(x=>x.right>innerWidth+2||x.left< -2).slice(0,14)}));
-    assert.ok(dimensions.scroll<=dimensions.width+2,'mobile horizontal overflow on '+route+': '+JSON.stringify(dimensions));
+  for(const viewportWidth of [320,360,390,430]){
+    await mobile.setViewportSize({width:viewportWidth,height:844});
+    for(const route of ['home','plan','record','strategy','stats','options','academic','roadmap','assistant']){
+      await mobile.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
+      await mobile.locator('#app').waitFor();
+      await mobile.waitForTimeout(80);
+      const dimensions=await mobile.evaluate(()=>{const nav=document.querySelector('#app>nav'),r=nav?.getBoundingClientRect();return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,nav:nav?{left:r.left,right:r.right,width:r.width,position:getComputedStyle(nav).position,transform:getComputedStyle(nav).transform}:null,overflow:[...document.querySelectorAll('#app .wrap,#app main,#app>nav,#app>nav button')].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})).filter(x=>x.right>innerWidth+2||x.left< -2).slice(0,10)}});
+      assert.ok(dimensions.scroll<=dimensions.width+2,'mobile horizontal overflow at '+viewportWidth+'px on '+route+': '+JSON.stringify(dimensions));
+      assert.ok(dimensions.nav&&dimensions.nav.position==='fixed','mobile dock must remain fixed at '+viewportWidth+'px: '+JSON.stringify(dimensions));
+      assert.ok(dimensions.nav.left>=-1&&dimensions.nav.right<=viewportWidth+1&&dimensions.nav.width>=viewportWidth-24,'mobile dock must fit the viewport at '+viewportWidth+'px: '+JSON.stringify(dimensions));
+    }
   }
   await mobileContext.close();
   assert.deepEqual(errors,[],'no uncaught browser errors: '+errors.join(' | '));
