@@ -95,8 +95,17 @@
  let observer=null,resizeObserver=null,scheduled=false;
  const align=()=>{
   scheduled=false;
-  const nav=document.querySelector('#app nav'),wrap=document.querySelector('#app .wrap');
+  /* Only the top-level app dock is fixed. Settings tabs are nested navigation
+     and must never be selected or repositioned by this viewport alignment. */
+  const nav=document.querySelector('#app>nav'),wrap=document.querySelector('#app>.wrap');
   if(!nav||!wrap)return;
+  if(window.matchMedia('(max-width:767px)').matches){
+   root.style.removeProperty('--planner-app-center');
+   nav.style.setProperty('left','8px','important');
+   nav.style.setProperty('right','8px','important');
+   nav.style.setProperty('transform','none','important');
+   return;
+  }
   if(window.matchMedia('(min-width:1280px)').matches){
    root.style.removeProperty('--planner-app-center');
    nav.style.setProperty('left','auto','important');
