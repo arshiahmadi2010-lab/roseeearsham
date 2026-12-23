@@ -230,3 +230,36 @@
 .home-today-overview-grid-v2{direction:ltr}
 .home-today-overview-grid-v2>.home-today-clock-wrap,
 .home-today-overview-grid-v2>.home-today-focus-wrap{direction:rtl}
+
+
+/* 1.0.59 — Keep the settings category navigation in document flow.
+   The global app nav is fixed, but this nested nav is a normal page tab bar. */
+.settings-page-v2>nav.settings-tabs{
+ position:static!important;
+ inset:auto!important;
+ top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ transform:none!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;
+ display:grid!important;
+ z-index:auto!important;
+ border-radius:16px!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+
+/* Reserve an explicit content column beside the desktop workspace rail.
+   Using auto width avoids the old viewport-width calculation overflowing
+   the padded body and placing settings cards underneath the rail. */
+@media(min-width:1280px){
+ #app>.wrap,#app>.wrap.wide{
+  box-sizing:border-box!important;
+  width:auto!important;
+  max-width:none!important;
+  margin-inline-start:280px!important;
+  margin-inline-end:24px!important;
+ }
+ #app>.wrap{padding-inline:0!important}
+ #app>.wrap>main{min-width:0!important}
+ .settings-page-v2{width:100%!important;max-width:1120px!important;margin-inline:0 auto!important}
+}
