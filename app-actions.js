@@ -108,3 +108,6 @@ examCountdown(){openKonkurCountdown()},ignoreKonkurCountdownClick(){},closeKonku
 mclose(){M=null;render()},mback(el,e){if(e.target===el){M=null;render()}},
 msave(){if(M.s()===true){M=null;save();render()}},
 mdel(el){if(!el.dataset.sure){el.dataset.sure=1;el.textContent='برای تأیید دوباره بزن';return}M.d();M=null;save();render()}};
+
+
+A.exportAgentContext=function(){try{const packet=buildAgentExport(),json=JSON.stringify(packet,null,2),blob=new Blob([json],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='planner-agent-context-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('خروجی دستیار آماده شد؛ فایل JSON را همین‌جا ارسال کن.')}catch(e){console.error('Agent context export failed',e);toast('ساخت خروجی ناموفق بود؛ اطلاعات پلنر تغییر نکرده است.')}};
