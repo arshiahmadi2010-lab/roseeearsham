@@ -286,7 +286,7 @@ assert.match(views,/homeClockMarker\$\{q\.id\}/);
 assert.match(events,/homeClockMarker'\+i/);
 assert.match(core,/calendar-days['"]?:/);
 assert.match(core,/images:/);
-assert.match(core,/ICONS\[key\]\|\|ICONS\.sparkles/);
+assert.match(core,/const key=Object\.prototype\.hasOwnProperty\.call\(ICONS,k\)\?k:'sparkles'/);
 assert.match(desktop,/__plannerMouseUXv3/);
 assert.match(desktop,/pointermove/);
 assert.match(desktop,/mouse-ripple/);
