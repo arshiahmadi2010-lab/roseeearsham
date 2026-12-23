@@ -65,43 +65,62 @@ function selectTehranQuote(){
 function tehranPoster(){return `<section class="tehran-poster" aria-label="تهران؛ هدف من"><img class="tehran-poster-bg" src="/tehran-animated.svg" alt="نمای متحرک تهران و برج میلاد در غروب و شب" loading="eager" decoding="async"><div class="tehran-poster-haze"></div><div class="tehran-poster-light"></div><div class="tehran-poster-copy"><div class="tehran-poster-kicker" dir="ltr">TEHRAN IS THE GOAL</div><div class="tehran-poster-quote">${esc(TEHRAN_ACTIVE_QUOTE)}</div><div class="tehran-poster-footer">دندان‌پزشکی • تهران</div></div></section>`;}
 function homeDayClock(parts,assigned,now,completed){
  const date=today();
- const quarters=[
-  {id:0,title:'نیمه‌شب تا سپیده‌دم',range:'۰۰:۰۰ تا ۰۶:۰۰',start:0,end:360,phase:'night'},
-  {id:1,title:'صبح تا ظهر',range:'۰۶:۰۰ تا ۱۲:۰۰',start:360,end:720,phase:'morning'},
-  {id:2,title:'ظهر تا عصر',range:'۱۲:۰۰ تا ۱۸:۰۰',start:720,end:1080,phase:'afternoon'},
-  {id:3,title:'عصر تا نیمه‌شب',range:'۱۸:۰۰ تا ۲۴:۰۰',start:1080,end:1440,phase:'evening'}
- ];
- const lanes=quarters.map(()=>[]);
- const segments=quarters.map(()=>[]);
- const dayItems=parts.map(p=>({p,a:asg(date,p)}));
- for(const item of dayItems){
-  const p=item.p,a=item.a;
+ const valid=[];
+ const laneEnds=[];
+ const sorted=parts.map(p=>{
   const start=Math.max(0,Math.min(1440,Number(p.s)));
   const end=Math.max(0,Math.min(1440,Number(p.e)));
-  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)continue;
-  const courseId=a?.c||'',courseColor=courseId?C(courseId)?.color:null;
-  const color=typeof courseColor==='string'&&/^#[0-9a-f]{3,8}$/i.test(courseColor)?courseColor:'#8a94a6';
-  const done=!!doneLog(date,p.id),current=now>=start&&now<end;
-  for(const q of quarters){
-   const from=Math.max(start,q.start),to=Math.min(end,q.end);
-   if(to<=from)continue;
-   let lane=lanes[q.id].findIndex(lastEnd=>lastEnd<=from);
-   if(lane<0)lane=lanes[q.id].length;
-   lanes[q.id][lane]=to;
-   const left=(from-q.start)/360*100,width=(to-from)/360*100,compact=width<11.5;
-   const course=courseId?cname(courseId):'بدون درس',title=`${course} · ${p.name||'پارت مطالعه'} · ${ftime(start)} تا ${ftime(end)}`;
-   segments[q.id].push(`<button type="button" class="home-timeline-part${done?' is-done':''}${current?' is-current':''}${compact?' is-compact':''}" data-a="editp" data-date="${date}" data-pid="${p.id}" style="--segment-left:${left.toFixed(3)}%;--segment-width:${width.toFixed(3)}%;--segment-top:${lane*46+8}px;--segment-color:${color}" title="${esc(title)}" aria-label="ویرایش ${esc(title)}"><span class="home-timeline-part-name">${esc(course)}</span><small>${ftime(from)}–${ftime(to)}</small></button>`);
-  }
+  return {p,start,end,a:asg(date,p)};
+ }).filter(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start)
+   .sort((a,b)=>a.start-b.start||a.end-b.end);
+ for(const item of sorted){
+  let lane=laneEnds.findIndex(end=>end<=item.start);
+  if(lane<0)lane=laneEnds.length;
+  laneEnds[lane]=item.end;
+  item.lane=lane;
+  const courseId=item.a?.c||'',course=courseId?cname(courseId):'بدون درس';
+  const rawColor=courseId?C(courseId)?.color:null;
+  item.color=typeof rawColor==='string'&&/^#[0-9a-f]{3,8}$/i.test(rawColor)?rawColor:'#8993a5';
+  item.course=course;
+  item.done=!!doneLog(date,item.p.id);
+  item.current=now>=item.start&&now<item.end;
+  valid.push(item);
  }
- const rows=quarters.map(q=>{
-  const labels=[0,2,4,6].map((h,i)=>`<span class="home-timeline-axis-label${i===0?' is-start':''}${i===3?' is-end':''}" style="left:${h/6*100}%">${ftime(q.start+h*60)}</span>`).join('');
-  const count=Math.max(1,lanes[q.id].length),localNow=now-q.start,activeQuarter=now>=q.start&&now<q.end;
-  const marker=`<span class="home-timeline-marker" id="homeClockMarker${q.id}" style="left:${Math.max(0,Math.min(100,localNow/360*100)).toFixed(3)}%" ${activeQuarter?'':'hidden'} aria-hidden="true"></span>`;
-  const empty=segments[q.id].length?'':`<div class="home-timeline-empty">در این بازه پارت برنامه‌ریزی‌شده‌ای نداری.</div>`;
-  return `<section class="home-timeline-half phase-${q.phase}" aria-label="${q.title}، ${q.range}"><div class="home-timeline-half-head"><div><b>${q.title}</b><small>${q.range}</small></div><span class="home-timeline-half-index">${fa(q.id+1)} <i>/</i> ۴</span></div><div class="home-timeline-axis" aria-hidden="true">${labels}</div><div class="home-timeline-track" data-half="${q.id}" style="--home-lane-count:${count}">${marker}${segments[q.id].join('')}${empty}</div></section>`;
+ const laneStep=laneEnds.length>6?Math.max(9,78/(laneEnds.length-1)):15;
+ const radii=Array.from({length:Math.max(1,laneEnds.length)},(_,i)=>146-i*laneStep);
+ const point=(angle,r)=>{
+  const rad=angle*Math.PI/180;
+  return {x:200+Math.cos(rad)*r,y:200+Math.sin(rad)*r};
+ };
+ const arcPath=(start,end,r)=>{
+  const a0=start/1440*360-90,a1=end/1440*360-90,span=end-start,p0=point(a0,r);
+  if(span>=1439.999){
+   const pm=point(a0+180,r),p1=point(a0+360,r);
+   return \`M \${p0.x.toFixed(2)} \${p0.y.toFixed(2)} A \${r} \${r} 0 0 1 \${pm.x.toFixed(2)} \${pm.y.toFixed(2)} A \${r} \${r} 0 0 1 \${p1.x.toFixed(2)} \${p1.y.toFixed(2)}\`;
+  }
+  const p1=point(a1,r),large=span>720?1:0;
+  return \`M \${p0.x.toFixed(2)} \${p0.y.toFixed(2)} A \${r} \${r} 0 \${large} 1 \${p1.x.toFixed(2)} \${p1.y.toFixed(2)}\`;
+ };
+ const tracks=radii.map(r=>\`<circle class="home-clock-track-ring" cx="200" cy="200" r="\${r}"></circle>\`).join('');
+ const ticks=Array.from({length:24},(_,hour)=>{
+  const angle=hour*15-90,outer=point(angle,159),inner=point(angle,hour%6===0?145:hour%3===0?150:153);
+  return \`<line class="home-clock-hour-tick\${hour%6===0?' is-major':''}\${hour%3===0?' is-medium':''}" x1="\${inner.x.toFixed(2)}" y1="\${inner.y.toFixed(2)}" x2="\${outer.x.toFixed(2)}" y2="\${outer.y.toFixed(2)}" data-hour="\${hour}"></line>\`;
  }).join('');
- const totalMinutes=parts.reduce((n,p)=>n+Math.max(0,(+p.e||0)-(+p.s||0)),0),completedParts=parts.filter(p=>!!doneLog(date,p.id)).length;
- return `<section class="home-day-clock home-day-timeline" aria-label="نقشهٔ دقیق ۲۴ ساعت امروز"><header class="home-timeline-header"><div class="home-timeline-title"><span class="home-timeline-eyebrow">REAL-TIME DAILY MAP · 24 HOURS</span><h2>${ico('clock',22)} نقشهٔ کامل ۲۴ ساعت امروز</h2><p>جای هر پارت بر اساس ساعت واقعی شروع و پایان آن محاسبه شده؛ خط زنده هم زمان فعلی را نشان می‌دهد.</p></div><div class="home-timeline-live"><span class="home-timeline-live-dot"></span><small>اکنون</small><b id="homeClockTime" dir="ltr">${ftime(now)}</b></div></header><div class="home-timeline-summary"><span><b>${fa(parts.length)}</b> کل پارت‌های امروز</span><i></i><span><b>${fa(completedParts)}</b> پارت تکمیل‌شده</span><i></i><span><b>${fmin(totalMinutes)}</b> زمان برنامه</span></div><div class="home-timeline-legend"><span><i class="legend-plan"></i> پارت برنامه</span><span><i class="legend-done"></i> تکمیل‌شده</span><span><i class="legend-now"></i> زمان واقعی اکنون</span><small>هر خط عمودی = یک ساعت</small></div><div class="home-timeline-quarters">${rows}</div><footer class="home-timeline-footer"><span>۰۰:۰۰</span><span>شبانه‌روز کامل</span><span>۲۴:۰۰</span></footer></section>`;
+ const labels=[0,3,6,9,12,15,18,21].map(hour=>{
+  const p=point(hour*15-90,178);
+  return \`<text class="home-clock-hour-label\${hour%6===0?' is-major':''}" x="\${p.x.toFixed(2)}" y="\${p.y.toFixed(2)}" data-hour="\${hour}" text-anchor="middle" dominant-baseline="central">\${fa(String(hour).padStart(2,'0'))}</text>\`;
+ }).join('');
+ const arcs=valid.map(item=>{
+  const {p,start,end,lane,color,course,done,current}=item,r=radii[lane]||80;
+  const title=\`\${course} · \${p.name||'پارت مطالعه'} · \${ftime(start)} تا \${ftime(end)}\`;
+  const d=arcPath(start,end,r);
+  return \`<g class="home-clock-part\${done?' is-done':''}\${current?' is-current':''}\${item.a?'':' is-unassigned'}" data-a="editp" data-date="\${esc(date)}" data-pid="\${esc(p.id)}" data-lane="\${lane}" role="button" tabindex="0" aria-label="ویرایش \${esc(title)}" aria-pressed="false"><title>\${esc(title)}</title><path class="home-clock-part-arc" d="\${d}" style="--clock-part-color:\${color}"></path><path class="home-clock-part-hit" d="\${d}"></path></g>\`;
+ }).join('');
+ const totalMinutes=valid.reduce((n,x)=>n+x.end-x.start,0);
+ const completedParts=parts.filter(p=>!!doneLog(date,p.id)).length;
+ const empty=valid.length?'':\`<p class="home-clock-empty">هنوز پارت زمانی برای امروز ثبت نکرده‌ای.</p>\`;
+ const legend=\`<div class="home-clock-legend"><span><i class="clock-legend-plan"></i>پارت برنامه</span><span><i class="clock-legend-done"></i>تکمیل‌شده</span><span><i class="clock-legend-now"></i>زمان فعلی</span><span><i class="clock-legend-empty"></i>بدون درس</span></div>\`;
+ return \`<section class="home-day-clock home-day-dial-card" aria-label="ساعت ۲۴ ساعتهٔ برنامهٔ امروز"><header class="home-clock-header"><div class="home-clock-heading"><span class="home-clock-eyebrow">TODAY · 24-HOUR CLOCK</span><h2>\${ico('clock',22)} ساعت ۲۴ساعتهٔ امروز</h2><p>همهٔ پارت‌ها روی یک صفحهٔ ساعت؛ برای ویرایش هر پارت روی قوس آن بزن.</p></div><span class="home-clock-live"><i></i>زنده</span></header><div class="home-clock-summary"><span><b>\${fa(parts.length)}</b><small>پارت امروز</small></span><i></i><span><b>\${fa(completedParts)}</b><small>تکمیل‌شده</small></span><i></i><span><b>\${fmin(totalMinutes)}</b><small>زمان برنامه</small></span></div><div class="home-clock-dial-wrap"><svg class="home-clock-dial" viewBox="0 0 400 400" role="img" aria-label="صفحهٔ ساعت شبانه‌روزی از ساعت صفر تا بیست‌وچهار"><circle class="home-clock-face" cx="200" cy="200" r="184"></circle><circle class="home-clock-outer-ring" cx="200" cy="200" r="166"></circle>\${tracks}\${ticks}\${arcs}<g id="homeClockNowHand" class="home-clock-now-hand" transform="rotate(\${(-90+now/4).toFixed(2)} 200 200)"><line x1="200" y1="200" x2="200" y2="104"></line><circle class="home-clock-now-dot" cx="200" cy="53" r="5"></circle></g>\${labels}<circle class="home-clock-center" cx="200" cy="200" r="55"></circle><text class="home-clock-center-caption" x="200" y="185" text-anchor="middle">ساعت فعلی</text><text class="home-clock-center-time" id="homeClockTime" x="200" y="216" text-anchor="middle" direction="ltr">\${ftime(now)}</text><text class="home-clock-center-foot" x="200" y="237" text-anchor="middle">از ۲۴ ساعت شبانه‌روز</text></svg></div>\${empty}\${legend}<footer class="home-clock-footer"><span>۰۰:۰۰</span><span>هر دور = یک شبانه‌روز</span><span>۲۴:۰۰</span></footer></section>\`;
 }
 
 const KONKUR_1407_TARGET=new Date(2028,5,30,8,0,0,0);

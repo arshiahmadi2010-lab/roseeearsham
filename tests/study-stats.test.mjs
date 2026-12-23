@@ -281,15 +281,17 @@ assert.match(core,/Date\.now\(\)-t\.startedAt/,'elapsed time must continue from 
 
 assert.match(html,/href="\/planner-visual-system\.css"/);
 assert.match(sw,/planner-visual-system\.css/);
-assert.match(views,/home-day-timeline/);
-assert.match(views,/homeClockMarker\$\{q\.id\}/);
-assert.match(events,/homeClockMarker'\+i/);
+assert.match(views,/home-day-dial/);
+assert.match(views,/homeClockNowHand/);
+assert.match(views,/Array\.from\(\{length:24\}/);
+assert.match(events,/homeClockNowHand/);
 assert.match(core,/calendar-days['"]?:/);
 assert.match(core,/images:/);
 assert.match(core,/const key=Object\.prototype\.hasOwnProperty\.call\(ICONS,k\)\?k:'sparkles'/);
 assert.match(desktop,/__plannerMouseUXv3/);
 assert.match(desktop,/pointermove/);
 assert.match(desktop,/mouse-ripple/);
-assert.match(designCss,/home-timeline-track/);
+assert.match(designCss,/home-clock-part-hit/);
+assert.match(designCss,/home-clock-hour-tick/);
 assert.match(designCss,/prefers-reduced-motion/);
 assert.match(designCss,/\.app-icon/);

@@ -46,7 +46,7 @@ try{
   const mapContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
   const mapPage=await mapContext.newPage();
   mapPage.setDefaultTimeout(6000);
-  mapPage.on('pageerror',e=>errors.push('24-hour map: '+e.message));
+  mapPage.on('pageerror',e=>errors.push('24-hour clock: '+e.message));
   await mapPage.goto(origin+'/#home',{waitUntil:'load'});
   await mapPage.evaluate(()=>{
     const date=today(),cid='timeline-course';
@@ -55,29 +55,35 @@ try{
       {id:'timeline-morning',s:55,e:115,name:'مطالعهٔ صبح'},
       {id:'timeline-noon',s:690,e:750,name:'عبور از ظهر'},
       {id:'timeline-afternoon',s:790,e:890,name:'مطالعهٔ عصر'},
+      {id:'timeline-overlap',s:820,e:860,name:'پارت هم‌زمان'},
       {id:'timeline-night',s:1400,e:1430,name:'مرور شب'},
       {id:'timeline-unassigned',s:300,e:330,name:'پارت بدون تخصیص'}
     ];
     S.ov=S.ov||{};
-    for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-night'])S.ov[date+'|'+id]={c:cid,tp:'',n:''};
+    for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-overlap','timeline-night'])S.ov[date+'|'+id]={c:cid,tp:'',n:''};
     S.activeTimer=null;save();render();
   });
-  await mapPage.locator('.home-day-timeline').waitFor({state:'attached'});
-  const dayMap=await mapPage.evaluate(()=>({
-    quarters:[...document.querySelectorAll('.home-timeline-half')].map(x=>x.innerText),
-    segments:[...document.querySelectorAll('.home-timeline-part')].map(x=>({id:x.dataset.pid,left:x.style.getPropertyValue('--segment-left'),width:x.style.getPropertyValue('--segment-width')})),
-    icons:[...document.querySelectorAll('.home-v4-stat-icon svg.app-icon')].map(x=>x.dataset.icon),
+  await mapPage.locator('.home-day-dial-card').waitFor({state:'attached'});
+  const dayClock=await mapPage.evaluate(()=>({
+    segments:[...document.querySelectorAll('.home-clock-part')].map(x=>({id:x.dataset.pid,lane:Number(x.dataset.lane),d:x.querySelector('.home-clock-part-arc')?.getAttribute('d'),cls:x.className.baseVal})),
+    ticks:document.querySelectorAll('.home-clock-hour-tick').length,
+    labels:[...document.querySelectorAll('.home-clock-hour-label')].map(x=>x.textContent),
     clock:document.querySelector('#homeClockTime')?.textContent,
-    markers:[...document.querySelectorAll('.home-timeline-marker')].map(x=>({hidden:x.hidden,left:x.style.left}))
+    hand:document.querySelector('#homeClockNowHand')?.getAttribute('transform'),
+    dial:document.querySelector('.home-clock-dial')?.getAttribute('viewBox')
   }));
-  assert.equal(dayMap.quarters.length,4,'the 24-hour map must expose four chronological six-hour bands');
-  for(const label of ['۰۰:۰۰ تا ۰۶:۰۰','۰۶:۰۰ تا ۱۲:۰۰','۱۲:۰۰ تا ۱۸:۰۰','۱۸:۰۰ تا ۲۴:۰۰'])assert.ok(dayMap.quarters.some(x=>x.includes(label)),'missing 24-hour range '+label+': '+JSON.stringify(dayMap.quarters));
-  assert.equal(dayMap.segments.filter(x=>x.id==='timeline-noon').length,2,'a part crossing a six-hour boundary must be split visually without losing its part identity');
-  assert.equal(dayMap.segments.length,6,'all five parts must be represented on their real-time positions');
-  assert.equal(dayMap.segments.filter(x=>x.id==='timeline-unassigned').length,1,'unassigned parts must remain visible on the 24-hour map');
-  assert.equal(dayMap.icons.length,3,'dashboard statistic icons must use the unified icon pack');
-  assert.ok(dayMap.icons.every(Boolean),'dashboard icon pack must not produce missing icon names');
-  assert.ok(dayMap.clock&&dayMap.markers.filter(x=>!x.hidden).length===1,'live time and exactly one current-time marker must render');
+  assert.equal(dayClock.ticks,24,'the single clock must display all 24 hourly ticks');
+  assert.equal(dayClock.labels.length,8,'the 24-hour dial must label every three hours');
+  assert.equal(dayClock.segments.length,6,'all six daily parts must be drawn exactly once on the same dial');
+  for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-overlap','timeline-night','timeline-unassigned'])assert.equal(dayClock.segments.filter(x=>x.id===id).length,1,'each part must have one visible arc: '+id);
+  assert.notEqual(dayClock.segments.find(x=>x.id==='timeline-afternoon').lane,dayClock.segments.find(x=>x.id==='timeline-overlap').lane,'overlapping parts must use separate concentric lanes');
+  assert.ok(dayClock.segments.every(x=>typeof x.d==='string'&&x.d.startsWith('M ')),'each schedule arc must have a valid SVG path');
+  assert.ok(dayClock.segments.find(x=>x.id==='timeline-unassigned').cls.includes('is-unassigned'),'unassigned parts must remain visible and distinct');
+  assert.ok(dayClock.clock&&dayClock.hand?.startsWith('rotate('),'the live time and analog hand must render');
+  await mapPage.locator('.home-clock-part[data-pid="timeline-morning"]').click();
+  const editState=await mapPage.evaluate(()=>({date:M?.date,pid:M?.pid}));
+  assert.equal(editState.pid,'timeline-morning','clicking a clock arc must open that exact part for editing');
+  await mapPage.evaluate(()=>{M=null;render()});
   await mapPage.locator('.home-v4-stat').first().scrollIntoViewIfNeeded();
   const hoverTarget=await mapPage.locator('.home-v4-stat').first().boundingBox();
   await mapPage.mouse.move(hoverTarget.x+hoverTarget.width/2,hoverTarget.y+hoverTarget.height/2);

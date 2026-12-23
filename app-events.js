@@ -57,8 +57,8 @@ setInterval(()=>{
  if(date!==homeClockDate){homeClockDate=date;render();return}
  const minute=nowMin(),time=document.getElementById('homeClockTime');
  if(time)time.textContent=ftime(minute);
- const quarter=Math.min(3,Math.floor(minute/360)),left=((minute-quarter*360)/360*100).toFixed(3)+'%';
- for(let i=0;i<4;i++){const marker=document.getElementById('homeClockMarker'+i);if(marker){marker.style.left=left;marker.hidden=i!==quarter}}
+ const angle=(-90+minute/4).toFixed(2),hand=document.getElementById('homeClockNowHand');
+ if(hand)hand.setAttribute('transform',\`rotate(\${angle} 200 200)\`);
 },1000);
 setInterval(()=>{if(!document.hidden){timerUpdate();deskTick()}},250);
 let DT=null;
