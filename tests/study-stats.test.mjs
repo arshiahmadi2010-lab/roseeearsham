@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, workspaceCss, desktop] = await Promise.all([
  read('index.html'), read('app-core.js'), read('academic-views.js'), read('planner-tools.js'),
- read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js'), read('workspace-design.css'), read('desktop-interactions.js')
+ read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js'), read('pagecraft.css'), read('workspace-design.css'), read('desktop-interactions.js')
 ]);
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
 for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw,pwa,desktop})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
@@ -232,9 +232,9 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v152/);
+assert.match(sw,/planner-pwa-v153/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.52'"));
+assert.ok(pwa.includes("VERSION = '1.0.53'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -256,7 +256,7 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
 assert.match(css,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v152/);
+assert.match(sw,/planner-pwa-v153/);
 
 assert.match(views,/async function makeDailyPerformancePoster/);
 assert.match(views,/W=1080,H=1350/);
