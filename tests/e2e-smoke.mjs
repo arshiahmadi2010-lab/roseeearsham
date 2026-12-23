@@ -43,8 +43,12 @@ try{
     assert.ok(text.trim().length>10,route+' page must render content');
     if(route!=='courses'&&route!=='plan'&&route!=='home')assert.ok(text.includes(expected),route+' page heading/content missing: '+expected);
   }
-  await page.goto(origin+'/#home',{waitUntil:'load'});
-  await page.evaluate(()=>{
+  const mapContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+  const mapPage=await mapContext.newPage();
+  mapPage.setDefaultTimeout(6000);
+  mapPage.on('pageerror',e=>errors.push('24-hour map: '+e.message));
+  await mapPage.goto(origin+'/#home',{waitUntil:'load'});
+  await mapPage.evaluate(()=>{
     const date=today(),cid='timeline-course';
     S.courses=[{id:cid,name:'زیست‌شناسی',color:'#2f9e8f',w:3,ic:'',topics:[]}];
     S.dayPlans[date]=[
@@ -57,8 +61,8 @@ try{
     for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-night'])S.ov[date+'|'+id]={c:cid,tp:'',n:''};
     S.activeTimer=null;save();render();
   });
-  await page.locator('.home-day-timeline').waitFor({state:'attached'});
-  const dayMap=await page.evaluate(()=>({
+  await mapPage.locator('.home-day-timeline').waitFor({state:'attached'});
+  const dayMap=await mapPage.evaluate(()=>({
     quarters:[...document.querySelectorAll('.home-timeline-half')].map(x=>x.innerText),
     segments:[...document.querySelectorAll('.home-timeline-part')].map(x=>({id:x.dataset.pid,left:x.style.getPropertyValue('--segment-left'),width:x.style.getPropertyValue('--segment-width')})),
     icons:[...document.querySelectorAll('.home-v4-stat-icon svg.app-icon')].map(x=>x.dataset.icon),
@@ -72,17 +76,18 @@ try{
   assert.equal(dayMap.icons.length,3,'dashboard statistic icons must use the unified icon pack');
   assert.ok(dayMap.icons.every(Boolean),'dashboard icon pack must not produce missing icon names');
   assert.ok(dayMap.clock&&dayMap.markers.filter(x=>!x.hidden).length===1,'live time and exactly one current-time marker must render');
-  await page.locator('.home-v4-stat').first().scrollIntoViewIfNeeded();
-  const hoverTarget=await page.locator('.home-v4-stat').first().boundingBox();
-  await page.mouse.move(hoverTarget.x+hoverTarget.width/2,hoverTarget.y+hoverTarget.height/2);
-  await page.waitForTimeout(80);
-  assert.equal(await page.locator('.home-v4-stat').first().evaluate(x=>x.classList.contains('is-pointer-active')),true,'mouse movement should activate the shared pointer surface');
-  await page.evaluate(()=>{const b=document.createElement('button');b.id='plannerUxClickProbe';b.className='btn';b.textContent='probe';b.style.cssText='position:fixed;top:18px;left:18px;z-index:20000;width:104px;height:52px';document.body.appendChild(b)});
-  const probe=await page.locator('#plannerUxClickProbe').boundingBox();
-  await page.mouse.move(probe.x+probe.width/2,probe.y+probe.height/2);
-  await page.locator('#plannerUxClickProbe').click();
-  assert.equal(await page.locator('#plannerUxClickProbe .mouse-ripple').count(),1,'clicks should create the common ripple response');
-  await page.locator('#plannerUxClickProbe').evaluate(x=>x.remove());
+  await mapPage.locator('.home-v4-stat').first().scrollIntoViewIfNeeded();
+  const hoverTarget=await mapPage.locator('.home-v4-stat').first().boundingBox();
+  await mapPage.mouse.move(hoverTarget.x+hoverTarget.width/2,hoverTarget.y+hoverTarget.height/2);
+  await mapPage.waitForTimeout(80);
+  assert.equal(await mapPage.locator('.home-v4-stat').first().evaluate(x=>x.classList.contains('is-pointer-active')),true,'mouse movement should activate the shared pointer surface');
+  await mapPage.evaluate(()=>{const b=document.createElement('button');b.id='plannerUxClickProbe';b.className='btn';b.textContent='probe';b.style.cssText='position:fixed;top:18px;left:18px;z-index:20000;width:104px;height:52px';document.body.appendChild(b)});
+  const probe=await mapPage.locator('#plannerUxClickProbe').boundingBox();
+  await mapPage.mouse.move(probe.x+probe.width/2,probe.y+probe.height/2);
+  await mapPage.locator('#plannerUxClickProbe').click();
+  assert.equal(await mapPage.locator('#plannerUxClickProbe .mouse-ripple').count(),1,'clicks should create the common ripple response');
+  await mapPage.locator('#plannerUxClickProbe').evaluate(x=>x.remove());
+  await mapContext.close();
   await page.goto(origin+'/#record');
   await page.locator('#recordAddReview').waitFor({state:'attached'});
   assert.equal(await page.locator('#recordAddReview').count(),1,'study record should offer review scheduling');
