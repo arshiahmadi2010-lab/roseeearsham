@@ -179,7 +179,8 @@ export default {
         ).bind(usedAt, ticketHash, accountId, usedAt).all();
         if (!claimed.results?.length) return reply({ error: "Connection ticket expired or already used." }, 401, origin ? APP_ORIGIN : null);
         const id = env.SYNC_HUB.idFromName(accountId);
-        return env.SYNC_HUB.get(id).fetch("https://sync-hub/websocket", request);
+        const socketRequest = new Request("https://sync-hub/websocket", { headers: { "Upgrade": "websocket" } });
+        return env.SYNC_HUB.get(id).fetch(socketRequest);
       }
 
       if (url.pathname === "/api/setup" && request.method === "POST") {
@@ -190,6 +191,13 @@ export default {
         }
         const actual = await sha256(body.state.ciphertext);
         if (actual !== body.state.checksum) return reply({ error: "صحت دادهٔ رمزگذاری‌شده تأیید نشد." }, 400, origin ? APP_ORIGIN : null);
+        const existing = await env.SYNC_DB.prepare(
+          "SELECT device_id FROM sync_devices WHERE device_id=? AND account_id=? AND token_hash=? AND revoked_at IS NULL LIMIT 1"
+        ).bind(body.deviceId, body.accountId, body.tokenHash).first();
+        if (existing) {
+          const latest = await currentSnapshot(env.SYNC_DB, body.accountId);
+          if (latest) return reply({ ok: true, revision: latest.revision, alreadyConfigured: true }, 200, origin ? APP_ORIGIN : null);
+        }
         const now = Date.now();
         const result = await env.SYNC_DB.batch([
           env.SYNC_DB.prepare("INSERT INTO sync_accounts (account_id,current_revision,created_at,updated_at) VALUES (?,0,?,?)").bind(body.accountId, now, now),
@@ -300,7 +308,6 @@ export default {
       if (url.pathname === "/api/devices/revoke" && request.method === "POST") {
         const body = await readJson(request);
         if (!validHex(body.deviceId, 32)) return reply({ error: "شناسهٔ دستگاه معتبر نیست." }, 400, origin ? APP_ORIGIN : null);
-        if (body.deviceId === device.deviceId) return reply({ error: "برای لغو اتصال همین دستگاه، از بخش مدیریت دستگاه‌ها خارج شو." }, 400, origin ? APP_ORIGIN : null);
         const result = await env.SYNC_DB.prepare(
           "UPDATE sync_devices SET revoked_at=? WHERE device_id=? AND account_id=? AND revoked_at IS NULL"
         ).bind(Date.now(), body.deviceId, device.accountId).run();
