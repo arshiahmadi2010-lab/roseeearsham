@@ -111,3 +111,9 @@
 @keyframes planner-ripple{to{opacity:0;transform:translate(-50%,-50%) scale(15)}}
 .mouse-click-feedback{animation:planner-mouse-tap .24s ease-out}
 @keyframes planner-mouse-tap{0%{filter:brightness(1.13);transform:scale(.975)}100%{filter:none;transform:scale(1)}}
+
+/* Keep the compact planner range tabs inside the mobile viewport. */
+@media(max-width:480px){
+ .planner-view-tabs{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
+ .planner-view-tabs>.planner-view-tab{box-sizing:border-box;min-width:0;max-width:100%;flex:1 1 0}
+}
