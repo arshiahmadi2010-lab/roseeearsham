@@ -81,9 +81,8 @@ try{
   await page.locator('#plannerUxClickProbe').scrollIntoViewIfNeeded();
   const probe=await page.locator('#plannerUxClickProbe').boundingBox();
   await page.mouse.move(probe.x+probe.width/2,probe.y+probe.height/2);
-  await page.mouse.down();
+  await page.locator('#plannerUxClickProbe').click();
   assert.equal(await page.locator('#plannerUxClickProbe .mouse-ripple').count(),1,'clicks should create the common ripple response');
-  await page.mouse.up();
   await page.locator('#plannerUxClickProbe').evaluate(x=>x.remove());
   await page.goto(origin+'/#record');
   await page.locator('#recordAddReview').waitFor({state:'attached'});

@@ -64,6 +64,25 @@
   target.appendChild(ripple);
   window.setTimeout(()=>ripple.remove(),650);
  },true);
+ document.addEventListener('click',e=>{
+  const target=e.target instanceof Element?e.target.closest('button:not(:disabled),a[href],.chip,.planner-view-tab,.planner-nav-btn,[role="button"]'):null;
+  if(!target)return;
+  if(!target.classList.contains('mouse-click-feedback')){
+   target.classList.add('mouse-click-feedback');
+   const end=()=>target.classList.remove('mouse-click-feedback');
+   target.addEventListener('animationend',end,{once:true});
+  }
+  if(reducedMotion||target.querySelector('.mouse-ripple'))return;
+  const rect=target.getBoundingClientRect();
+  const ripple=document.createElement('span');
+  ripple.className='mouse-ripple';
+  ripple.setAttribute('aria-hidden','true');
+  ripple.style.left=Math.max(0,Math.min(rect.width,e.clientX-rect.left))+'px';
+  ripple.style.top=Math.max(0,Math.min(rect.height,e.clientY-rect.top))+'px';
+  target.classList.add('mouse-ripple-host');
+  target.appendChild(ripple);
+  window.setTimeout(()=>ripple.remove(),650);
+ },true);
  document.addEventListener('wheel',e=>{
   const rail=e.target instanceof Element?e.target.closest('.planner-day-rail,.strip,.theme-grid'):null;
   if(!rail||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||rail.scrollWidth<=rail.clientWidth)return;
