@@ -659,9 +659,8 @@
       await saveAccount(pending.account);
       const remoteState = await decryptSnapshot(remote, pending.account);
       const currentState = clone(S);
-      if (!same(currentState, pending.localState || currentState)) {
-        throw new Error("هنگام تکمیل اتصال، اطلاعات محلی تغییر کرده‌اند؛ نسخهٔ قبلی حفظ شد. صفحه را تازه‌سازی و وضعیت را بررسی کن.");
-      }
+      // applyState stores the current phone state in local recovery snapshots
+      // before applying the canonical primary snapshot.
       const applied = await applyState(remoteState, currentState);
       if (!applied) throw new Error("برای تکمیل اتصال از صفحهٔ ویرایش خارج شو؛ نسخهٔ محلی حفظ شده است.");
       pending.account.revision = remote.revision;
