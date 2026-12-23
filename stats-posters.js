@@ -33,11 +33,11 @@ function statsPosterData(from,to){
  }
  const courseIds=new Set([...Object.keys(actualBy),...Object.keys(plannedBy)]);
  const courses=[...courseIds].map(id=>({id,actual:actualBy[id]||0,planned:plannedBy[id]||0})).sort((a,b)=>b.actual-a.actual||b.planned-a.planned);
- const activeDays=days.filter(d=>d.active),bestDay=days.reduce((a,b)=>b.actual>a.actual?b:a,{date:'',actual:0});
+ const activeDays=days.filter(d=>d.active),eligibleDays=days.filter(d=>!cutoff||d.date>=cutoff).length,bestDay=days.reduce((a,b)=>b.actual>a.actual?b:a,{date:'',actual:0});
  const maxDay=Math.max(1,...days.map(d=>d.actual));
  const weekday=Array.from({length:7},(_,i)=>{const a=days.filter(d=>wd(d.date)===i),sum=a.reduce((n,d)=>n+d.actual,0);return{index:i,days:a.length,actual:sum,avg:a.length?sum/a.length:0,active:a.filter(d=>d.active).length}});
  const sessions=entries.length+records.filter(r=>r.minutes>0).length;
- return{from,to,count,cutoff,total,planned,days,courses,activeDays:activeDays.length,avgCalendar:count?total/count:0,avgActive:activeDays.length?total/activeDays.length:0,bestDay,maxDay,tests,correct,wrong,blank,testRate:tests?correct/tests*100:null,records:records.length,sessions,weekday};
+ return{from,to,count,cutoff,total,planned,days,courses,activeDays:activeDays.length,eligibleDays,avgCalendar:eligibleDays?total/eligibleDays:null,avgActive:activeDays.length?total/activeDays.length:null,bestDay,maxDay,tests,correct,wrong,blank,testRate:tests?correct/tests*100:null,records:records.length,sessions,weekday};
 }
 function statsPosterTheme(){return THC()}
 function statsPosterLine(x,y,W,T){x.fillStyle=POSTER_PRINT_MODE?'#d4d4d4':hexA(T.fg,.13);x.fillRect(64,y,W-128,2)}
@@ -82,7 +82,7 @@ async function statsPosterRenderDaily(d,printOnly=false){
   const cx=175,cy=390,r=70;x.lineWidth=13;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=POSTER_PRINT_MODE?'#ddd':hexA(ink,.12);x.stroke();
   if(pct!==null&&data.planned>0){x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,data.total/data.planned));x.strokeStyle=POSTER_PRINT_MODE?'#222':T.ac;x.lineWidth=13;x.lineCap='round';x.stroke()}
   tx(x,pct===null?'—':fa(pct)+'٪',cx,cy+9,{s:30,w:900,c:ink,a:'center'});tx(x,'تحقق هدف',cx,cy+105,{s:17,w:650,c:muted,a:'center'});
-  statsPosterKpi(x,60,545,300,112,data.activeDays? '۱ روز':'۰ روز','روز فعال',T);
+  statsPosterKpi(x,60,545,300,112,data.eligibleDays?fa(data.activeDays)+' روز':'—','روز فعال',T);
   statsPosterKpi(x,390,545,300,112,fa(data.records),'جلسهٔ آموزشی',T);
   statsPosterKpi(x,720,545,300,112,fa(data.tests),'تست ثبت‌شده',T);
   tx(x,'ترکیب زمان مطالعه',W-72,735,{s:29,w:850,c:ink});
@@ -113,10 +113,10 @@ async function statsPosterRenderWeek(from,to,printOnly=false){
  try{
   const data=statsPosterData(from,to),W=1080,H=1820,[c,x]=cvs(W,H),T=statsPosterTheme();
   paintBg(x,W,H,T);statsPosterTitle(x,W,'گزارش هفتگی','WEEKLY RHYTHM',fj(from,1)+' تا '+fj(to,1),T,data);statsPosterLine(x,218,W,T);
-  const activePct=Math.round(data.activeDays/7*100);
-  statsPosterKpi(x,60,252,300,125,fa(data.activeDays)+' از ۷','روزهای فعال',T,T.ac);
-  statsPosterKpi(x,390,252,300,125,fmin(data.avgCalendar),'میانگین روزانه',T);
-  statsPosterKpi(x,720,252,300,125,fa(activePct)+'٪','ثبات هفتگی',T);
+  const activePct=data.eligibleDays?Math.round(data.activeDays/data.eligibleDays*100):null;
+  statsPosterKpi(x,60,252,300,125,(data.eligibleDays?fa(data.activeDays)+' از '+fa(data.eligibleDays):'—'),'روزهای فعال',T,T.ac);
+  statsPosterKpi(x,390,252,300,125,(data.avgCalendar===null?'—':fmin(data.avgCalendar)),'میانگین روزانه',T);
+  statsPosterKpi(x,720,252,300,125,(activePct===null?'—':fa(activePct)+'٪'),'ثبات هفتگی',T);
   tx(x,'نمودار روزبه‌روز · برنامه در برابر مطالعه',W-72,455,{s:28,w:850,c:T.fg});
   const top=510,left=110,chartW=850,chartH=360,max=Math.max(60,...data.days.map(d=>Math.max(d.actual,d.planned)));
   statsPosterChartGrid(x,left,top,chartW,chartH,max,T,4);
@@ -147,8 +147,8 @@ async function statsPosterRenderMonth(y,m,printOnly=false){
   const data=statsPosterData(from,to),W=1080,H=1900,[c,x]=cvs(W,H),T=statsPosterTheme(),daysInMonth=jml(y,m),offset=wd(from),max=Math.max(1,...data.days.map(d=>d.actual));
   paintBg(x,W,H,T);statsPosterTitle(x,W,'نقشهٔ مطالعهٔ ماه','MONTHLY ACTIVITY MAP',MONTHS[m-1]+' '+fa(y)+' · '+fj(from,1)+' تا '+fj(to,1),T,data);statsPosterLine(x,218,W,T);
   statsPosterKpi(x,60,252,300,122,fmin(data.total),'مجموع مطالعه',T,T.ac);
-  statsPosterKpi(x,390,252,300,122,fa(data.activeDays),'روز فعال',T);
-  statsPosterKpi(x,720,252,300,122,fmin(data.avgActive),'میانگین روز فعال',T);
+  statsPosterKpi(x,390,252,300,122,(data.eligibleDays?fa(data.activeDays):'—'),'روز فعال',T);
+  statsPosterKpi(x,720,252,300,122,(data.avgActive===null?'—':fmin(data.avgActive)),'میانگین روز فعال',T);
   tx(x,'تقویم شدت مطالعه',W-72,460,{s:29,w:850,c:T.fg});
   const gx=76,gy=510,gap=8,cellW=128,cellH=88;
   DAYS.forEach((name,i)=>tx(x,name,gx+i*(cellW+gap)+cellW/2,gy,{s:15,w:650,c:T.mu,a:'center',m:cellW}));
@@ -183,7 +183,7 @@ async function statsPosterRenderYear(y,printOnly=false){
   paintBg(x,W,H,T);statsPosterTitle(x,W,'مرور سالانه','YEAR IN REVIEW','سال '+fa(y)+' · روند دوازده‌ماههٔ مطالعه',T,data);statsPosterLine(x,218,W,T);
   statsPosterKpi(x,60,252,300,122,fmin(data.total),'مجموع مطالعهٔ سال',T,T.ac);
   statsPosterKpi(x,390,252,300,122,fa(data.activeDays),'روز فعال',T);
-  statsPosterKpi(x,720,252,300,122,fa(months.filter(q=>q.actual>0).length)+' از ۱۲','ماه‌های فعال',T);
+  statsPosterKpi(x,720,252,300,122,(data.eligibleDays?fa(months.filter(q=>q.actual>0).length)+' از ۱۲':'—'),'ماه‌های فعال',T);
   tx(x,'روند ماهانهٔ مطالعه',W-72,465,{s:29,w:850,c:T.fg});
   const left=120,top=530,chartW=830,chartH=410,max=Math.max(60,...months.map(q=>Math.max(q.actual,q.planned)));
   statsPosterChartGrid(x,left,top,chartW,chartH,max,T,4);
@@ -226,11 +226,11 @@ async function statsPosterRenderRange(from,to,printOnly=false){
   pCard(x,65,tail,W-130,110,T,.065);
   const rate=data.planned?Math.round(data.total/data.planned*100):null;
   tx(x,'میانگین هر روز تقویمی',W-100,tail+39,{s:17,w:650,c:T.mu});
-  tx(x,fmin(data.avgCalendar),W-100,tail+78,{s:26,w:850,c:T.fg});
+  tx(x,data.avgCalendar===null?'—':fmin(data.avgCalendar),W-100,tail+78,{s:26,w:850,c:T.fg});
   tx(x,'تحقق برنامه',430,tail+39,{s:17,w:650,c:T.mu});
   tx(x,rate===null?'بدون هدف':fa(rate)+'٪',430,tail+78,{s:26,w:850,c:T.fg});
   tx(x,'روزهای فعال',130,tail+39,{s:17,w:650,c:T.mu});
-  tx(x,fa(data.activeDays)+' / '+fa(length),130,tail+78,{s:26,w:850,c:T.fg});
+  tx(x,data.eligibleDays?fa(data.activeDays)+' / '+fa(data.eligibleDays):'—',130,tail+78,{s:26,w:850,c:T.fg});
   pFooter(x,W,H,T);showImage(c,'stats-range-'+from+'-'+to+'.png',false,printOnly,()=>statsPosterRenderRange(from,to,true));
  }finally{POSTER_PRINT_MODE=false}
 }
