@@ -96,31 +96,31 @@ function homeDayClock(parts,assigned,now,completed){
   const a0=start/1440*360-90,a1=end/1440*360-90,span=end-start,p0=point(a0,r);
   if(span>=1439.999){
    const pm=point(a0+180,r),p1=point(a0+360,r);
-   return \`M \${p0.x.toFixed(2)} \${p0.y.toFixed(2)} A \${r} \${r} 0 0 1 \${pm.x.toFixed(2)} \${pm.y.toFixed(2)} A \${r} \${r} 0 0 1 \${p1.x.toFixed(2)} \${p1.y.toFixed(2)}\`;
+   return `M \${p0.x.toFixed(2)} \${p0.y.toFixed(2)} A \${r} \${r} 0 0 1 \${pm.x.toFixed(2)} \${pm.y.toFixed(2)} A \${r} \${r} 0 0 1 \${p1.x.toFixed(2)} \${p1.y.toFixed(2)}`;
   }
   const p1=point(a1,r),large=span>720?1:0;
-  return \`M \${p0.x.toFixed(2)} \${p0.y.toFixed(2)} A \${r} \${r} 0 \${large} 1 \${p1.x.toFixed(2)} \${p1.y.toFixed(2)}\`;
+  return `M \${p0.x.toFixed(2)} \${p0.y.toFixed(2)} A \${r} \${r} 0 \${large} 1 \${p1.x.toFixed(2)} \${p1.y.toFixed(2)}`;
  };
- const tracks=radii.map(r=>\`<circle class="home-clock-track-ring" cx="200" cy="200" r="\${r}"></circle>\`).join('');
+ const tracks=radii.map(r=>`<circle class="home-clock-track-ring" cx="200" cy="200" r="\${r}"></circle>`).join('');
  const ticks=Array.from({length:24},(_,hour)=>{
   const angle=hour*15-90,outer=point(angle,159),inner=point(angle,hour%6===0?145:hour%3===0?150:153);
-  return \`<line class="home-clock-hour-tick\${hour%6===0?' is-major':''}\${hour%3===0?' is-medium':''}" x1="\${inner.x.toFixed(2)}" y1="\${inner.y.toFixed(2)}" x2="\${outer.x.toFixed(2)}" y2="\${outer.y.toFixed(2)}" data-hour="\${hour}"></line>\`;
+  return `<line class="home-clock-hour-tick\${hour%6===0?' is-major':''}\${hour%3===0?' is-medium':''}" x1="\${inner.x.toFixed(2)}" y1="\${inner.y.toFixed(2)}" x2="\${outer.x.toFixed(2)}" y2="\${outer.y.toFixed(2)}" data-hour="\${hour}"></line>`;
  }).join('');
  const labels=[0,3,6,9,12,15,18,21].map(hour=>{
   const p=point(hour*15-90,178);
-  return \`<text class="home-clock-hour-label\${hour%6===0?' is-major':''}" x="\${p.x.toFixed(2)}" y="\${p.y.toFixed(2)}" data-hour="\${hour}" text-anchor="middle" dominant-baseline="central">\${fa(String(hour).padStart(2,'0'))}</text>\`;
+  return `<text class="home-clock-hour-label\${hour%6===0?' is-major':''}" x="\${p.x.toFixed(2)}" y="\${p.y.toFixed(2)}" data-hour="\${hour}" text-anchor="middle" dominant-baseline="central">\${fa(String(hour).padStart(2,'0'))}</text>`;
  }).join('');
  const arcs=valid.map(item=>{
   const {p,start,end,lane,color,course,done,current}=item,r=radii[lane]||80;
-  const title=\`\${course} · \${p.name||'پارت مطالعه'} · \${ftime(start)} تا \${ftime(end)}\`;
+  const title=`\${course} · \${p.name||'پارت مطالعه'} · \${ftime(start)} تا \${ftime(end)}`;
   const d=arcPath(start,end,r);
-  return \`<g class="home-clock-part\${done?' is-done':''}\${current?' is-current':''}\${item.a?'':' is-unassigned'}" data-a="editp" data-date="\${esc(date)}" data-pid="\${esc(p.id)}" data-lane="\${lane}" role="button" tabindex="0" aria-label="ویرایش \${esc(title)}" aria-pressed="false"><title>\${esc(title)}</title><path class="home-clock-part-arc" d="\${d}" style="--clock-part-color:\${color}"></path><path class="home-clock-part-hit" d="\${d}"></path></g>\`;
+  return `<g class="home-clock-part\${done?' is-done':''}\${current?' is-current':''}\${item.a?'':' is-unassigned'}" data-a="editp" data-date="\${esc(date)}" data-pid="\${esc(p.id)}" data-lane="\${lane}" role="button" tabindex="0" aria-label="ویرایش \${esc(title)}" aria-pressed="false"><title>\${esc(title)}</title><path class="home-clock-part-arc" d="\${d}" style="--clock-part-color:\${color}"></path><path class="home-clock-part-hit" d="\${d}"></path></g>`;
  }).join('');
  const totalMinutes=valid.reduce((n,x)=>n+x.end-x.start,0);
  const completedParts=parts.filter(p=>!!doneLog(date,p.id)).length;
- const empty=valid.length?'':\`<p class="home-clock-empty">هنوز پارت زمانی برای امروز ثبت نکرده‌ای.</p>\`;
- const legend=\`<div class="home-clock-legend"><span><i class="clock-legend-plan"></i>پارت برنامه</span><span><i class="clock-legend-done"></i>تکمیل‌شده</span><span><i class="clock-legend-now"></i>زمان فعلی</span><span><i class="clock-legend-empty"></i>بدون درس</span></div>\`;
- return \`<section class="home-day-clock home-day-dial-card" aria-label="ساعت ۲۴ ساعتهٔ برنامهٔ امروز"><header class="home-clock-header"><div class="home-clock-heading"><span class="home-clock-eyebrow">TODAY · 24-HOUR CLOCK</span><h2>\${ico('clock',22)} ساعت ۲۴ساعتهٔ امروز</h2><p>همهٔ پارت‌ها روی یک صفحهٔ ساعت؛ برای ویرایش هر پارت روی قوس آن بزن.</p></div><span class="home-clock-live"><i></i>زنده</span></header><div class="home-clock-summary"><span><b>\${fa(parts.length)}</b><small>پارت امروز</small></span><i></i><span><b>\${fa(completedParts)}</b><small>تکمیل‌شده</small></span><i></i><span><b>\${fmin(totalMinutes)}</b><small>زمان برنامه</small></span></div><div class="home-clock-dial-wrap"><svg class="home-clock-dial" viewBox="0 0 400 400" role="img" aria-label="صفحهٔ ساعت شبانه‌روزی از ساعت صفر تا بیست‌وچهار"><circle class="home-clock-face" cx="200" cy="200" r="184"></circle><circle class="home-clock-outer-ring" cx="200" cy="200" r="166"></circle>\${tracks}\${ticks}\${arcs}<g id="homeClockNowHand" class="home-clock-now-hand" transform="rotate(\${(-90+now/4).toFixed(2)} 200 200)"><line x1="200" y1="200" x2="200" y2="104"></line><circle class="home-clock-now-dot" cx="200" cy="53" r="5"></circle></g>\${labels}<circle class="home-clock-center" cx="200" cy="200" r="55"></circle><text class="home-clock-center-caption" x="200" y="185" text-anchor="middle">ساعت فعلی</text><text class="home-clock-center-time" id="homeClockTime" x="200" y="216" text-anchor="middle" direction="ltr">\${ftime(now)}</text><text class="home-clock-center-foot" x="200" y="237" text-anchor="middle">از ۲۴ ساعت شبانه‌روز</text></svg></div>\${empty}\${legend}<footer class="home-clock-footer"><span>۰۰:۰۰</span><span>هر دور = یک شبانه‌روز</span><span>۲۴:۰۰</span></footer></section>\`;
+ const empty=valid.length?'':`<p class="home-clock-empty">هنوز پارت زمانی برای امروز ثبت نکرده‌ای.</p>`;
+ const legend=`<div class="home-clock-legend"><span><i class="clock-legend-plan"></i>پارت برنامه</span><span><i class="clock-legend-done"></i>تکمیل‌شده</span><span><i class="clock-legend-now"></i>زمان فعلی</span><span><i class="clock-legend-empty"></i>بدون درس</span></div>`;
+ return `<section class="home-day-clock home-day-dial-card" aria-label="ساعت ۲۴ ساعتهٔ برنامهٔ امروز"><header class="home-clock-header"><div class="home-clock-heading"><span class="home-clock-eyebrow">TODAY · 24-HOUR CLOCK</span><h2>\${ico('clock',22)} ساعت ۲۴ساعتهٔ امروز</h2><p>همهٔ پارت‌ها روی یک صفحهٔ ساعت؛ برای ویرایش هر پارت روی قوس آن بزن.</p></div><span class="home-clock-live"><i></i>زنده</span></header><div class="home-clock-summary"><span><b>\${fa(parts.length)}</b><small>پارت امروز</small></span><i></i><span><b>\${fa(completedParts)}</b><small>تکمیل‌شده</small></span><i></i><span><b>\${fmin(totalMinutes)}</b><small>زمان برنامه</small></span></div><div class="home-clock-dial-wrap"><svg class="home-clock-dial" viewBox="0 0 400 400" role="img" aria-label="صفحهٔ ساعت شبانه‌روزی از ساعت صفر تا بیست‌وچهار"><circle class="home-clock-face" cx="200" cy="200" r="184"></circle><circle class="home-clock-outer-ring" cx="200" cy="200" r="166"></circle>\${tracks}\${ticks}\${arcs}<g id="homeClockNowHand" class="home-clock-now-hand" transform="rotate(\${(-90+now/4).toFixed(2)} 200 200)"><line x1="200" y1="200" x2="200" y2="104"></line><circle class="home-clock-now-dot" cx="200" cy="53" r="5"></circle></g>\${labels}<circle class="home-clock-center" cx="200" cy="200" r="55"></circle><text class="home-clock-center-caption" x="200" y="185" text-anchor="middle">ساعت فعلی</text><text class="home-clock-center-time" id="homeClockTime" x="200" y="216" text-anchor="middle" direction="ltr">\${ftime(now)}</text><text class="home-clock-center-foot" x="200" y="237" text-anchor="middle">از ۲۴ ساعت شبانه‌روز</text></svg></div>\${empty}\${legend}<footer class="home-clock-footer"><span>۰۰:۰۰</span><span>هر دور = یک شبانه‌روز</span><span>۲۴:۰۰</span></footer></section>`;
 }
 
 const KONKUR_1407_TARGET=new Date(2028,5,30,8,0,0,0);

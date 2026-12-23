@@ -285,6 +285,7 @@ assert.match(views,/home-day-dial/);
 assert.match(views,/homeClockNowHand/);
 assert.match(views,/Array\.from\(\{length:24\}/);
 assert.match(events,/homeClockNowHand/);
+assert.match(events,/e\.target\?\.closest\?\.\('\[data-a\]\[role="button"\]'\)/);
 assert.match(core,/calendar-days['"]?:/);
 assert.match(core,/images:/);
 assert.match(core,/const key=Object\.prototype\.hasOwnProperty\.call\(ICONS,k\)\?k:'sparkles'/);

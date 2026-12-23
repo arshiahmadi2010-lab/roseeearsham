@@ -86,7 +86,8 @@
  .home-clock-summary small{font-size:7.5px}
 }
 @media(prefers-reduced-motion:reduce){
- .home-clock-live i,.home-clock-part-arc,.home-clock-now-hand,.mouse-spot,.mouse-tilt,.mouse-click-feedback{transition:none!important;animation:none!important;transform:none!important}
+ .home-clock-live i,.home-clock-part-arc,.mouse-spot,.mouse-tilt,.mouse-click-feedback{transition:none!important;animation:none!important;transform:none!important}
+ .home-clock-now-hand{transition:none!important}
  #mouse-aura{display:none!important}
 }
 @media(hover:hover) and (pointer:fine){
