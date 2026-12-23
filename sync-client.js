@@ -268,16 +268,24 @@
     return !typing && !(typeof M !== "undefined" && M) && !(typeof TSCREEN !== "undefined" && TSCREEN);
   }
 
-  async function applyState(value) {
+  async function applyState(value, expectedCurrent = null) {
     if (!canApplyRemote()) return false;
+    if (expectedCurrent && !same(clone(S), expectedCurrent)) return false;
+    const previousState = clone(S);
     const currentRaw = localStorage.getItem("planner-v1");
     if (currentRaw && typeof saveLocalSnapshot === "function") {
       await saveLocalSnapshot(currentRaw, "before-device-sync");
     }
-    S = value;
+    if (!canApplyRemote() || (expectedCurrent && !same(clone(S), expectedCurrent))) return false;
+    S = clone(value);
     if (typeof save === "function") save(true);
     const saved = localStorage.getItem("planner-v1");
-    if (!saved) throw new Error("ذخیرهٔ محلی نسخهٔ دریافتی تأیید نشد؛ نسخهٔ قبلی حفظ شد.");
+    let storedState = null;
+    try { storedState = JSON.parse(saved || "null"); } catch {}
+    if (!storedState || !Array.isArray(storedState.courses) || !same(storedState, S)) {
+      S = previousState;
+      throw new Error("ذخیرهٔ محلی نسخهٔ دریافتی تأیید نشد؛ نسخهٔ قبلی حفظ شد.");
+    }
     if (typeof render === "function") render();
     return true;
   }
@@ -328,7 +336,7 @@
           schedule(S);
           return;
         }
-        const applied = await applyState(merged.value);
+        const applied = await applyState(merged.value, localState);
         if (!applied) {
           setStatus("تغییر جدید دریافت شده؛ برای جلوگیری از قطع ویرایش فعلی، اعمال آن موقتاً متوقف شد.", "pending");
           return;
@@ -550,7 +558,7 @@
     const remoteState = await decryptSnapshot(remote, account);
     const base = typeof blank === "function" ? blank() : {};
     const merged = mergeStates(base, localState, remoteState);
-    if (!same(merged.value, localState)) await applyState(merged.value);
+    if (!same(merged.value, localState)) await applyState(merged.value, localState);
     account.revision = remote.revision;
     await saveAccount(account);
     await setBaseline(remoteState, remote.revision, account);
