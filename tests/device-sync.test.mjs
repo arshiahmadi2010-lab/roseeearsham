@@ -82,3 +82,14 @@ test('sync API uses per-device tokens, encrypted payloads, revisions and one-tim
   assert.match(source, /setLocal\("pending"/);
   assert.match(source, /additionalData/);
 });
+
+test('first phone pairing uses the primary snapshot as authoritative and does not merge stale phone parts', () => {
+  const claimStart = source.indexOf('async function claimPairCode()');
+  const claimEnd = source.indexOf('async function resumePendingJoin()', claimStart);
+  const claim = source.slice(claimStart, claimEnd);
+  assert.ok(claimStart >= 0 && claimEnd > claimStart);
+  assert.match(claim, /applyState\(remoteState, localState\)/);
+  assert.doesNotMatch(claim, /mergeStates\(/);
+  assert.match(claim, /setBaseline\(remoteState, remote\.revision, account\)/);
+  assert.match(claim, /before-device-sync/); // prior phone state is snapshotted before replacement
+});

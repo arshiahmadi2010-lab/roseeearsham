@@ -235,9 +235,9 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v162/);
+assert.match(sw,/planner-pwa-v163/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.62'"));
+assert.ok(pwa.includes("VERSION = '1.0.63'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -259,7 +259,7 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
 assert.match(css,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v162/);
+assert.match(sw,/planner-pwa-v163/);
 
 assert.match(views,/async function makeDailyPerformancePoster/);
 assert.match(views,/W=1080,H=1350/);
