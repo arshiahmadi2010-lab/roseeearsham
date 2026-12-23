@@ -282,6 +282,8 @@ assert.match(core,/Date\.now\(\)-t\.startedAt/,'elapsed time must continue from 
 assert.match(html,/href="\/planner-visual-system\.css"/);
 assert.match(sw,/planner-visual-system\.css/);
 assert.match(views,/home-day-dial/);
+const clockSource=views.slice(views.indexOf('function homeDayClock('),views.indexOf('\\n\\nconst KONKUR_1407_TARGET'));
+assert.doesNotMatch(clockSource,/\\\\\\$\\{/,'clock SVG templates must interpolate their values');
 assert.match(views,/homeClockNowHand/);
 assert.match(views,/Array\.from\(\{length:24\}/);
 assert.match(events,/homeClockNowHand/);

@@ -64,7 +64,7 @@ setInterval(()=>{
  const minute=nowMin(),time=document.getElementById('homeClockTime');
  if(time)time.textContent=ftime(minute);
  const angle=(-90+minute/4).toFixed(2),hand=document.getElementById('homeClockNowHand');
- if(hand)hand.setAttribute('transform',`rotate(\${angle} 200 200)`);
+ if(hand)hand.setAttribute('transform',`rotate(${angle} 200 200)`);
 },1000);
 setInterval(()=>{if(!document.hidden){timerUpdate();deskTick()}},250);
 let DT=null;
