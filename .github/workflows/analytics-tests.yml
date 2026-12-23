@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 20
       - run: node tests/study-stats.test.mjs
+      - run: node tests/stats-posters.test.mjs
       - run: node tests/study-attribution.test.mjs
       - run: node tests/local-only-persistence.test.mjs
       - run: node tests/device-sync.test.mjs
