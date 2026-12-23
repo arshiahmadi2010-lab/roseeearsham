@@ -179,7 +179,8 @@ export default {
         ).bind(usedAt, ticketHash, accountId, usedAt).all();
         if (!claimed.results?.length) return reply({ error: "Connection ticket expired or already used." }, 401, origin ? APP_ORIGIN : null);
         const id = env.SYNC_HUB.idFromName(accountId);
-        return env.SYNC_HUB.get(id).fetch("https://sync-hub/websocket", request);
+        const socketRequest = new Request("https://sync-hub/websocket", { headers: { "Upgrade": "websocket" } });
+        return env.SYNC_HUB.get(id).fetch(socketRequest);
       }
 
       if (url.pathname === "/api/setup" && request.method === "POST") {
@@ -190,6 +191,13 @@ export default {
         }
         const actual = await sha256(body.state.ciphertext);
         if (actual !== body.state.checksum) return reply({ error: "صحت دادهٔ رمزگذاری‌شده تأیید نشد." }, 400, origin ? APP_ORIGIN : null);
+        const existing = await env.SYNC_DB.prepare(
+          "SELECT device_id FROM sync_devices WHERE device_id=? AND account_id=? AND token_hash=? AND revoked_at IS NULL LIMIT 1"
+        ).bind(body.deviceId, body.accountId, body.tokenHash).first();
+        if (existing) {
+          const latest = await currentSnapshot(env.SYNC_DB, body.accountId);
+          if (latest) return reply({ ok: true, revision: latest.revision, alreadyConfigured: true }, 200, origin ? APP_ORIGIN : null);
+        }
         const now = Date.now();
         const result = await env.SYNC_DB.batch([
           env.SYNC_DB.prepare("INSERT INTO sync_accounts (account_id,current_revision,created_at,updated_at) VALUES (?,0,?,?)").bind(body.accountId, now, now),
@@ -238,6 +246,58 @@ export default {
         }, 200, origin ? APP_ORIGIN : null);
       }
 
+      if (url.pathname === "/api/history" && request.method === "GET") {
+        const current = await currentSnapshot(env.SYNC_DB, device.accountId);
+        const result = await env.SYNC_DB.prepare(
+          "SELECT revision,created_at AS createdAt,app_ts AS appTs,device_id AS deviceId " +
+          "FROM sync_snapshots WHERE account_id=? ORDER BY revision DESC LIMIT 100"
+        ).bind(device.accountId).all();
+        const items = (result.results || []).map(item => ({
+          revision: Number(item.revision),
+          createdAt: Number(item.createdAt),
+          appTs: Number(item.appTs),
+          deviceId: item.deviceId,
+          current: Number(item.revision) === Number(current?.revision || 0)
+        }));
+        return reply({ ok: true, currentRevision: Number(current?.revision || 0), items }, 200, origin ? APP_ORIGIN : null);
+      }
+
+      if (url.pathname === "/api/state/restore" && request.method === "POST") {
+        const body = await readJson(request);
+        const sourceRevision = Number(body.sourceRevision);
+        const expectedRevision = Number(body.expectedRevision);
+        if (!Number.isSafeInteger(sourceRevision) || sourceRevision < 1 ||
+            !Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
+          return reply({ error: "شمارهٔ نسخهٔ درخواستی معتبر نیست." }, 400, origin ? APP_ORIGIN : null);
+        }
+        const now = Date.now();
+        const next = expectedRevision + 1;
+        const batch = await env.SYNC_DB.batch([
+          env.SYNC_DB.prepare(
+            "UPDATE sync_accounts SET current_revision=current_revision+1,updated_at=? " +
+            "WHERE account_id=? AND current_revision=? AND EXISTS " +
+            "(SELECT 1 FROM sync_snapshots WHERE account_id=? AND revision=?) RETURNING current_revision"
+          ).bind(now, device.accountId, expectedRevision, device.accountId, sourceRevision),
+          env.SYNC_DB.prepare(
+            "INSERT INTO sync_snapshots (account_id,revision,iv,ciphertext,checksum,app_ts,device_id,created_at) " +
+            "SELECT ?,?,iv,ciphertext,checksum,app_ts,?,? FROM sync_snapshots " +
+            "WHERE account_id=? AND revision=? " +
+            "AND EXISTS (SELECT 1 FROM sync_accounts WHERE account_id=? AND current_revision=?) " +
+            "AND NOT EXISTS (SELECT 1 FROM sync_snapshots WHERE account_id=? AND revision=?)"
+          ).bind(device.accountId, next, device.deviceId, now, device.accountId, sourceRevision,
+            device.accountId, next, device.accountId, next),
+          env.SYNC_DB.prepare("DELETE FROM sync_snapshots WHERE account_id=? AND created_at<?")
+            .bind(device.accountId, now - HISTORY_DAYS * 86400000)
+        ]);
+        const changed = batch?.[0]?.results?.[0]?.current_revision;
+        if (Number(changed) !== next || Number(batch?.[1]?.meta?.changes || 0) !== 1) {
+          const latest = await currentSnapshot(env.SYNC_DB, device.accountId);
+          return reply({ ok: false, conflict: true, currentRevision: Number(latest?.revision || 0) }, 409, origin ? APP_ORIGIN : null);
+        }
+        await notifyDevices(env, device.accountId, next);
+        return reply({ ok: true, revision: next, restoredFrom: sourceRevision }, 200, origin ? APP_ORIGIN : null);
+      }
+
       if (url.pathname === "/api/state" && request.method === "PUT") {
         const body = await readJson(request);
         const expected = Number(body.expectedRevision);
@@ -254,9 +314,10 @@ export default {
           ).bind(now, device.accountId, expected),
           env.SYNC_DB.prepare(
             "INSERT INTO sync_snapshots (account_id,revision,iv,ciphertext,checksum,app_ts,device_id,created_at) " +
-            "SELECT ?,?, ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM sync_accounts WHERE account_id=? AND current_revision=?)"
+            "SELECT ?,?, ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM sync_accounts WHERE account_id=? AND current_revision=?) " +
+            "AND NOT EXISTS (SELECT 1 FROM sync_snapshots WHERE account_id=? AND revision=?)"
           ).bind(device.accountId, next, body.state.iv, body.state.ciphertext, body.state.checksum,
-            Number(body.state.appTs), device.deviceId, now, device.accountId, next),
+            Number(body.state.appTs), device.deviceId, now, device.accountId, next, device.accountId, next),
           env.SYNC_DB.prepare("DELETE FROM sync_snapshots WHERE account_id=? AND created_at<?")
             .bind(device.accountId, now - HISTORY_DAYS * 86400000)
         ]);
@@ -300,7 +361,6 @@ export default {
       if (url.pathname === "/api/devices/revoke" && request.method === "POST") {
         const body = await readJson(request);
         if (!validHex(body.deviceId, 32)) return reply({ error: "شناسهٔ دستگاه معتبر نیست." }, 400, origin ? APP_ORIGIN : null);
-        if (body.deviceId === device.deviceId) return reply({ error: "برای لغو اتصال همین دستگاه، از بخش مدیریت دستگاه‌ها خارج شو." }, 400, origin ? APP_ORIGIN : null);
         const result = await env.SYNC_DB.prepare(
           "UPDATE sync_devices SET revoked_at=? WHERE device_id=? AND account_id=? AND revoked_at IS NULL"
         ).bind(Date.now(), body.deviceId, device.accountId).run();
