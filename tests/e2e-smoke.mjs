@@ -77,8 +77,7 @@ try{
   await page.mouse.move(hoverTarget.x+hoverTarget.width/2,hoverTarget.y+hoverTarget.height/2);
   await page.waitForTimeout(80);
   assert.equal(await page.locator('.home-v4-stat').first().evaluate(x=>x.classList.contains('is-pointer-active')),true,'mouse movement should activate the shared pointer surface');
-  await page.evaluate(()=>{const b=document.createElement('button');b.id='plannerUxClickProbe';b.className='btn';b.textContent='probe';document.getElementById('app').appendChild(b)});
-  await page.locator('#plannerUxClickProbe').scrollIntoViewIfNeeded();
+  await page.evaluate(()=>{const b=document.createElement('button');b.id='plannerUxClickProbe';b.className='btn';b.textContent='probe';b.style.cssText='position:fixed;top:18px;left:18px;z-index:20000;width:104px;height:52px';document.body.appendChild(b)});
   const probe=await page.locator('#plannerUxClickProbe').boundingBox();
   await page.mouse.move(probe.x+probe.width/2,probe.y+probe.height/2);
   await page.locator('#plannerUxClickProbe').click();
