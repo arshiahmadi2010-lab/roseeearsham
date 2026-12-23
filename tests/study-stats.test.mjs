@@ -310,8 +310,8 @@ assert.match(designCss,/home-clock-hour-tick/);
 assert.match(designCss,/prefers-reduced-motion/);
 assert.match(designCss,/\.app-icon/);
 
-assert.match(html,/src="\\/stats-posters\\.js"/);
-assert.match(sw,/stats-posters\\.js/);
+assert.match(html,/src="\/stats-posters\.js"/);
+assert.match(sw,/stats-posters\.js/);
 assert.match(views,/stats-poster-grid-v2/);
 assert.match(actions,/statsPosterDay/);
 assert.match(statsPosters,/function statsPosterData/);
