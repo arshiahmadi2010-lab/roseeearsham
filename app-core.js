@@ -107,10 +107,10 @@ function save(initial=false){
    localStorage.setItem('planner-v1-autobk',JSON.stringify({ts:Date.now(),json:JSON.stringify(S)}));
   }
  }catch(e){console.warn('Emergency local snapshot update failed:',e)}
- if(!initial){clearTimeout(pt);pt=setTimeout(()=>{push()},1500)}
+ if(!initial){clearTimeout(pt);pt=setTimeout(()=>{push()},1500);if(localSaved&&window.PlannerSync)window.PlannerSync.schedule(S)}
 }
 let TIMER_BG_URL='',TIMER_BG_DB=null,TIMER_DRAFT=null;
-function bgDB(){return new Promise((resolve,reject)=>{if(TIMER_BG_DB)return resolve(TIMER_BG_DB);if(!('indexedDB'in window))return reject(Error('IndexedDB در این مرورگر در دسترس نیست.'));const q=indexedDB.open('study-planner-assets',3);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('images'))q.result.createObjectStore('images');if(!q.result.objectStoreNames.contains('handles'))q.result.createObjectStore('handles');if(!q.result.objectStoreNames.contains('snapshots'))q.result.createObjectStore('snapshots',{keyPath:'id'})};q.onsuccess=()=>{TIMER_BG_DB=q.result;TIMER_BG_DB.onversionchange=()=>{TIMER_BG_DB.close();TIMER_BG_DB=null};resolve(TIMER_BG_DB)};q.onerror=()=>reject(q.error||Error('خطا در باز کردن فضای محلی پلنر'));q.onblocked=()=>reject(Error('فضای محلی پلنر در برگهٔ دیگری باز است؛ آن برگه را ببند و دوباره تلاش کن.'))})}
+function bgDB(){return new Promise((resolve,reject)=>{if(TIMER_BG_DB)return resolve(TIMER_BG_DB);if(!('indexedDB'in window))return reject(Error('IndexedDB در این مرورگر در دسترس نیست.'));const q=indexedDB.open('study-planner-assets',4);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('images'))q.result.createObjectStore('images');if(!q.result.objectStoreNames.contains('handles'))q.result.createObjectStore('handles');if(!q.result.objectStoreNames.contains('snapshots'))q.result.createObjectStore('snapshots',{keyPath:'id'});if(!q.result.objectStoreNames.contains('syncState'))q.result.createObjectStore('syncState')};q.onsuccess=()=>{TIMER_BG_DB=q.result;TIMER_BG_DB.onversionchange=()=>{TIMER_BG_DB.close();TIMER_BG_DB=null};resolve(TIMER_BG_DB)};q.onerror=()=>reject(q.error||Error('خطا در باز کردن فضای محلی پلنر'));q.onblocked=()=>reject(Error('فضای محلی پلنر در برگهٔ دیگری باز است؛ آن برگه را ببند و دوباره تلاش کن.'))})}
 async function saveLocalSnapshot(json,reason='auto'){
  if(typeof json!=='string'||!json)throw Error('محتوای نسخهٔ پشتیبان معتبر نیست.');
  const db=await bgDB(),bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(json));
