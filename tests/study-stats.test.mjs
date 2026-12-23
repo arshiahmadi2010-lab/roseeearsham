@@ -91,7 +91,7 @@ assert.match(core,/const planOn=d=>/);
 assert.doesNotMatch(views,/مرکز ابزارهای برنامه‌ریزی/);
 assert.match(views,/settings-dashboard/);
 assert.match(views,/settings-tabs/);
-assert.match(views,/اطلاعات و پشتیبان‌گیری/);
+assert.match(views,/اطلاعات و بکاپ/);
 assert.match(css,/minmax\(0,1fr\)/);
 assert.ok(core.includes('homeWidgets'));
 assert.ok(core.includes('goals:[]'));
