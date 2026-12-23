@@ -321,16 +321,36 @@
     for (let attempt = 0; attempt < 4; attempt++) {
       const remote = await api("/api/state", {}, account);
       const remoteState = await decryptSnapshot(remote, account);
-      let baseline = await getBaseline(account);
       const localState = clone(S);
-      if (!baseline && typeof blank === "function") baseline = blank();
-      if (!baseline) baseline = {};
-      const merged = mergeStates(baseline, localState, remoteState);
-
       if (remote.revision < Number(account.revision || 0)) {
         setStatus("نسخهٔ سرور قدیمی‌تر گزارش شد؛ اطلاعات محلی تغییر نکرد.", "warning");
         return;
       }
+
+      // Without a verified three-way baseline, never union two unrelated schedules.
+      // The cloud snapshot is canonical for a connected device; preserve local state
+      // in the emergency snapshot before replacing it.
+      const baselineRecord = await getLocal("baseline");
+      if (!baselineRecord?.snapshot) {
+        if (!same(localState, remoteState)) {
+          const applied = await applyState(remoteState, localState);
+          if (!applied) {
+            setStatus("نسخهٔ اصلی دریافت شده؛ پس از پایان ویرایش، جایگزینی امن انجام می‌شود.", "pending");
+            return;
+          }
+        }
+        account.revision = remote.revision;
+        account.lastSyncAt = Date.now();
+        await saveAccount(account);
+        await setBaseline(remoteState, remote.revision, account);
+        await clearPending();
+        await updateUI();
+        setStatus("نسخهٔ اصلی برنامه دریافت و مبنای همگام‌سازی بازسازی شد · نسخه " + remote.revision, "ok");
+        return;
+      }
+
+      const baseline = await getBaseline(account);
+      const merged = mergeStates(baseline, localState, remoteState);
 
       if ((remote.revision > Number(account.revision || 0) || !await getLocal("baseline")) &&
           !same(merged.value, localState) && !canApplyRemote()) {
@@ -507,6 +527,43 @@
     }
   }
 
+  async function repairCloudFromPrimary() {
+    const account = await getAccount();
+    if (!account) throw new Error("این دستگاه به حساب همگام‌سازی وصل نیست.");
+    const deviceInfo = await api("/api/devices", {}, account);
+    const primary = Array.isArray(deviceInfo.devices) ? deviceInfo.devices[0] : null;
+    if (!primary || primary.deviceId !== account.deviceId) {
+      throw new Error("بازسازی نسخهٔ ابری فقط از دستگاه اصلی (اولین دستگاه ثبت‌شده، معمولاً لپ‌تاپ) مجاز است.");
+    }
+    if (!confirm("نسخهٔ فعلی همین دستگاه به‌عنوان نسخهٔ اصلی جایگزین نسخهٔ ابری می‌شود. نسخهٔ قبلی ابری در تاریخچه باقی می‌ماند و قبل از تغییر، یک نسخهٔ اضطراری محلی هم ساخته می‌شود. ادامه می‌دهی؟")) return;
+    const currentState = clone(S);
+    const currentRaw = localStorage.getItem("planner-v1");
+    if (currentRaw && typeof saveLocalSnapshot === "function") {
+      await saveLocalSnapshot(currentRaw, "before-primary-sync-repair");
+    }
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const latest = await api("/api/state", {}, account);
+      const payload = await encryptSnapshot(currentState, account.accountId, account.dataKey);
+      const result = await api("/api/state", {
+        method: "PUT",
+        body: { expectedRevision: latest.revision, state: payload }
+      }, account).catch((error) => {
+        if (error.status === 409) return { conflict: true };
+        throw error;
+      });
+      if (result.conflict) continue;
+      account.revision = result.revision;
+      account.lastSyncAt = Date.now();
+      await saveAccount(account);
+      await setBaseline(currentState, result.revision, account);
+      await clearPending();
+      await updateUI();
+      setStatus("نسخهٔ ابری دقیقاً با برنامهٔ این دستگاه اصلی جایگزین شد · نسخه " + result.revision, "ok");
+      return;
+    }
+    throw new Error("هم‌زمانی تغییرات ادامه داشت؛ هیچ نسخه‌ای جایگزین نشد. دوباره تلاش کن.");
+  }
+
   async function makePairCode() {
     const account = await getAccount();
     if (!account) throw new Error("ابتدا همگام‌سازی را روی دستگاه اصلی راه‌اندازی کن.");
@@ -561,18 +618,18 @@
     };
     await api("/api/pair/claim", { method: "POST", body });
     await saveAccount(account);
-    await removeLocal("join-pending");
     const remote = await api("/api/state", {}, account);
     const remoteState = await decryptSnapshot(remote, account);
-    const base = typeof blank === "function" ? blank() : {};
-    const merged = mergeStates(base, localState, remoteState);
-    if (!same(merged.value, localState)) await applyState(merged.value, localState);
+    // Pairing means joining the primary device's planner, not merging in a fresh
+    // phone's generated/default schedule. applyState snapshots the phone first.
+    const applied = await applyState(remoteState, localState);
+    if (!applied) throw new Error("برای تکمیل اتصال، از صفحهٔ ویرایش خارج شو و دوباره اتصال را انجام بده؛ اطلاعات قبلی حفظ شده‌اند.");
     account.revision = remote.revision;
+    account.lastSyncAt = Date.now();
     await saveAccount(account);
     await setBaseline(remoteState, remote.revision, account);
-    if (merged.conflicts.length) await archiveConflicts(merged.conflicts, remote.revision);
-    setStatus("این دستگاه متصل شد؛ داده‌های موجود با نسخهٔ ابری ادغام شدند.", merged.conflicts.length ? "warning" : "ok");
-    if (!same(clone(S), remoteState)) schedule(S);
+    await removeLocal("join-pending");
+    setStatus("این دستگاه به نسخهٔ اصلی برنامه متصل شد؛ اطلاعات قبلی گوشی در نسخهٔ اضطراری محلی حفظ شدند.", "ok");
     await updateUI();
     startPolling();
     openSocket();
@@ -600,17 +657,18 @@
         remote = await api("/api/state", {}, pending.account);
       }
       await saveAccount(pending.account);
-      await removeLocal("join-pending");
       const remoteState = await decryptSnapshot(remote, pending.account);
-      const base = typeof blank === "function" ? blank() : {};
-      const merged = mergeStates(base, pending.localState || clone(S), remoteState);
-      if (!same(merged.value, S) && canApplyRemote()) await applyState(merged.value);
+      const currentState = clone(S);
+      // applyState stores the current phone state in local recovery snapshots
+      // before applying the canonical primary snapshot.
+      const applied = await applyState(remoteState, currentState);
+      if (!applied) throw new Error("برای تکمیل اتصال از صفحهٔ ویرایش خارج شو؛ نسخهٔ محلی حفظ شده است.");
       pending.account.revision = remote.revision;
+      pending.account.lastSyncAt = Date.now();
       await saveAccount(pending.account);
       await setBaseline(remoteState, remote.revision, pending.account);
-      if (merged.conflicts.length) await archiveConflicts(merged.conflicts, remote.revision);
-      setStatus("اتصال قبلی تکمیل شد و داده‌ها ادغام شدند.", "ok");
-      if (!same(clone(S), remoteState)) schedule(S);
+      await removeLocal("join-pending");
+      setStatus("اتصال قبلی تکمیل شد؛ نسخهٔ اصلی برنامه بدون ادغام پارت‌های پیش‌فرض اعمال شد.", "ok");
     } catch (error) {
       console.warn("Pending device pairing:", error);
       setStatus("اتصال دستگاه تکمیل نشده؛ کد را دوباره وارد نکن تا وضعیت فعلی بررسی شود.", "warning");
@@ -836,6 +894,8 @@
         if (!confirm("این دستگاه به‌عنوان دستگاه اصلی ثبت می‌شود و وضعیت فعلی برنامه به‌شکل رمزگذاری‌شده به فضای ابری منتقل خواهد شد. اطلاعات محلی حذف یا جایگزین نمی‌شوند. ادامه می‌دهی؟")) return;
         setStatus("در حال راه‌اندازی همگام‌سازی…", "pending");
         await setupThisDevice();
+      } else if (action === "repair-primary") {
+        await repairCloudFromPrimary();
       } else if (action === "make-pair") {
         await makePairCode();
       } else if (action === "copy-pair") {
@@ -844,7 +904,7 @@
         await navigator.clipboard.writeText(text);
         setStatus("کد اتصال کپی شد؛ آن را فقط به‌صورت خصوصی برای دستگاه خودت بفرست.", "ok");
       } else if (action === "claim-pair") {
-        if (!confirm("این دستگاه به حساب موجود وصل می‌شود. داده‌های محلی و ابری ادغام می‌شوند و جایگزینی خودکار انجام نمی‌شود. ادامه می‌دهی؟")) return;
+        if (!confirm("این دستگاه به حساب موجود وصل می‌شود و نسخهٔ اصلی لپ‌تاپ دقیقاً روی گوشی اعمال می‌شود. اطلاعات قبلی گوشی پیش از جایگزینی در نسخهٔ اضطراری محلی حفظ می‌شوند. ادامه می‌دهی؟")) return;
         setStatus("در حال اتصال دستگاه…", "pending");
         await claimPairCode();
       } else if (action === "list-devices") {

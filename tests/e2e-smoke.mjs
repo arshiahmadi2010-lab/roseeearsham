@@ -118,11 +118,12 @@ try{
   await page.locator('[data-a="settingsTab"][data-k="timer"]').click();
   assert.equal(await page.locator('details[data-settings-subgroup="timer-background"]').evaluate(x=>x.open),false,'timer settings should be compact and collapsed by default');
   await page.locator('[data-a="settingsTab"][data-k="data"]').click();
+  assert.equal(await page.locator('[data-sync-action="repair-primary"]').count(),1,'primary sync repair control should be available in data settings');
   assert.equal(await page.locator('#cloudcode').getAttribute('type'),'password','backup recovery code should be concealed by default');
   await page.locator('details[data-settings-subgroup="cloud-backup"] > summary').click();
   assert.equal(await page.locator('details[data-settings-subgroup="cloud-backup"]').evaluate(x=>x.open),true,'backup subsection should open on demand');
   await page.locator('[data-a="settingsTab"][data-k="updates"]').click();
-  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.58'),'settings release label should match the deployed release');
+  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.63'),'settings release label should match the deployed release');
   await page.locator('[data-a="settingsTab"][data-k="planning"]').click();
   const dayA=await page.locator('#partDate').inputValue();
   const [dy,dm,dd]=dayA.split('-').map(Number);
