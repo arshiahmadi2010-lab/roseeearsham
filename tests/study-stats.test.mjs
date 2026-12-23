@@ -26,7 +26,7 @@ assert.match(views,/function parseClassLinkTemplate/);
 assert.match(views,/classlinksmath:classLinksMathV/);
 assert.match(views,/classlinkschem:classLinksChemV/);
 assert.match(actions,/saveClassLinks\(\)/);
-assert.match(core,/data-v=classlinks/);
+assert.match(core,/data-v=classlinksmath/);\nassert.match(core,/data-v=classlinkschem/);
 assert.match(sw,/planner-tools\.js/);
 const darkThemeKeys=['batman','aurora','galaxy','ocean','emerald','crimson','violet','gold','arctic','synth','midnight','sakura','ember','lavender','obsidian'];
 assert.match(core,/const themeIds=\[(?![^\]]*mono)/,'monochrome theme must not be selectable');
