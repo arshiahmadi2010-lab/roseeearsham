@@ -262,9 +262,10 @@ export default {
           ).bind(now, device.accountId, expected),
           env.SYNC_DB.prepare(
             "INSERT INTO sync_snapshots (account_id,revision,iv,ciphertext,checksum,app_ts,device_id,created_at) " +
-            "SELECT ?,?, ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM sync_accounts WHERE account_id=? AND current_revision=?)"
+            "SELECT ?,?, ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM sync_accounts WHERE account_id=? AND current_revision=?) " +
+            "AND NOT EXISTS (SELECT 1 FROM sync_snapshots WHERE account_id=? AND revision=?)"
           ).bind(device.accountId, next, body.state.iv, body.state.ciphertext, body.state.checksum,
-            Number(body.state.appTs), device.deviceId, now, device.accountId, next),
+            Number(body.state.appTs), device.deviceId, now, device.accountId, next, device.accountId, next),
           env.SYNC_DB.prepare("DELETE FROM sync_snapshots WHERE account_id=? AND created_at<?")
             .bind(device.accountId, now - HISTORY_DAYS * 86400000)
         ]);
