@@ -72,7 +72,7 @@ async function statsPosterRenderDaily(d,printOnly=false){
  await fontsReady();POSTER_PRINT_MODE=!!printOnly;
  try{
   const data=statsPosterData(d,d),W=1080,H=1680,[c,x]=cvs(W,H),T=statsPosterTheme(),ink=T.fg,muted=T.mu;
-  paintBg(x,W,H,T);statsPosterTitle(x,W,'گزارش روزانه','DAILY SNAPSHOT',fj(d,1)+' · '+DAYS[wd(d)],T);
+  paintBg(x,W,H,T);statsPosterTitle(x,W,'گزارش روزانه','DAILY SNAPSHOT',fj(d,1)+' · '+DAYS[wd(d)],T,data);
   statsPosterLine(x,218,W,T);
   pCard(x,60,250,W-120,270,T,.105);
   tx(x,'زمان مطالعهٔ واقعی',W-96,307,{s:20,w:700,c:T.mu});
