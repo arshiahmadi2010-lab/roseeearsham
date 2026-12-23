@@ -1,7 +1,7 @@
-// Fast network-first PWA release: 2026-12-23 · v1.0.57
-const CACHE = 'planner-pwa-v157';
+// Fast network-first PWA release: 2026-12-23 · v1.0.58
+const CACHE = 'planner-pwa-v158';
 const CACHE_PREFIX = 'planner-pwa-v';
-const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/app.css', '/app-core.js', '/academic-views.js', '/planner-tools.js', '/app-views.js', '/app-actions.js', '/app-events.js', '/plan-reader.js', '/plan-reader.css', '/pwa-update.js', '/ui-polish.css', '/workspace-design.css', '/pagecraft.css', '/planner-visual-system.css', '/desktop-interactions.js', '/tehran-animated.svg'];
+const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/app.css', '/app-core.js', '/academic-views.js', '/planner-tools.js', '/app-views.js', '/app-actions.js', '/sync-client.js', '/app-events.js', '/plan-reader.js', '/plan-reader.css', '/pwa-update.js', '/ui-polish.css', '/workspace-design.css', '/pagecraft.css', '/planner-visual-system.css', '/desktop-interactions.js', '/tehran-animated.svg'];
 
 self.addEventListener('install', event => {
  // Do not block activation on downloading the entire app bundle.
