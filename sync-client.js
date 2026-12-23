@@ -714,6 +714,63 @@
     }
   }
 
+  async function loadHistory() {
+    const account = await getAccount();
+    const host = $("#plannerSyncHistoryList");
+    if (!account || !host) return;
+    host.textContent = "در حال دریافت تاریخچهٔ نسخه‌ها…";
+    try {
+      const result = await api("/api/history", {}, account);
+      host.replaceChildren();
+      const items = Array.isArray(result.items) ? result.items : [];
+      if (!items.length) {
+        host.textContent = "هنوز نسخه‌ای در تاریخچهٔ همگام‌سازی ثبت نشده است.";
+        return;
+      }
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "backup-history-row";
+        const info = document.createElement("div");
+        info.className = "backup-history-info";
+        const title = document.createElement("b");
+        title.textContent = "نسخهٔ " + item.revision + (item.current ? " · نسخهٔ فعلی" : "");
+        const date = document.createElement("small");
+        date.textContent = item.createdAt ? new Date(item.createdAt).toLocaleString("fa-IR") : "زمان نامشخص";
+        info.append(title, date);
+        row.append(info);
+        if (!item.current) {
+          const button = document.createElement("button");
+          button.className = "btn";
+          button.textContent = "بازیابی این نسخه";
+          button.dataset.syncAction = "restore-history";
+          button.dataset.revision = String(item.revision);
+          row.append(button);
+        }
+        host.append(row);
+      });
+    } catch (error) {
+      host.textContent = error.message || "تاریخچهٔ همگام‌سازی دریافت نشد.";
+    }
+  }
+
+  async function restoreHistoricalRevision(revision) {
+    const account = await getAccount();
+    const sourceRevision = Number(revision);
+    if (!account || !Number.isSafeInteger(sourceRevision) || sourceRevision < 1) {
+      throw new Error("حساب یا شمارهٔ نسخه معتبر نیست.");
+    }
+    if (!confirm("این نسخه به‌صورت یک نسخهٔ جدید و بدون حذف نسخه‌های فعلی بازیابی می‌شود. تغییرات محلی نیز پیش از ادغام حفظ می‌شوند. ادامه می‌دهی؟")) return;
+    const latest = await api("/api/state", {}, account);
+    const result = await api("/api/state/restore", {
+      method: "POST",
+      body: { sourceRevision, expectedRevision: latest.revision }
+    }, account);
+    setStatus("نسخهٔ " + sourceRevision + " به‌عنوان نسخهٔ جدید بازیابی شد؛ در حال هماهنگ‌کردن این دستگاه…", "pending");
+    await syncNow();
+    await loadHistory();
+    if (result.revision) setStatus("بازیابی نسخه انجام شد؛ نسخهٔ قبلی هم در تاریخچه باقی ماند.", "ok");
+  }
+
   async function revokeDevice(deviceId) {
     const account = await getAccount();
     if (!account) throw new Error("این دستگاه به حساب وصل نیست.");
@@ -784,6 +841,10 @@
         await claimPairCode();
       } else if (action === "list-devices") {
         await loadDevices();
+      } else if (action === "load-history") {
+        await loadHistory();
+      } else if (action === "restore-history") {
+        await restoreHistoricalRevision(button?.dataset.revision);
       } else if (action === "revoke") {
         await revokeDevice(button?.dataset.deviceId || "");
       } else if (action === "disconnect") {
