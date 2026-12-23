@@ -256,10 +256,11 @@ try{
       await mobile.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
       await mobile.locator('#app').waitFor();
       await mobile.waitForTimeout(80);
-      const dimensions=await mobile.evaluate(()=>{const nav=document.querySelector('#app>nav'),r=nav?.getBoundingClientRect();return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,nav:nav?{left:r.left,right:r.right,width:r.width,position:getComputedStyle(nav).position,transform:getComputedStyle(nav).transform}:null,overflow:[...document.querySelectorAll('#app .wrap,#app main,#app>nav,#app>nav button')].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})).filter(x=>x.right>innerWidth+2||x.left< -2).slice(0,10)}});
+      const dimensions=await mobile.evaluate(()=>{const nav=document.querySelector('#app>nav'),r=nav?.getBoundingClientRect(),tabs=document.querySelector('.settings-page-v2>nav.settings-tabs');return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,settingsTabsPosition:tabs?getComputedStyle(tabs).position:null,nav:nav?{left:r.left,right:r.right,width:r.width,position:getComputedStyle(nav).position,transform:getComputedStyle(nav).transform}:null,overflow:[...document.querySelectorAll('#app .wrap,#app main,#app>nav,#app>nav button')].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})).filter(x=>x.right>innerWidth+2||x.left< -2).slice(0,10)}});
       assert.ok(dimensions.scroll<=dimensions.width+2,'mobile horizontal overflow at '+viewportWidth+'px on '+route+': '+JSON.stringify(dimensions));
       assert.ok(dimensions.nav&&dimensions.nav.position==='fixed','mobile dock must remain fixed at '+viewportWidth+'px: '+JSON.stringify(dimensions));
       assert.ok(dimensions.nav.left>=-1&&dimensions.nav.right<=viewportWidth+1&&dimensions.nav.width>=viewportWidth-24,'mobile dock must fit the viewport at '+viewportWidth+'px: '+JSON.stringify(dimensions));
+      if(route==='options')assert.equal(dimensions.settingsTabsPosition,'static','settings category tabs must stay in normal flow on mobile: '+JSON.stringify(dimensions));
     }
   }
   await mobileContext.close();
