@@ -122,8 +122,8 @@ async function statsPosterRenderWeek(from,to,printOnly=false){
   statsPosterChartGrid(x,left,top,chartW,chartH,max,T,4);
   const slot=chartW/7,bw=26;
   data.days.forEach((d,i)=>{const mid=left+slot*(i+.5),ph=d.planned/max*chartH,ah=d.actual/max*chartH;
-   rr(x,mid-bw-4,top+chartH-ph,bw,Math.max(2,ph),7);x.fillStyle=POSTER_PRINT_MODE?'#aaa':hexA(T.ac,.42);x.fill();
-   rr(x,mid+4,top+chartH-ah,bw,Math.max(2,ah),7);x.fillStyle=POSTER_PRINT_MODE?'#222':T.ac;x.fill();
+   if(d.planned>0){rr(x,mid-bw-4,top+chartH-ph,bw,Math.max(2,ph),7);x.fillStyle=POSTER_PRINT_MODE?'#aaa':hexA(T.ac,.42);x.fill()}
+   if(d.actual>0){rr(x,mid+4,top+chartH-ah,bw,Math.max(2,ah),7);x.fillStyle=POSTER_PRINT_MODE?'#222':T.ac;x.fill()}
    tx(x,DAYS[wd(d.date)],mid,top+chartH+34,{s:15,w:650,c:T.mu,a:'center',m:slot-3});
    tx(x,d.actual?fmin(d.actual):'۰',mid,top+chartH+61,{s:14,w:700,c:T.fg,a:'center',m:slot-3});
   });
@@ -187,7 +187,7 @@ async function statsPosterRenderYear(y,printOnly=false){
   tx(x,'روند ماهانهٔ مطالعه',W-72,465,{s:29,w:850,c:T.fg});
   const left=120,top=530,chartW=830,chartH=410,max=Math.max(60,...months.map(q=>Math.max(q.actual,q.planned)));
   statsPosterChartGrid(x,left,top,chartW,chartH,max,T,4);
-  const points=[];months.forEach((q,i)=>{const px=left+(chartW/11)*i,py=top+chartH-q.actual/max*chartH;points.push([px,py]);const ph=q.planned/max*chartH;rr(x,px-13,top+chartH-ph,26,Math.max(2,ph),7);x.fillStyle=POSTER_PRINT_MODE?'#bbb':hexA(T.mu,.42);x.fill();tx(x,MONTHS[i].slice(0,3),px,top+chartH+30,{s:13,w:600,c:T.mu,a:'center',m:chartW/11+8})});
+  const points=[];months.forEach((q,i)=>{const px=left+(chartW/11)*i,py=top+chartH-q.actual/max*chartH;points.push([px,py]);const ph=q.planned/max*chartH;if(q.planned>0){rr(x,px-13,top+chartH-ph,26,Math.max(2,ph),7);x.fillStyle=POSTER_PRINT_MODE?'#bbb':hexA(T.mu,.42);x.fill()}tx(x,MONTHS[i].slice(0,3),px,top+chartH+30,{s:13,w:600,c:T.mu,a:'center',m:chartW/11+8})});
   if(points.length){x.beginPath();points.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.strokeStyle=POSTER_PRINT_MODE?'#222':T.ac;x.lineWidth=5;x.lineJoin='round';x.stroke();points.forEach(p=>{x.beginPath();x.arc(p[0],p[1],7,0,Math.PI*2);x.fillStyle=POSTER_PRINT_MODE?'#222':T.ac;x.fill()})}
   statsPosterLine(x,1010,W,T);
   tx(x,'جزئیات دوازده ماه',W-72,1070,{s:28,w:850,c:T.fg});
@@ -216,7 +216,7 @@ async function statsPosterRenderRange(from,to,printOnly=false){
   for(let i=0;i<length;i+=step){const part=data.days.slice(i,i+step);buckets.push({start:part[0].date,end:part[part.length-1].date,actual:part.reduce((n,d)=>n+d.actual,0),planned:part.reduce((n,d)=>n+d.planned,0)})}
   const left=130,top=530,chartW=800,chartH=370,max=Math.max(60,...buckets.map(q=>Math.max(q.actual,q.planned)));
   statsPosterChartGrid(x,left,top,chartW,chartH,max,T,4);
-  buckets.forEach((q,i)=>{const slot=chartW/buckets.length,px=left+slot*(i+.5),h=q.actual/max*chartH;rr(x,px-14,top+chartH-h,28,Math.max(2,h),7);x.fillStyle=POSTER_PRINT_MODE?'#222':T.ac;x.fill();tx(x,q.start===q.end?fj(q.start,1):fj(q.start,1)+'–'+fj(q.end,1),px,top+chartH+28,{s:12,w:600,c:T.mu,a:'center',m:slot-2})});
+  buckets.forEach((q,i)=>{const slot=chartW/buckets.length,px=left+slot*(i+.5),h=q.actual/max*chartH;if(q.actual>0){rr(x,px-14,top+chartH-h,28,Math.max(2,h),7);x.fillStyle=POSTER_PRINT_MODE?'#222':T.ac;x.fill()}tx(x,q.start===q.end?fj(q.start,1):fj(q.start,1)+'–'+fj(q.end,1),px,top+chartH+28,{s:12,w:600,c:T.mu,a:'center',m:slot-2})});
   statsPosterLine(x,970,W,T);
   tx(x,'توزیع زمان بر اساس درس',W-72,1030,{s:28,w:850,c:T.fg});
   const rows=data.courses.filter(q=>q.actual>0).slice(0,7),mx=Math.max(1,...rows.map(q=>q.actual));
