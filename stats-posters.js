@@ -113,10 +113,10 @@ async function statsPosterRenderWeek(from,to,printOnly=false){
  try{
   const data=statsPosterData(from,to),W=1080,H=1820,[c,x]=cvs(W,H),T=statsPosterTheme();
   paintBg(x,W,H,T);statsPosterTitle(x,W,'گزارش هفتگی','WEEKLY RHYTHM',fj(from,1)+' تا '+fj(to,1),T,data);statsPosterLine(x,218,W,T);
-  const activePct=data.eligibleDays?Math.round(data.activeDays/data.eligibleDays*100):null;
-  statsPosterKpi(x,60,252,300,125,(data.eligibleDays?fa(data.activeDays)+' از '+fa(data.eligibleDays):'—'),'روزهای فعال',T,T.ac);
-  statsPosterKpi(x,390,252,300,125,(data.avgCalendar===null?'—':fmin(data.avgCalendar)),'میانگین روزانه',T);
-  statsPosterKpi(x,720,252,300,125,(activePct===null?'—':fa(activePct)+'٪'),'ثبات هفتگی',T);
+  const observedDays=data.days.filter(d=>d.date<=today()&&(!data.cutoff||d.date>=data.cutoff)).length,activePct=observedDays?Math.round(data.activeDays/observedDays*100):null,avgObserved=observedDays?data.total/observedDays:null;
+  statsPosterKpi(x,60,252,300,125,(observedDays?fa(data.activeDays)+' از '+fa(observedDays):'—'),'روزهای فعال',T,T.ac);
+  statsPosterKpi(x,390,252,300,125,(avgObserved===null?'—':fmin(avgObserved)),'میانگین روزهای سپری‌شده',T);
+  statsPosterKpi(x,720,252,300,125,(activePct===null?'—':fa(activePct)+'٪'),'ثبات تا امروز',T);
   tx(x,'نمودار روزبه‌روز · برنامه در برابر مطالعه',W-72,455,{s:28,w:850,c:T.fg});
   const top=510,left=110,chartW=850,chartH=360,max=Math.max(60,...data.days.map(d=>Math.max(d.actual,d.planned)));
   statsPosterChartGrid(x,left,top,chartW,chartH,max,T,4);
