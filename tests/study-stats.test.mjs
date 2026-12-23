@@ -235,9 +235,9 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v153/);
+assert.match(sw,/planner-pwa-v154/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.53'"));
+assert.ok(pwa.includes("VERSION = '1.0.54'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -271,5 +271,10 @@ assert.ok(dailyStart>=0&&dailyEnd>dailyStart,'daily poster must be independently
 assert.doesNotMatch(dailyPoster,/روزهای دارای مطالعه|جمع‌بندی عملکرد|برنامهٔ امروز/);
 assert.match(views,/async function makeToday\(printOnly=false\)\{const d=today\(\);return makeDailyPerformancePoster/);
 
-assert.match(core,/let S=loadInitialState\(\);[\s\S]*?if\(S\.activeTimer\?\.running\)/);
-assert.match(core,/running:false,startedAt:null/);
+const timerBootStart=core.indexOf('let S=loadInitialState();');
+const timerBootEnd=core.indexOf("let pt,SY='local'",timerBootStart);
+const timerBoot=core.slice(timerBootStart,timerBootEnd);
+assert.ok(timerBootStart>=0&&timerBootEnd>timerBootStart,'timer startup logic must be present');
+assert.doesNotMatch(timerBoot,/running:false,startedAt:null/,'a page reload must not pause or reset a running timer');
+assert.match(core,/running:!!t\.running&&!!sa/,'a valid running timer must survive state normalization');
+assert.match(core,/Date\.now\(\)-t\.startedAt/,'elapsed time must continue from the saved start timestamp');

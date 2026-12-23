@@ -119,8 +119,15 @@ try{
     const start=nowMin()-15,end=nowMin()+45;
     S.dayPlans[d]=[{id:pid,s:start,e:end,name:'پارت امروز'}];
     S.activeTimer={date:d,part:pid,elapsedSec:0,startedAt:Date.now()-1250,running:true,h:12};
-    TIMER_DRAFT=null;TSCREEN=true;TIMER_FOCUS=false;render();
+    TIMER_DRAFT=null;TSCREEN=true;TIMER_FOCUS=false;save();render();
   });
+  const timerBeforeReload=await timerPage.evaluate(()=>({seconds:timerSeconds(),startedAt:S.activeTimer?.startedAt}));
+  await timerPage.reload({waitUntil:'domcontentloaded'});
+  const timerAfterReload=await timerPage.evaluate(()=>({running:!!S.activeTimer?.running,seconds:timerSeconds(),startedAt:S.activeTimer?.startedAt}));
+  assert.equal(timerAfterReload.running,true,'refresh must preserve the active timer state');
+  assert.equal(timerAfterReload.startedAt,timerBeforeReload.startedAt,'refresh must preserve the original timer start timestamp');
+  assert.ok(timerAfterReload.seconds>=timerBeforeReload.seconds,'timer elapsed time must not move backwards after refresh');
+  await timerPage.evaluate(()=>{TSCREEN=true;render()});
   await timerPage.locator('#timerRingProgress').waitFor({state:'attached'});
   const scheduledSummary=await timerPage.evaluate(()=>{const t=S.activeTimer,p=dayParts(t.date).find(x=>x.id===t.part),expected=timerScheduleState(t,p);return {progress:document.querySelector('#timerProgressValue')?.textContent,elapsed:document.querySelector('#timerElapsedMeta')?.textContent,remaining:document.querySelector('#timerProgressText')?.textContent,expectedProgress:fa(expected.progress)+'٪',expectedElapsed:fmin(expected.elapsed),expectedRemaining:'تا پایان پارت '+fmin(expected.remaining)+' باقی مانده'}});
   assert.equal(scheduledSummary.progress,scheduledSummary.expectedProgress,'summary progress must follow the schedule clock, not stopwatch elapsed time: '+JSON.stringify(scheduledSummary));
