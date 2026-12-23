@@ -250,7 +250,7 @@ assert.match(css,/planner-update-toast/);
 assert.match(css,/planner-update-card/);
 assert.match(css,/planner-update-dialog/);
 
-assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
+assert.match(views,/\['updates','به‌روزرسانی','refresh-cw'/);
 assert.match(views,/v1\.0\.55/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
