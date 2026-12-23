@@ -18,12 +18,6 @@ document.addEventListener('click',e=>{
   if(m&&D.a==='restorecloudbk')m.textContent='خطا در اجرای بازیابی: '+(err?.message||'خطای ناشناخته');
  }
 },true);
-document.addEventListener('keydown',e=>{
- if(e.key!=='Enter'&&e.key!==' ')return;
- const el=e.target?.closest?.('[data-a][role="button"]');
- if(!el)return;
- e.preventDefault();el.click();
-},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.num){const v=nd(t.value);if(v!==t.value)t.value=v}if(t.dataset.a==='timerDim'){const v=Math.max(15,Math.min(85,+t.value||48)),pv=$('#timerBgPreview'),lb=$('#timerDimLabel');if(pv)pv.style.backgroundImage=`linear-gradient(rgba(8,13,25,${v/100}),rgba(8,13,25,${v/100})),${TIMER_BG_URL?`url('${TIMER_BG_URL}')`:'linear-gradient(135deg,#26344f,#56658c 55%,#25344d)'}`;if(lb)lb.textContent=fa(v)+'٪'}});
 document.addEventListener('change',e=>{const t=e.target,s=t.dataset.set;if(t.id==='halfEnabled'){const fields=$('#halfFields');if(fields)fields.hidden=!t.checked;return}if(t.id==='monthlyGoalCourse'){const tp=$('#monthlyGoalTopic');if(tp){[...tp.options].forEach(o=>{if(o.value)o.hidden=!!t.value&&o.dataset.course!==t.value});tp.value=''}return}if(t.id==='breakCourse'||t.id==='targetCourse'){const target=t.id==='breakCourse'?'breakTopic':'targetTopic',tp=$('#'+target);if(tp){[...tp.options].forEach(o=>{if(o.value)o.hidden=!!t.value&&o.dataset.course!==t.value});tp.value=''}return}if(t.id==='partDate'&&OKDATE(t.value)){SPD=t.value;PART_PREVIEW=null;PERR='';render();return}if(t.dataset.homeWidget){const id=t.dataset.homeWidget,valid=['focus','progress','summary','shortcuts'];S.prefs.homeWidgets=Array.isArray(S.prefs.homeWidgets)?S.prefs.homeWidgets.slice():valid.slice();if(t.checked&&!S.prefs.homeWidgets.includes(id))S.prefs.homeWidgets.push(id);if(!t.checked)S.prefs.homeWidgets=S.prefs.homeWidgets.filter(x=>x!==id);save();render();return}if(t.dataset.milestone){const q=S.milestones.find(x=>x.id===t.dataset.milestone);if(q){q.done=t.checked;save();render()}return}if(t.id==='reviewCourse'||t.id==='resourceCourse'){const tp=$('#'+(t.id==='reviewCourse'?'reviewTopic':'resourceTopic'));if(tp){[...tp.options].forEach(o=>{if(o.value)o.hidden=!!t.value&&o.dataset.course!==t.value});tp.value=''}return}if(t.dataset.taskcheck){const q=S.tasks.find(x=>x.id===t.dataset.taskcheck);if(q){q.done=t.checked;save();render()}return}if(t.id==='recCourse'){const tp=$('#recTopic');if(tp){[...tp.options].forEach(o=>{if(o.value)o.hidden=!!t.value&&o.dataset.course!==t.value});tp.value=''}return}if(t.dataset.statsDate){ST_DATE=t.value||today();render();return}if(t.dataset.statsRange){if(t.dataset.statsRange==='start')ST_RANGE_FROM=t.value;else ST_RANGE_TO=t.value;render();return}
 if(t.id=='timerBgSettingsInput'&&t.files&&t.files[0]){const file=t.files[0],st=$('#bgUploadStatus');if(st)st.textContent='در حال بهینه‌سازی و ذخیره تصویر…';uploadTimerBg(file).then(()=>{const e=$('#bgUploadStatus');if(e)e.textContent='تصویر با موفقیت ذخیره شد و برای تمام تایمرها فعال است.'}).catch(e=>{const q=$('#bgUploadStatus');if(q)q.textContent=e.message||'ذخیره تصویر ناموفق بود.'});t.value='';return}
@@ -63,8 +57,8 @@ setInterval(()=>{
  if(date!==homeClockDate){homeClockDate=date;render();return}
  const minute=nowMin(),time=document.getElementById('homeClockTime');
  if(time)time.textContent=ftime(minute);
- const angle=(-90+minute/4).toFixed(2),hand=document.getElementById('homeClockNowHand');
- if(hand)hand.setAttribute('transform',`rotate(${angle} 200 200)`);
+ const quarter=Math.min(3,Math.floor(minute/360)),left=((minute-quarter*360)/360*100).toFixed(3)+'%';
+ for(let i=0;i<4;i++){const marker=document.getElementById('homeClockMarker'+i);if(marker){marker.style.left=left;marker.hidden=i!==quarter}}
 },1000);
 setInterval(()=>{if(!document.hidden){timerUpdate();deskTick()}},250);
 let DT=null;
