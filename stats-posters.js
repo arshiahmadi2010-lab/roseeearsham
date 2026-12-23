@@ -80,7 +80,7 @@ async function statsPosterRenderDaily(d,printOnly=false){
   statsPosterKpi(x,390,545,300,112,fa(data.records),'جلسهٔ آموزشی',T);
   statsPosterKpi(x,720,545,300,112,fa(data.tests),'تست ثبت‌شده',T);
   tx(x,'ترکیب زمان مطالعه',W-72,735,{s:29,w:850,c:ink});
-  const known=data.courses.filter(q=>q.actual>0),rows=known.slice(0,6).map(q=>({...q,label:cname(q.id),color:ccol(q.id)})),rest=known.slice(6).reduce((n,q)=>n+q.actual,0),unassigned=Math.max(0,data.total-known.reduce((n,q)=>n+q.actual,0));
+  const known=data.courses.filter(q=>q.actual>0),rows=known.slice(0,5).map(q=>({...q,label:cname(q.id),color:ccol(q.id)})),rest=known.slice(6).reduce((n,q)=>n+q.actual,0),unassigned=Math.max(0,data.total-known.reduce((n,q)=>n+q.actual,0));
   if(rest>0)rows.push({id:'__other',actual:rest,label:'سایر درس‌ها',color:T.a2});
   if(unassigned>0)rows.push({id:'__unassigned',actual:unassigned,label:'بدون انتساب به درس',color:T.mu});
   const sum=data.total;
@@ -172,7 +172,7 @@ async function statsPosterYear(printOnly=false){
 async function statsPosterRenderYear(y,printOnly=false){
  const from=isoJ(y,1,1),to=isoJ(y,12,jml(y,12));await fontsReady();POSTER_PRINT_MODE=!!printOnly;
  try{
-  const data=statsPosterData(from,to),W=1080,H=1900,[c,x]=cvs(W,H),T=statsPosterTheme();
+  const data=statsPosterData(from,to),W=1080,H=2050,[c,x]=cvs(W,H),T=statsPosterTheme();
   const months=Array.from({length:12},(_,i)=>{const a=isoJ(y,i+1,1),b=isoJ(y,i+1,jml(y,i+1)),part=data.days.filter(d=>d.date>=a&&d.date<=b);return{m:i+1,actual:part.reduce((n,d)=>n+d.actual,0),planned:part.reduce((n,d)=>n+d.planned,0),active:part.filter(d=>d.active).length}});
   paintBg(x,W,H,T);statsPosterTitle(x,W,'مرور سالانه','YEAR IN REVIEW','سال '+fa(y)+' · روند دوازده‌ماههٔ مطالعه',T);statsPosterLine(x,218,W,T);
   statsPosterKpi(x,60,252,300,122,fmin(data.total),'مجموع مطالعهٔ سال',T,T.ac);
@@ -187,7 +187,7 @@ async function statsPosterRenderYear(y,printOnly=false){
   tx(x,'جزئیات دوازده ماه',W-72,1070,{s:28,w:850,c:T.fg});
   const mx=Math.max(1,...months.map(q=>q.actual));
   months.forEach((q,i)=>{const col=i%2,row=Math.floor(i/2),xx=65+col*490,yy=1110+row*104;pCard(x,xx,yy,460,86,T,.045);tx(x,MONTHS[i],xx+430,yy+31,{s:19,w:800,c:T.fg});tx(x,fmin(q.actual),xx+25,yy+31,{s:17,w:700,c:T.mu,a:'left'});pBar(x,xx+25,yy+55,410,8,q.actual/mx,T.ac,T);tx(x,fa(q.active)+' روز فعال',xx+25,yy+78,{s:13,w:600,c:T.mu,a:'left'})});
-  const topCourses=data.courses.filter(q=>q.actual>0).slice(0,4),cy=1690;
+  const topCourses=data.courses.filter(q=>q.actual>0).slice(0,4),cy=1770;
   if(topCourses.length){tx(x,'درس‌های پرتکرار سال',W-72,cy,{s:20,w:750,c:T.mu});tx(x,topCourses.map(q=>cname(q.id)).join('  ·  '),W-72,cy+38,{s:17,w:700,c:T.fg,m:W-144})}
   pFooter(x,W,H,T);showImage(c,'stats-year-'+y+'.png',false,printOnly,()=>statsPosterRenderYear(y,true));
  }finally{POSTER_PRINT_MODE=false}
