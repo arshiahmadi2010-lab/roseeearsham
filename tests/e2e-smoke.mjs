@@ -123,7 +123,7 @@ try{
   await page.locator('details[data-settings-subgroup="cloud-backup"] > summary').click();
   assert.equal(await page.locator('details[data-settings-subgroup="cloud-backup"]').evaluate(x=>x.open),true,'backup subsection should open on demand');
   await page.locator('[data-a="settingsTab"][data-k="updates"]').click();
-  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.63'),'settings release label should match the deployed release');
+  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.64'),'settings release label should match the deployed release');
   await page.locator('[data-a="settingsTab"][data-k="planning"]').click();
   const dayA=await page.locator('#partDate').inputValue();
   const [dy,dm,dd]=dayA.split('-').map(Number);
@@ -150,6 +150,16 @@ try{
   await page.goto(origin+'/#stats');
   await page.locator('[data-a="exportReport"]').waitFor({state:'attached'});
   assert.equal(await page.locator('[data-a="exportReport"]').count(),1,'CSV report export should render');
+  for(const action of ['imgToday','imgWeek','imgMonth','imgYear','imgRange']){
+    await page.locator('[data-a="'+action+'"]').click();
+    await page.locator('#imgprev').waitFor({state:'visible',timeout:15000});
+    await page.locator('#imgprev').evaluate(img=>img.decode());
+    const posterSize=await page.locator('#imgprev').evaluate(img=>({width:img.naturalWidth,height:img.naturalHeight}));
+    assert.equal(posterSize.width,1800,action+' poster should render at full width');
+    assert.ok(posterSize.height>=2250,action+' poster should render at a valid portrait height');
+    await page.locator('[data-a="mclose"]').click();
+    await page.locator('#imgprev').waitFor({state:'detached'});
+  }
   await page.goto(origin+'/#assistant');
   await page.locator('#assistantConsent').waitFor({state:'attached'});
   assert.equal(await page.locator('#assistantConsent').count(),1,'assistant privacy consent should render');

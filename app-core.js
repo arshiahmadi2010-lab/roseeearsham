@@ -306,7 +306,7 @@ function analyticsEnsureDay(date){
  A0.plans[date]=next;
  return next;
 }
-const plannedOn=d=>{const snap=S.analytics?.plans?.[d];return Array.isArray(snap)?snap.filter(p=>p&&p.subjectId&&p.kind!=='unscheduled'&&!p.deleted).reduce((n,p)=>n+(+p.plannedMinutes||0),0):planOn(d)};
+const plannedOn=d=>{const snap=S.analytics?.plans?.[d];return Array.isArray(snap)?snap.filter(p=>p&&p.subjectId&&p.kind!=='unscheduled'&&!p.deleted&&p.included!==false).reduce((n,p)=>n+(+p.plannedMinutes||0),0):planOn(d)};
 const findPart=(id,date)=>{if(date){const p=dayParts(date).find(x=>x.id==id);if(p)return p}for(const a of Object.values(S.dayPlans||{})){const p=a.find(x=>x.id==id);if(p)return p}for(const a of (S.legacyParts||S.parts)){const p=a.find(x=>x.id==id);if(p)return p}return null};
 /* فقط لاگِ «انجام شد» (ptick)؛ لاگ‌های تایمر/دستی نشانهٔ انجام‌شدن نیستند */
 const doneLog=(d,pid)=>S.logs.find(l=>l.src=='part'&&l.part==pid&&l.date==d);
