@@ -564,15 +564,17 @@
     await removeLocal("join-pending");
     const remote = await api("/api/state", {}, account);
     const remoteState = await decryptSnapshot(remote, account);
-    const base = typeof blank === "function" ? blank() : {};
-    const merged = mergeStates(base, localState, remoteState);
-    if (!same(merged.value, localState)) await applyState(merged.value, localState);
+    // First pairing is a device enrollment, not a three-way merge. The primary
+    // device is authoritative; applyState archives the phone's pre-pair state first.
+    if (!same(localState, remoteState)) {
+      const applied = await applyState(remoteState, localState);
+      if (!applied) throw new Error("برای جلوگیری از جایگزینی اطلاعات هنگام ویرایش، اتصال متوقف شد. ویرایش را تمام کن و دوباره تلاش کن.");
+    }
     account.revision = remote.revision;
     await saveAccount(account);
     await setBaseline(remoteState, remote.revision, account);
-    if (merged.conflicts.length) await archiveConflicts(merged.conflicts, remote.revision);
-    setStatus("این دستگاه متصل شد؛ داده‌های موجود با نسخهٔ ابری ادغام شدند.", merged.conflicts.length ? "warning" : "ok");
-    if (!same(clone(S), remoteState)) schedule(S);
+    setStatus("گوشی به دستگاه اصلی متصل شد؛ برنامه دقیقاً از نسخهٔ دستگاه اصلی دریافت شد.", "ok");
+    if (!same(clone(S), remoteState)) throw new Error("تأیید نهایی نسخهٔ دریافتی انجام نشد؛ نسخهٔ محلی حفظ شده است.");
     await updateUI();
     startPolling();
     openSocket();
@@ -602,15 +604,17 @@
       await saveAccount(pending.account);
       await removeLocal("join-pending");
       const remoteState = await decryptSnapshot(remote, pending.account);
-      const base = typeof blank === "function" ? blank() : {};
-      const merged = mergeStates(base, pending.localState || clone(S), remoteState);
-      if (!same(merged.value, S) && canApplyRemote()) await applyState(merged.value);
+      // Resume the same authoritative first-pairing rule after an interrupted join.
+      const currentLocal = clone(S);
+      if (!same(currentLocal, remoteState)) {
+        const applied = await applyState(remoteState, currentLocal);
+        if (!applied) throw new Error("ویرایش فعلی تمام نشده؛ اطلاعات محلی حفظ شد و اتصال بعداً تکمیل می‌شود.");
+      }
       pending.account.revision = remote.revision;
       await saveAccount(pending.account);
       await setBaseline(remoteState, remote.revision, pending.account);
-      if (merged.conflicts.length) await archiveConflicts(merged.conflicts, remote.revision);
-      setStatus("اتصال قبلی تکمیل شد و داده‌ها ادغام شدند.", "ok");
-      if (!same(clone(S), remoteState)) schedule(S);
+      setStatus("اتصال قبلی تکمیل شد؛ نسخهٔ دستگاه اصلی روی گوشی اعمال شد.", "ok");
+      if (!same(clone(S), remoteState)) throw new Error("تأیید نسخهٔ همگام‌شده ناموفق بود.");
     } catch (error) {
       console.warn("Pending device pairing:", error);
       setStatus("اتصال دستگاه تکمیل نشده؛ کد را دوباره وارد نکن تا وضعیت فعلی بررسی شود.", "warning");
