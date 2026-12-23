@@ -226,3 +226,7 @@
 @media(prefers-reduced-motion:reduce){
  .settings-tab,.settings-subgroup>summary>i{transition:none!important}
 }
+/* Keep the clock on the left and the focus card on the right in the RTL dashboard. */
+.home-today-overview-grid-v2{direction:ltr}
+.home-today-overview-grid-v2>.home-today-clock-wrap,
+.home-today-overview-grid-v2>.home-today-focus-wrap{direction:rtl}
