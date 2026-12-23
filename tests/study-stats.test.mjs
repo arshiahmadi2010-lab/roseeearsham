@@ -282,7 +282,7 @@ assert.match(core,/Date\.now\(\)-t\.startedAt/,'elapsed time must continue from 
 assert.match(html,/href="\/planner-visual-system\.css"/);
 assert.match(sw,/planner-visual-system\.css/);
 assert.match(views,/home-day-timeline/);
-assert.match(views,/homeClockMarker\\$\\{q\\.id\\}/);
+assert.match(views,/homeClockMarker\$\{q\.id\}/);
 assert.match(events,/homeClockMarker'\+i/);
 assert.match(core,/calendar-days:/);
 assert.match(core,/images:/);
