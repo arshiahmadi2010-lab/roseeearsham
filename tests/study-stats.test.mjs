@@ -251,7 +251,7 @@ assert.match(css,/planner-update-card/);
 assert.match(css,/planner-update-dialog/);
 
 assert.match(views,/planner-update-card/);
-assert.match(views,/v1\\.0\\.58/);
+assert.match(views,/v1\.0\.58/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
 
