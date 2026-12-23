@@ -40,7 +40,7 @@ try{
     await page.locator('#app').waitFor();
     await page.waitForTimeout(120);
     const text=await page.locator('#app').innerText();
-    assert.ok(text.trim().length>10,route+' page must render content');
+    assert.ok(text.trim().length>10,route+' page must render content. Page errors: '+errors.join(' | '));
     if(route!=='courses'&&route!=='plan'&&route!=='home')assert.ok(text.includes(expected),route+' page heading/content missing: '+expected);
   }
   const mapContext=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
