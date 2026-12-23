@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, pagecraft, workspaceCss, desktop, designCss] = await Promise.all([
- read('index.html'), read('app-core.js'), read('academic-views.js'), read('planner-tools.js'),
+const [html, core, syncClient, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, pagecraft, workspaceCss, desktop, designCss] = await Promise.all([
+ read('index.html'), read('app-core.js'), read('sync-client.js'), read('academic-views.js'), read('planner-tools.js'),
  read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js'), read('pagecraft.css'), read('workspace-design.css'), read('desktop-interactions.js'), read('planner-visual-system.css')
 ]);
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
-for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw,pwa,desktop})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
+for(const [name,source] of Object.entries({core,syncClient,academicViews,plannerTools,views,actions,events,sw,pwa,desktop})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"[\s\S]*src="\/plan-reader\.js"[\s\S]*src="\/app-events\.js"/);
 assert.match(html,/href="\/workspace-design\.css"/);
 assert.match(sw,/workspace-design\.css/);
@@ -235,9 +235,9 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v157/);
+assert.match(sw,/planner-pwa-v158/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.57'"));
+assert.ok(pwa.includes("VERSION = '1.0.58'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
