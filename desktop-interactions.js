@@ -44,6 +44,13 @@
   scheduled=false;
   const nav=document.querySelector('#app nav'),wrap=document.querySelector('#app .wrap');
   if(!nav||!wrap)return;
+  if(window.matchMedia('(min-width:1280px)').matches){
+   root.style.removeProperty('--planner-app-center');
+   nav.style.setProperty('left','auto','important');
+   nav.style.setProperty('right','24px','important');
+   nav.style.setProperty('transform','none','important');
+   return;
+  }
   const rect=wrap.getBoundingClientRect();
   const center=rect.left+rect.width/2;
   root.style.setProperty('--planner-app-center',center+'px');
