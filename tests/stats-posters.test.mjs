@@ -77,6 +77,8 @@ function makeContext(overrides = {}) {
 
 {
  const context = makeContext({ logs: [], records: [], plans: {}, activeTimer: null });
+ context.dayParts = () => [];
+ context.asg = () => null;
  const result = context.statsPosterData('2026-01-02', '2026-01-03');
  assert.equal(result.total, 0);
  assert.equal(result.planned, 0);
