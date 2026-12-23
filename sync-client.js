@@ -188,6 +188,14 @@
       if (same(l, b)) return clone(r);
       if (same(r, b)) return clone(l);
       if (same(l, r)) return clone(l);
+      // A record created on only one device has no base value; keep it rather than treating it as a deletion.
+      if (b === undefined) {
+        if (l === undefined) return clone(r);
+        if (r === undefined) return clone(l);
+        if (isObject(l) && isObject(r)) return merge({}, l, r, path);
+        if (Array.isArray(l) && Array.isArray(r)) return merge([], l, r, path);
+        return conflict(path, l, r);
+      }
       if (path === "ts" && Number.isFinite(Number(l)) && Number.isFinite(Number(r))) return Math.max(Number(l), Number(r));
       if (l === undefined && r === undefined) return undefined;
       if (l === undefined) {
