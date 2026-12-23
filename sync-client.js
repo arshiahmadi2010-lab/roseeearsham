@@ -416,6 +416,13 @@
     }, 650);
   }
 
+  function startPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (!document.hidden && navigator.onLine) syncNow();
+    }, 5000);
+  }
+
   async function openSocket() {
     const account = await getAccount();
     if (!account || !navigator.onLine || stopped || socket?.readyState === WebSocket.OPEN) return;
@@ -546,6 +553,7 @@
     setStatus("این دستگاه متصل شد؛ داده‌های موجود با نسخهٔ ابری ادغام شدند.", merged.conflicts.length ? "warning" : "ok");
     if (!same(clone(S), remoteState)) schedule(S);
     await updateUI();
+    startPolling();
     openSocket();
     await loadDevices();
   }
@@ -554,7 +562,22 @@
     const pending = await getLocal("join-pending");
     if (!pending?.account) return;
     try {
-      const remote = await api("/api/state", {}, pending.account);
+      let remote;
+      try {
+        remote = await api("/api/state", {}, pending.account);
+      } catch (authError) {
+        if (!pending.pair) throw authError;
+        const body = {
+          accountId: pending.account.accountId,
+          pairId: pending.pair.pairId,
+          pairSecret: pending.pair.pairSecret,
+          deviceId: pending.account.deviceId,
+          tokenHash: await sha256(pending.account.token),
+          deviceName: pending.account.deviceName
+        };
+        await api("/api/pair/claim", { method: "POST", body });
+        remote = await api("/api/state", {}, pending.account);
+      }
       await saveAccount(pending.account);
       await removeLocal("join-pending");
       const remoteState = await decryptSnapshot(remote, pending.account);
@@ -611,6 +634,7 @@
     setStatus("همگام‌سازی این دستگاه فعال شد؛ اطلاعات فعلی به‌صورت رمزگذاری‌شده ثبت شدند.", "ok");
     if (!same(clone(S), pending.initialState)) schedule(S);
     await updateUI();
+    startPolling();
     openSocket();
     await loadDevices();
   }
@@ -688,6 +712,13 @@
 
   async function disconnectThisDevice() {
     if (!confirm("اتصال این دستگاه از حساب همگام‌سازی برداشته شود؟ اطلاعات برنامه و نسخه‌های پشتیبان حذف نمی‌شوند.")) return;
+    const account = await getAccount();
+    if (account && !navigator.onLine) {
+      throw new Error("برای لغو امن دسترسی این دستگاه، ابتدا اتصال اینترنت را برقرار کن. اطلاعات محلی تغییری نمی‌کنند.");
+    }
+    if (account) {
+      await api("/api/devices/revoke", { method: "POST", body: { deviceId: account.deviceId } }, account);
+    }
     stopped = true;
     clearTimeout(syncTimer);
     clearTimeout(pollTimer);
@@ -772,10 +803,7 @@
         setStatus("در حال بررسی نسخهٔ ابری…", "pending");
         await syncNow();
         openSocket();
-        clearInterval(pollTimer);
-        pollTimer = setInterval(() => {
-          if (!document.hidden && navigator.onLine) syncNow();
-        }, 5000);
+        startPolling();
       }
       await updateUI();
     } catch (error) {
@@ -806,6 +834,17 @@
       openSocket();
     }
   });
+
+  const appRoot = $("#app");
+  if (appRoot && "MutationObserver" in window) {
+    const observer = new MutationObserver((records) => {
+      const inserted = records.some((record) => [...record.addedNodes].some((node) =>
+        node.nodeType === 1 && (node.id === "plannerDeviceSyncCard" || node.querySelector?.("#plannerDeviceSyncCard"))
+      ));
+      if (inserted) updateUI().catch(() => {});
+    });
+    observer.observe(appRoot, { childList: true, subtree: true });
+  }
 
   window.PlannerSync = {
     init,
