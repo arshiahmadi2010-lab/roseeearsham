@@ -327,3 +327,179 @@
  #app>nav button{font-size:8px!important;min-height:45px!important;padding-inline:1px!important}
  #app>nav button svg{width:17px!important;height:17px!important}
 }
+
+
+/* 1.0.62 — Unified responsive layout for phones and small tablets.
+   Scope navigation rules to the app's primary dock; settings tabs are a
+   separate nested nav and must remain in normal document flow. */
+@media(max-width:767px){
+ html,body{
+  width:100%;max-width:100%;min-width:0;
+  overflow-x:clip!important;
+ }
+ body{
+  box-sizing:border-box;
+  padding-inline:0!important;
+  padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;
+ }
+ #app{
+  width:100%;max-width:100%;min-width:0;
+  min-height:100dvh;box-sizing:border-box;
+ }
+ #app>.wrap,#app>.wrap.wide{
+  width:calc(100% - 24px)!important;
+  max-width:none!important;min-width:0!important;
+  margin-inline:auto!important;padding-inline:0!important;
+  box-sizing:border-box!important;
+ }
+ #app>.wrap>main,#app>.wrap>main>*,
+ .workspace-page,.settings-page,.settings-page-v2,
+ .planner-page,.stats-page,.home-page,.home-dashboard-v4{
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+ }
+ #app>.wrap>main{overflow:visible}
+ #app>nav{
+  position:fixed!important;
+  top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  left:8px!important;right:8px!important;
+  inset-inline:8px!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  height:auto!important;max-height:calc(100dvh - 24px)!important;
+  margin:0!important;padding:6px!important;
+  box-sizing:border-box!important;
+  transform:none!important;translate:none!important;
+  display:block!important;z-index:1000!important;
+  border-radius:18px!important;
+ }
+ #app>nav>div{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;justify-content:stretch!important;
+  gap:3px!important;width:100%!important;max-width:none!important;
+  min-width:0!important;margin:0!important;direction:rtl!important;
+ }
+ #app>nav button{
+  position:static!important;inset:auto!important;top:auto!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:4px!important;flex:initial!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  min-height:50px!important;height:auto!important;
+  margin:0!important;padding:5px 2px!important;
+  box-sizing:border-box!important;white-space:normal!important;
+  transform:none!important;border-radius:12px!important;
+  font-size:clamp(8px,2.55vw,10px)!important;line-height:1.25!important;
+  text-align:center!important;
+ }
+ #app>nav button svg{
+  display:block!important;flex:none!important;
+  width:19px!important;height:19px!important;
+  max-width:19px!important;max-height:19px!important;padding:0!important;
+ }
+ #app>nav button span{
+  display:block!important;max-width:100%!important;
+  overflow-wrap:anywhere!important;text-align:center!important;
+ }
+ #app>nav .navgo{display:none!important}
+ .settings-page-v2>nav.settings-tabs{
+  position:static!important;inset:auto!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;margin:0 0 12px!important;
+  padding:0!important;transform:none!important;
+  overflow:visible!important;
+ }
+ .settings-page-v2 .settings-tab{min-width:0!important;width:100%!important;justify-content:center;gap:6px;padding:10px 7px!important}
+ .settings-page-v2 .settings-tab:last-child:nth-child(odd){grid-column:1/-1}
+ .settings-page-heading,.settings-panel-heading,.planner-heading,
+ .planner-week-nav,.stats-cal-head,.stats-date-nav{
+  min-width:0;max-width:100%;flex-wrap:wrap;gap:9px;
+ }
+ .home-today-overview-grid,.home-today-overview-grid-v2,
+ .home-v4-content-grid,.planner-layout,.courses-grid,
+ .stats-overview,.stats-kpis,.metric-grid,.record-four,
+ .quiz-result-grid,.goal-derived,.timer-v2-layout{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ .home-today-overview-grid-v2{direction:rtl!important}
+ .home-today-overview-grid-v2>.home-today-clock-wrap,
+ .home-today-overview-grid-v2>.home-today-focus-wrap{width:100%!important;min-width:0!important}
+ .home-today-clock-wrap{min-width:0!important;max-width:100%!important}
+ .home-today-clock-wrap .home-day-clock{width:100%!important;min-width:0!important;min-height:0!important}
+ .home-today-clock-wrap .home-day-clock-dial{width:min(72vw,230px)!important;height:auto!important;aspect-ratio:1}
+ .home-v4-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .home-v4-stat{min-width:0!important}
+ .card,.home-v4-panel,.home-today-overview,.home-focus-premium,
+ .planner-panel,.planner-aside-card,.settings-panel{
+  min-width:0;max-width:100%;box-sizing:border-box;
+ }
+ .row,.flex,.record-row,.course-card-footer,.timer-toolbar{
+  min-width:0;max-width:100%;flex-wrap:wrap;
+ }
+ input,select,textarea,button{max-width:100%;box-sizing:border-box}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0}
+ img,svg,video,canvas{max-width:100%}
+ table{max-width:100%}
+ .table-wrap,.table-scroll,.planner-table-wrap,.stats-table-wrap{
+  max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+ }
+ .mini{
+  left:9px!important;right:9px!important;inset-inline:9px!important;
+  bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important;max-width:none!important;margin:0!important;
+  box-sizing:border-box!important;
+ }
+ .modal,.modal-card,.dialog,.settings-dialog,.image-sheet,
+ .konkur-countdown-dialog,.stats-reset-dialog{
+  width:calc(100vw - 24px)!important;max-width:520px!important;
+  max-height:calc(100dvh - 24px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  box-sizing:border-box!important;
+ }
+ .settings-section-body,.settings-panel,.settings-panel-body{min-width:0;max-width:100%}
+ .settings-section-body>.card{min-width:0;max-width:100%}
+ .planner-calendar,.planner-month-calendar,.planner-year-calendar{max-width:100%;min-width:0}
+ .stats-cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+ .stats-cal-day{min-width:0;padding-inline:0}
+ .quiz-number-grid{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
+}
+@media(max-width:420px){
+ #app>.wrap,#app>.wrap.wide{width:calc(100% - 18px)!important}
+ #app>nav{left:6px!important;right:6px!important;inset-inline:6px!important;padding:5px!important}
+ #app>nav>div{gap:2px!important}
+ #app>nav button{min-height:47px!important;padding:4px 1px!important;font-size:8px!important;gap:3px!important}
+ #app>nav button svg{width:18px!important;height:18px!important}
+ .top{gap:7px!important;padding-inline:9px!important}
+ .brand-lockup{min-width:0!important;gap:7px!important}
+ .brand-lockup b{font-size:11px!important}
+ #sync{max-width:42%!important;font-size:8px!important}
+ .home-v4-stats{gap:5px!important}
+ .home-v4-stat{padding:8px 5px!important}
+ .home-v4-stat b{font-size:13px!important}
+ .home-v4-stat small{font-size:8px!important}
+ .home-today-clock-wrap .home-day-clock-dial{width:min(68vw,205px)!important}
+ .settings-page-v2 .settings-tab{font-size:10px!important}
+ .stats-cal{padding:8px!important}
+ .stats-cal-grid{gap:2px!important}
+ .stats-cal-day,.stats-cal-empty{min-height:32px!important}
+}
+@media(max-width:360px){
+ #app>.wrap,#app>.wrap.wide{width:calc(100% - 14px)!important}
+ #app>nav{left:5px!important;right:5px!important;inset-inline:5px!important;padding:4px!important}
+ #app>nav button{font-size:7px!important;min-height:44px!important}
+ #app>nav button svg{width:17px!important;height:17px!important}
+ .home-v4-stats{grid-template-columns:1fr!important}
+ .home-today-clock-wrap .home-day-clock-dial{width:min(64vw,180px)!important}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+ #app>nav{left:50%!important;right:auto!important;inset-inline:auto!important;
+  bottom:calc(5px + env(safe-area-inset-bottom,0px))!important;
+  width:min(520px,calc(100vw - 24px))!important;
+  transform:translateX(-50%)!important;
+ }
+ #app>nav>div{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #app>nav button{min-height:42px!important;flex-direction:row!important;font-size:9px!important}
+ #app>nav button svg{width:17px!important;height:17px!important}
+ .mini{bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}
+}
