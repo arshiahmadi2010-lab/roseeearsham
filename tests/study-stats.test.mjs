@@ -259,7 +259,7 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
 assert.match(css,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v153/);
+assert.match(sw,/planner-pwa-v154/);
 
 assert.match(views,/async function makeDailyPerformancePoster/);
 assert.match(views,/W=1080,H=1350/);
