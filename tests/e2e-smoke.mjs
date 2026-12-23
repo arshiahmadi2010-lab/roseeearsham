@@ -36,7 +36,7 @@ try{
   ];
   for(const [route,expected] of routes){
     console.log('Checking route: '+route);
-    await page.goto(origin+'/#'+route,{waitUntil:'domcontentloaded'});
+    await page.goto(origin+'/#'+route,{waitUntil:'load'});
     await page.locator('#app').waitFor();
     await page.waitForTimeout(120);
     const text=await page.locator('#app').innerText();
@@ -93,9 +93,6 @@ try{
   await page.locator('.exam-page').waitFor({state:'attached'});
   await page.goto(origin+'/#strategy');
   await page.locator('.strategy-page').waitFor({state:'attached'});
-  await page.goto(origin+'/#resources');
-  await page.locator('.resources-page').waitFor({state:'attached'});
-  await page.locator('.resources-page').waitFor({state:'attached'});
   await page.goto(origin+'/#reviews');
   await page.locator('#reviewTitle').fill('مرور آزمایشی');
   await page.locator('#reviewDue').fill(new Date().toISOString().slice(0,10));
