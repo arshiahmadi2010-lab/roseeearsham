@@ -26,6 +26,7 @@
 ## دستیار هوشمند\nخلاصهٔ داده‌های واقعی مطالعه فقط با تأیید صریح کاربر به Workers AI ارسال می‌شود؛ یادداشت‌های آزاد و اطلاعات پشتیبان ارسال نمی‌شوند. درخواست‌ها با محدودیت روزانهٔ IP و سقف کلی محافظت می‌شوند. برای اجرای این بخش، binding با نام `AI` در تنظیمات Pages از طریق `wrangler.toml` و KV موجود `BACKUPS` لازم است.\n\n## آزمون
 با Node.js 20 یا جدیدتر:
 `node tests/analytics-engine.test.mjs`
+`node tests/stats-posters.test.mjs`
 `node tests/backup-api.test.mjs`
 
 فایل‌های اجرایی بدون bundler و به‌ترتیب مشخص در `index.html` بارگذاری می‌شوند. پس از افزودن فایل اجرایی جدید، آن را به فهرست `CORE` در `sw.js` و تست ساختار در `tests/analytics-engine.test.mjs` اضافه کن.
