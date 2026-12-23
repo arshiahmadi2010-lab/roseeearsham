@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa] = await Promise.all([
+const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, workspaceCss, desktop] = await Promise.all([
  read('index.html'), read('app-core.js'), read('academic-views.js'), read('planner-tools.js'),
- read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js')
+ read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js'), read('workspace-design.css'), read('desktop-interactions.js')
 ]);
 const app=[core,academicViews,plannerTools,views,actions,events].join('\n');
-for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw,pwa})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
-assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"[\s\S]*src="\/plan-reader\.js"[\s\S]*src="\/app-events\.js"/);\nassert.doesNotMatch(html,/quiz\.js/);
+for(const [name,source] of Object.entries({core,academicViews,plannerTools,views,actions,events,sw,pwa,desktop})) assert.doesNotThrow(()=>new Function(source),name+' must parse');
+assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"[\s\S]*src="\/plan-reader\.js"[\s\S]*src="\/app-events\.js"/);
+assert.match(html,/href="\/workspace-design\.css"/);
+assert.match(sw,/workspace-design\.css/);
+assert.match(workspaceCss,/--workspace-rail:238px/);
+assert.match(workspaceCss,/@media\(min-width:1280px\)/);
+assert.match(workspaceCss,/#app>nav/);
+assert.match(desktop,/1280px/);
+assert.doesNotMatch(html,/quiz\.js/);
 assert.match(sw,/planner-pwa-v\d{3,}/);
 assert.match(sw,/academic-views\.js/);
 assert.match(core,/classLinksText/);
@@ -225,7 +232,7 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v151/);
+assert.match(sw,/planner-pwa-v152/);
 assert.match(sw,/cache:\s*'no-cache'/);
 assert.ok(pwa.includes("VERSION = '1.0.51'"));
 assert.match(pwa,/بررسی آپدیت/);
@@ -241,7 +248,7 @@ assert.match(css,/planner-update-card/);
 assert.match(css,/planner-update-dialog/);
 
 assert.match(views,/group\('updates','به‌روزرسانی برنامه'/);
-assert.match(views,/v1\.0\.51/);
+assert.match(views,/v1\.0\.52/);
 assert.match(pwa,/planner-update-controls/);
 assert.doesNotMatch(pwa,/planner-version-tools/);
 
@@ -249,7 +256,7 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
 assert.match(css,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v151/);
+assert.match(sw,/planner-pwa-v152/);
 
 assert.match(views,/async function makeDailyPerformancePoster/);
 assert.match(views,/W=1080,H=1350/);
