@@ -284,7 +284,7 @@ assert.match(sw,/planner-visual-system\.css/);
 assert.match(views,/home-day-timeline/);
 assert.match(views,/homeClockMarker\$\{q\.id\}/);
 assert.match(events,/homeClockMarker'\+i/);
-assert.match(core,/calendar-days:/);
+assert.match(core,/calendar-days['"]?:/);
 assert.match(core,/images:/);
 assert.match(core,/ICONS\[key\]\|\|ICONS\.sparkles/);
 assert.match(desktop,/__plannerMouseUXv3/);
