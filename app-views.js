@@ -73,13 +73,14 @@ function homeDayClock(parts,assigned,now,completed){
  ];
  const lanes=quarters.map(()=>[]);
  const segments=quarters.map(()=>[]);
- for(const item of assigned){
+ const dayItems=parts.map(p=>({p,a:asg(date,p)}));
+ for(const item of dayItems){
   const p=item.p,a=item.a;
   const start=Math.max(0,Math.min(1440,Number(p.s)));
   const end=Math.max(0,Math.min(1440,Number(p.e)));
   if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)continue;
-  const courseColor=C(a.c)?.color;
-  const color=typeof courseColor==='string'&&/^#[0-9a-f]{3,8}$/i.test(courseColor)?courseColor:'#64748b';
+  const courseId=a?.c||'',courseColor=courseId?C(courseId)?.color:null;
+  const color=typeof courseColor==='string'&&/^#[0-9a-f]{3,8}$/i.test(courseColor)?courseColor:'#8a94a6';
   const done=!!doneLog(date,p.id),current=now>=start&&now<end;
   for(const q of quarters){
    const from=Math.max(start,q.start),to=Math.min(end,q.end);
@@ -88,7 +89,7 @@ function homeDayClock(parts,assigned,now,completed){
    if(lane<0)lane=lanes[q.id].length;
    lanes[q.id][lane]=to;
    const left=(from-q.start)/360*100,width=(to-from)/360*100,compact=width<11.5;
-   const course=cname(a.c),title=`${course} · ${p.name||'پارت مطالعه'} · ${ftime(start)} تا ${ftime(end)}`;
+   const course=courseId?cname(courseId):'بدون درس',title=`${course} · ${p.name||'پارت مطالعه'} · ${ftime(start)} تا ${ftime(end)}`;
    segments[q.id].push(`<button type="button" class="home-timeline-part${done?' is-done':''}${current?' is-current':''}${compact?' is-compact':''}" data-a="editp" data-date="${date}" data-pid="${p.id}" style="--segment-left:${left.toFixed(3)}%;--segment-width:${width.toFixed(3)}%;--segment-top:${lane*46+8}px;--segment-color:${color}" title="${esc(title)}" aria-label="ویرایش ${esc(title)}"><span class="home-timeline-part-name">${esc(course)}</span><small>${ftime(from)}–${ftime(to)}</small></button>`);
   }
  }
@@ -99,8 +100,8 @@ function homeDayClock(parts,assigned,now,completed){
   const empty=segments[q.id].length?'':`<div class="home-timeline-empty">در این بازه پارت برنامه‌ریزی‌شده‌ای نداری.</div>`;
   return `<section class="home-timeline-half phase-${q.phase}" aria-label="${q.title}، ${q.range}"><div class="home-timeline-half-head"><div><b>${q.title}</b><small>${q.range}</small></div><span class="home-timeline-half-index">${fa(q.id+1)} <i>/</i> ۴</span></div><div class="home-timeline-axis" aria-hidden="true">${labels}</div><div class="home-timeline-track" data-half="${q.id}" style="--home-lane-count:${count}">${marker}${segments[q.id].join('')}${empty}</div></section>`;
  }).join('');
- const totalMinutes=assigned.reduce((n,x)=>n+Math.max(0,(+x.p.e||0)-(+x.p.s||0)),0);
- return `<section class="home-day-clock home-day-timeline" aria-label="نقشهٔ دقیق ۲۴ ساعت امروز"><header class="home-timeline-header"><div class="home-timeline-title"><span class="home-timeline-eyebrow">REAL-TIME DAILY MAP · 24 HOURS</span><h2>${ico('clock',22)} نقشهٔ کامل ۲۴ ساعت امروز</h2><p>جای هر پارت بر اساس ساعت واقعی شروع و پایان آن محاسبه شده؛ خط زنده هم زمان فعلی را نشان می‌دهد.</p></div><div class="home-timeline-live"><span class="home-timeline-live-dot"></span><small>اکنون</small><b id="homeClockTime" dir="ltr">${ftime(now)}</b></div></header><div class="home-timeline-summary"><span><b>${fa(assigned.length)}</b> پارت برنامه‌ریزی‌شده</span><i></i><span><b>${fa(completed)}</b> پارت تکمیل‌شده</span><i></i><span><b>${fmin(totalMinutes)}</b> زمان برنامه</span></div><div class="home-timeline-legend"><span><i class="legend-plan"></i> پارت برنامه</span><span><i class="legend-done"></i> تکمیل‌شده</span><span><i class="legend-now"></i> زمان واقعی اکنون</span><small>هر خط عمودی = یک ساعت</small></div><div class="home-timeline-quarters">${rows}</div><footer class="home-timeline-footer"><span>۰۰:۰۰</span><span>شبانه‌روز کامل</span><span>۲۴:۰۰</span></footer></section>`;
+ const totalMinutes=parts.reduce((n,p)=>n+Math.max(0,(+p.e||0)-(+p.s||0)),0),completedParts=parts.filter(p=>!!doneLog(date,p.id)).length;
+ return `<section class="home-day-clock home-day-timeline" aria-label="نقشهٔ دقیق ۲۴ ساعت امروز"><header class="home-timeline-header"><div class="home-timeline-title"><span class="home-timeline-eyebrow">REAL-TIME DAILY MAP · 24 HOURS</span><h2>${ico('clock',22)} نقشهٔ کامل ۲۴ ساعت امروز</h2><p>جای هر پارت بر اساس ساعت واقعی شروع و پایان آن محاسبه شده؛ خط زنده هم زمان فعلی را نشان می‌دهد.</p></div><div class="home-timeline-live"><span class="home-timeline-live-dot"></span><small>اکنون</small><b id="homeClockTime" dir="ltr">${ftime(now)}</b></div></header><div class="home-timeline-summary"><span><b>${fa(parts.length)}</b> کل پارت‌های امروز</span><i></i><span><b>${fa(completedParts)}</b> پارت تکمیل‌شده</span><i></i><span><b>${fmin(totalMinutes)}</b> زمان برنامه</span></div><div class="home-timeline-legend"><span><i class="legend-plan"></i> پارت برنامه</span><span><i class="legend-done"></i> تکمیل‌شده</span><span><i class="legend-now"></i> زمان واقعی اکنون</span><small>هر خط عمودی = یک ساعت</small></div><div class="home-timeline-quarters">${rows}</div><footer class="home-timeline-footer"><span>۰۰:۰۰</span><span>شبانه‌روز کامل</span><span>۲۴:۰۰</span></footer></section>`;
 }
 
 const KONKUR_1407_TARGET=new Date(2028,5,30,8,0,0,0);

@@ -55,7 +55,8 @@ try{
       {id:'timeline-morning',s:55,e:115,name:'مطالعهٔ صبح'},
       {id:'timeline-noon',s:690,e:750,name:'عبور از ظهر'},
       {id:'timeline-afternoon',s:790,e:890,name:'مطالعهٔ عصر'},
-      {id:'timeline-night',s:1400,e:1430,name:'مرور شب'}
+      {id:'timeline-night',s:1400,e:1430,name:'مرور شب'},
+      {id:'timeline-unassigned',s:300,e:330,name:'پارت بدون تخصیص'}
     ];
     S.ov=S.ov||{};
     for(const id of ['timeline-morning','timeline-noon','timeline-afternoon','timeline-night'])S.ov[date+'|'+id]={c:cid,tp:'',n:''};
@@ -72,7 +73,8 @@ try{
   assert.equal(dayMap.quarters.length,4,'the 24-hour map must expose four chronological six-hour bands');
   for(const label of ['۰۰:۰۰ تا ۰۶:۰۰','۰۶:۰۰ تا ۱۲:۰۰','۱۲:۰۰ تا ۱۸:۰۰','۱۸:۰۰ تا ۲۴:۰۰'])assert.ok(dayMap.quarters.some(x=>x.includes(label)),'missing 24-hour range '+label+': '+JSON.stringify(dayMap.quarters));
   assert.equal(dayMap.segments.filter(x=>x.id==='timeline-noon').length,2,'a part crossing a six-hour boundary must be split visually without losing its part identity');
-  assert.equal(dayMap.segments.length,5,'all four parts must be represented on their real-time positions');
+  assert.equal(dayMap.segments.length,6,'all five parts must be represented on their real-time positions');
+  assert.equal(dayMap.segments.filter(x=>x.id==='timeline-unassigned').length,1,'unassigned parts must remain visible on the 24-hour map');
   assert.equal(dayMap.icons.length,3,'dashboard statistic icons must use the unified icon pack');
   assert.ok(dayMap.icons.every(Boolean),'dashboard icon pack must not produce missing icon names');
   assert.ok(dayMap.clock&&dayMap.markers.filter(x=>!x.hidden).length===1,'live time and exactly one current-time marker must render');
