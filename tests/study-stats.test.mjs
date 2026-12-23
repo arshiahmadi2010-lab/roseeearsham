@@ -235,9 +235,9 @@ assert.match(actions,/planImgRange\(\)/);
 assert.match(views,/downloadPosterBW/);
 assert.match(actions,/imgdlPrint\(\)\{downloadPosterBW\(\)\}/);
 
-assert.match(sw,/planner-pwa-v156/);
+assert.match(sw,/planner-pwa-v157/);
 assert.match(sw,/cache:\s*'no-cache'/);
-assert.ok(pwa.includes("VERSION = '1.0.56'"));
+assert.ok(pwa.includes("VERSION = '1.0.57'"));
 assert.match(pwa,/بررسی آپدیت/);
 assert.match(pwa,/reg\.update\(\)/);
 assert.match(pwa,/MutationObserver/);
@@ -259,7 +259,7 @@ assert.match(core,/\x27liquid\x27/);
 assert.match(views,/لیکویید گلس/);
 assert.match(views,/setAttribute\('data-ptheme',S\.theme\)/);
 assert.match(css,/LIQUID GLASS/);
-assert.match(sw,/planner-pwa-v156/);
+assert.match(sw,/planner-pwa-v157/);
 
 assert.match(views,/async function makeDailyPerformancePoster/);
 assert.match(views,/W=1080,H=1350/);
@@ -282,6 +282,14 @@ assert.match(core,/Date\.now\(\)-t\.startedAt/,'elapsed time must continue from 
 assert.match(html,/href="\/planner-visual-system\.css"/);
 assert.match(sw,/planner-visual-system\.css/);
 assert.match(views,/home-day-dial/);
+assert.match(views,/home-clock-center-time/);
+assert.match(views,/home-day-dial-card/);
+assert.match(views,/settingsTabPanel/);
+assert.match(views,/settings-subgroup/);
+assert.match(actions,/settingsTab\(\)/);
+assert.match(views,/id=cloudcode type=password/);
+assert.match(designCss,/home-clock-center-time\{fill:#fff!important/);
+assert.match(designCss,/settings-tabs/);
 const clockStart=views.indexOf('function homeDayClock(');
 const clockEnd=views.indexOf('const KONKUR_1407_TARGET',clockStart);
 assert.ok(clockStart>=0&&clockEnd>clockStart,'clock source boundaries must be present');
