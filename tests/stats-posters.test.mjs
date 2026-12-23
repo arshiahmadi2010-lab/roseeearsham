@@ -94,6 +94,10 @@ function makeContext(overrides = {}) {
 
 {
  const context = makeContext();
+ const beforeTracking = context.statsPosterData('2025-12-30', '2025-12-31');
+ assert.equal(beforeTracking.eligibleDays, 0);
+ assert.equal(beforeTracking.avgCalendar, null);
+ assert.equal(beforeTracking.avgActive, null);
  assert.throws(() => context.statsPosterData('2026-01-04', '2026-01-01'), /بازهٔ تاریخ معتبر نیست/);
  assert.throws(() => context.statsPosterData('2025-01-01', '2026-01-02'), /حداکثر ۳۶۶ روز/);
 }
