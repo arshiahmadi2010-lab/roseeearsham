@@ -153,6 +153,7 @@ try{
   for(const action of ['imgToday','imgWeek','imgMonth','imgYear','imgRange']){
     await page.locator('[data-a="'+action+'"]').click();
     await page.locator('#imgprev').waitFor({state:'visible',timeout:15000});
+    await page.locator('#imgprev').evaluate(img=>img.decode());
     const posterSize=await page.locator('#imgprev').evaluate(img=>({width:img.naturalWidth,height:img.naturalHeight}));
     assert.equal(posterSize.width,1800,action+' poster should render at full width');
     assert.ok(posterSize.height>=2250,action+' poster should render at a valid portrait height');
