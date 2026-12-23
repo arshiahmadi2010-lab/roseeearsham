@@ -70,7 +70,10 @@ try{
     labels:[...document.querySelectorAll('.home-clock-hour-label')].map(x=>x.textContent),
     clock:document.querySelector('#homeClockTime')?.textContent,
     hand:document.querySelector('#homeClockNowHand')?.getAttribute('transform'),
-    dial:document.querySelector('.home-clock-dial')?.getAttribute('viewBox')
+    dial:document.querySelector('.home-clock-dial')?.getAttribute('viewBox'),
+    centerFill:getComputedStyle(document.querySelector('.home-clock-center-time')).fill,
+    extras:!!document.querySelector('.home-clock-summary,.home-clock-legend,.home-clock-footer,.home-clock-live'),
+    layout:(()=>{const grid=document.querySelector('.home-today-overview-grid-v2')?.getBoundingClientRect(),c=document.querySelector('.home-today-clock-wrap')?.getBoundingClientRect(),f=document.querySelector('.home-today-focus-wrap')?.getBoundingClientRect();return {gridLeft:grid?.left,gridRight:grid?.right,clockLeft:c?.left,focusRight:f?.right,gridWidth:grid?.width}})()
   }));
   assert.equal(dayClock.ticks,24,'the single clock must display all 24 hourly ticks');
   assert.equal(dayClock.labels.length,8,'the 24-hour dial must label every three hours');
@@ -80,6 +83,9 @@ try{
   assert.ok(dayClock.segments.every(x=>typeof x.d==='string'&&x.d.startsWith('M ')),'each schedule arc must have a valid SVG path');
   assert.ok(dayClock.segments.find(x=>x.id==='timeline-unassigned').cls.includes('is-unassigned'),'unassigned parts must remain visible and distinct');
   assert.ok(dayClock.clock&&dayClock.hand?.startsWith('rotate('),'the live time and analog hand must render');
+  assert.equal(dayClock.centerFill,'rgb(255, 255, 255)','digital clock digits must stay white');
+  assert.equal(dayClock.extras,false,'the clock should not show extra summary or legend decorations');
+  assert.ok(Math.abs(dayClock.layout.clockLeft-dayClock.layout.gridLeft)<2&&Math.abs(dayClock.layout.focusRight-dayClock.layout.gridRight)<2,'clock and focus columns should align to the overview grid edges: '+JSON.stringify(dayClock.layout));
   await mapPage.locator('.home-clock-part[data-pid="timeline-morning"]').click();
   const editState=await mapPage.evaluate(()=>({date:M?.date,pid:M?.pid}));
   assert.equal(editState.pid,'timeline-morning','clicking a clock arc must open that exact part for editing');
@@ -100,9 +106,22 @@ try{
   await page.locator('#recordAddReview').waitFor({state:'attached'});
   assert.equal(await page.locator('#recordAddReview').count(),1,'study record should offer review scheduling');
   await page.goto(origin+'/#options');
-  await page.locator('[data-home-widget="focus"]').waitFor({state:'attached'});
-  assert.equal(await page.locator('[data-home-widget="focus"]').count(),1,'dashboard preferences should render');
-  await page.locator('[data-settings-section="planning"] > summary').click();
+  await page.locator('.settings-tabs').waitFor({state:'attached'});
+  assert.equal(await page.locator('.settings-tab').count(),5,'settings should expose five focused categories');
+  assert.equal(await page.locator('.settings-tab[aria-selected="true"]').count(),1,'only one settings category should be active');
+  await page.locator('[data-a="settingsTab"][data-k="appearance"]').click();
+  await page.locator('details[data-settings-subgroup="display-preferences"] > summary').click();
+  await page.locator('#prefDensity').selectOption('compact');
+  assert.equal(await page.locator('[data-a="settingsTab"][data-k="appearance"]').getAttribute('aria-selected'),'true','saving a setting should keep the selected tab');
+  assert.equal(await page.locator('details[data-settings-subgroup="display-preferences"]').evaluate(x=>x.open),true,'saving a setting should preserve the expanded subsection');
+  await page.locator('#prefDensity').selectOption('comfortable');
+  await page.locator('[data-a="settingsTab"][data-k="data"]').click();
+  assert.equal(await page.locator('#cloudcode').getAttribute('type'),'password','backup recovery code should be concealed by default');
+  await page.locator('details[data-settings-subgroup="cloud-backup"] > summary').click();
+  assert.equal(await page.locator('details[data-settings-subgroup="cloud-backup"]').evaluate(x=>x.open),true,'backup subsection should open on demand');
+  await page.locator('[data-a="settingsTab"][data-k="updates"]').click();
+  assert.ok((await page.locator('.planner-version-label').innerText()).includes('1.0.57'),'settings release label should match the deployed release');
+  await page.locator('[data-a="settingsTab"][data-k="planning"]').click();
   const dayA=await page.locator('#partDate').inputValue();
   const [dy,dm,dd]=dayA.split('-').map(Number);
   const dayB=new Date(Date.UTC(dy,dm-1,dd+1)).toISOString().slice(0,10);
