@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, workspaceCss, desktop] = await Promise.all([
+const [html, core, academicViews, plannerTools, views, actions, events, sw, css, themeCss, pwa, pagecraft, workspaceCss, desktop] = await Promise.all([
  read('index.html'), read('app-core.js'), read('academic-views.js'), read('planner-tools.js'),
  read('app-views.js'), read('app-actions.js'), read('app-events.js'), read('sw.js'), read('ui-polish.css'), read('app.css'), read('pwa-update.js'), read('pagecraft.css'), read('workspace-design.css'), read('desktop-interactions.js')
 ]);
@@ -10,6 +10,8 @@ for(const [name,source] of Object.entries({core,academicViews,plannerTools,views
 assert.match(html,/src="\/academic-views\.js"[\s\S]*src="\/planner-tools\.js"[\s\S]*src="\/app-views\.js"[\s\S]*src="\/plan-reader\.js"[\s\S]*src="\/app-events\.js"/);
 assert.match(html,/href="\/workspace-design\.css"/);
 assert.match(sw,/workspace-design\.css/);
+assert.match(pagecraft,/record-page-grid/);
+assert.match(pagecraft,/scenario-cards-grid/);
 assert.match(workspaceCss,/--workspace-rail:238px/);
 assert.match(workspaceCss,/@media\(min-width:1280px\)/);
 assert.match(workspaceCss,/#app>nav/);
